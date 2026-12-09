@@ -6,6 +6,9 @@
 	import UserAvatar from './ui/UserAvatar.svelte';
 
 	import type { UserProfile } from '$lib/types/user.types';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	let {
 		isOpen = false,
@@ -73,7 +76,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<div
 			class="bg-card relative w-full max-w-lg rounded-xl p-8 shadow-2xl"
@@ -86,13 +89,15 @@
 			<!-- Modal Header -->
 			<div class="mb-6 flex items-start justify-between">
 				<div>
-					<h2 id="user-edit-modal-title" class="text-foreground text-2xl font-bold">Edit User</h2>
-					<p class="text-muted-foreground">Update the user's details and role.</p>
+					<h2 id="user-edit-modal-title" class="text-foreground text-2xl font-bold">
+						{t('serverAdmin.editUserModal')}
+					</h2>
+					<p class="text-muted-foreground">{t('serverAdmin.updateUserDescription')}</p>
 				</div>
 				<button
 					onclick={closeModal}
 					class="text-muted-foreground hover:bg-muted dark:hover:bg-muted rounded-full p-1 transition-colors"
-					aria-label="Close modal"
+					aria-label={t('common.ui.closeModal')}
 				>
 					<X class="h-6 w-6" />
 				</button>
@@ -119,7 +124,7 @@
 					<div class="grid grid-cols-2 gap-4">
 						<div>
 							<label for="firstName" class="text-muted-foreground mb-1 block text-sm font-medium"
-								>First Name</label
+								>{t('common.fields.firstName')}</label
 							>
 							<div class="relative">
 								<UserIcon
@@ -130,14 +135,14 @@
 									id="firstName"
 									bind:value={localUser.first_name}
 									class="focus:border-primary focus:ring-primary dark:border-border dark:bg-muted dark:focus:border-primary dark:focus:ring-primary w-full rounded-lg border border-gray-300 bg-gray-50 py-3 pr-4 pl-10 text-gray-900 dark:text-white"
-									placeholder="e.g. Jane"
+									placeholder={t('common.placeholders.firstNamePlaceholder')}
 								/>
 							</div>
 						</div>
 
 						<div>
 							<label for="lastName" class="text-muted-foreground mb-1 block text-sm font-medium"
-								>Last Name</label
+								>{t('common.fields.lastName')}</label
 							>
 							<div class="relative">
 								<UserIcon
@@ -148,7 +153,7 @@
 									id="lastName"
 									bind:value={localUser.last_name}
 									class="focus:border-primary focus:ring-primary dark:border-border dark:bg-muted dark:focus:border-primary dark:focus:ring-primary w-full rounded-lg border border-gray-300 bg-gray-50 py-3 pr-4 pl-10 text-gray-900 dark:text-white"
-									placeholder="e.g. Doe"
+									placeholder={t('common.placeholders.lastNamePlaceholder')}
 								/>
 							</div>
 						</div>
@@ -156,7 +161,7 @@
 
 					<div>
 						<label for="email" class="text-muted-foreground mb-1 block text-sm font-medium"
-							>Email Address</label
+							>{t('common.fields.emailAddress')}</label
 						>
 						<div class="relative">
 							<Mail
@@ -167,13 +172,15 @@
 								id="email"
 								bind:value={localUser.email}
 								class="focus:border-primary focus:ring-primary dark:border-border dark:bg-muted dark:focus:border-primary dark:focus:ring-primary w-full rounded-lg border border-gray-300 bg-gray-50 py-3 pr-4 pl-10 text-gray-900 dark:text-white"
-								placeholder="e.g. jane.doe@example.com"
+								placeholder={t('common.placeholders.emailPlaceholder')}
 							/>
 						</div>
 					</div>
 
 					<div>
-						<span class="text-muted-foreground mb-2 block text-sm font-medium">Role</span>
+						<span class="text-muted-foreground mb-2 block text-sm font-medium"
+							>{t('common.fields.role')}</span
+						>
 						<RoleSelector bind:role={localUser.role} />
 					</div>
 				</div>
@@ -185,13 +192,13 @@
 					onclick={closeModal}
 					class="dark:text-muted-foreground hover:bg-muted rounded-lg px-5 py-2.5 text-sm font-medium text-gray-700"
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					onclick={saveUser}
 					class="bg-primary hover:bg-primary/90 rounded-lg px-5 py-2.5 text-sm font-medium text-white"
 				>
-					Save Changes
+					{t('common.actions.saveChanges')}
 				</button>
 			</div>
 		</div>

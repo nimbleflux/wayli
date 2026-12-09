@@ -18,6 +18,9 @@
 		X,
 		Camera
 	} from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type ViewMedia = { url: string; caption?: string | null };
 
@@ -170,29 +173,26 @@
 					onclick={() => moveBlock(index, -1)}
 					disabled={index === 0 || disabled}
 					class="bg-background hover:bg-muted rounded p-1 disabled:opacity-30"
-					aria-label="Move block up"><ArrowUp class="h-3.5 w-3.5" /></button
+					aria-label={t('common.ui.moveBlockUp')}><ArrowUp class="h-3.5 w-3.5" /></button
 				>
 				<button
 					type="button"
 					onclick={() => moveBlock(index, 1)}
 					disabled={index === blocks.length - 1 || disabled}
 					class="bg-background hover:bg-muted rounded p-1 disabled:opacity-30"
-					aria-label="Move block down"><ArrowDown class="h-3.5 w-3.5" /></button
+					aria-label={t('common.ui.moveBlockDown')}><ArrowDown class="h-3.5 w-3.5" /></button
 				>
 				<button
 					type="button"
 					onclick={() => removeBlock(index)}
 					{disabled}
 					class="bg-background hover:bg-muted rounded p-1 disabled:opacity-30"
-					aria-label="Remove block"><X class="h-3.5 w-3.5" /></button
+					aria-label={t('common.ui.removeBlock')}><X class="h-3.5 w-3.5" /></button
 				>
 			</div>
 
 			{#if block.t === 'text'}
-				<MarkdownEditor
-					bind:value={block.md}
-					placeholder="Write this part of the story in markdown..."
-				/>
+				<MarkdownEditor bind:value={block.md} placeholder={t('common.ui.storyPlaceholder')} />
 			{:else}
 				<div class="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
 					{#each block.ids as mediaId (mediaId)}
@@ -214,8 +214,8 @@
 									type="button"
 									onclick={() => onSetCover(mediaId)}
 									class="absolute bottom-1 left-1 rounded-full bg-black/50 p-1 text-amber-300 opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:opacity-100"
-									aria-label="Set as cover photo"
-									title="Set as cover"><Star class="h-3 w-3" /></button
+									aria-label={t('common.ui.setAsCoverPhoto')}
+									title={t('common.ui.setAsCover')}><Star class="h-3 w-3" /></button
 								>
 							{/if}
 							<button
@@ -246,7 +246,7 @@
 						onclick={() => fileInput?.click()}
 						disabled={uploading || disabled}
 						class="border-border text-muted-foreground hover:text-foreground hover:bg-muted flex aspect-square items-center justify-center rounded-md border border-dashed transition-colors disabled:opacity-50"
-						aria-label="Add photos to this block"
+						aria-label={t('common.ui.addPhotosToThisBlock')}
 					>
 						{#if uploading}
 							<Loader2 class="h-4 w-4 animate-spin" />
@@ -261,7 +261,7 @@
 
 	{#if blocks.length === 0}
 		<p class="text-muted-foreground py-6 text-center text-sm">
-			Empty entry — add a text block or some photos to start.
+			{t('travel.emptyEntryHint')}
 		</p>
 	{/if}
 
@@ -273,7 +273,8 @@
 			{disabled}
 			class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
 		>
-			<Type class="h-3.5 w-3.5" /> Add text
+			<Type class="h-3.5 w-3.5" />
+			{t('travel.addText')}
 		</button>
 		<button
 			type="button"
@@ -282,9 +283,9 @@
 			class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
 		>
 			{#if uploading}
-				<Loader2 class="h-3.5 w-3.5 animate-spin" /> Uploading…
+				<Loader2 class="h-3.5 w-3.5 animate-spin" /> {t('common.actions.uploading')}
 			{:else}
-				<ImagePlus class="h-3.5 w-3.5" /> Add photos
+				<ImagePlus class="h-3.5 w-3.5" /> {t('travel.immichTripHintAdd')}
 			{/if}
 		</button>
 		{#if immichEnabled && onOpenImmichPicker}
@@ -294,7 +295,8 @@
 				disabled={uploading || disabled}
 				class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
 			>
-				<Camera class="h-3.5 w-3.5" /> Add from Immich
+				<Camera class="h-3.5 w-3.5" />
+				{t('travel.addFromImmich')}
 			</button>
 		{/if}
 	</div>

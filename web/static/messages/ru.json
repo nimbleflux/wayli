@@ -150,7 +150,89 @@
       "new": "НОВЫЙ"
     },
     "traveler": "путешественник",
-    "travelers": "путешественники"
+    "travelers": "путешественники",
+    "fileCount": "Файлов: {count}",
+    "toggle": "Переключать",
+    "unexpectedError": "Произошла непредвиденная ошибка. Пожалуйста, попробуйте еще раз.",
+    "entriesCount": "Записей: {count}",
+    "untitled": "Без названия",
+    "coordinates": "Координаты: {lat}, {lng}",
+    "error": "Ошибка:",
+    "errorDetails": "Подробности ошибки",
+    "errorBoundaryMessage": "Нам очень жаль, но что-то пошло не так. Повторите попытку или обратитесь в службу поддержки, если проблема не устранена.",
+    "actionsLabel": "Действия",
+    "searching": "Идет поиск...",
+    "backToDashboard": "Вернуться к панели управления",
+    "requestsPerHour": "запросов в час",
+    "saveAll": "Сохранить все",
+    "ui": {
+      "mobileOverlay": "Мобильное наложение",
+      "addPhotosToThisBlock": "Добавить фотографии в этот блок",
+      "setAsCover": "Установить в качестве обложки",
+      "setAsCoverPhoto": "Установить как обложку",
+      "storyPlaceholder": "Напишите эту часть истории в уценке...",
+      "removeBlock": "Удалить блок",
+      "moveBlockDown": "Переместить блок вниз",
+      "moveBlockUp": "Переместить блок вверх",
+      "nextPhoto": "Следующее фото",
+      "previousPhoto": "Предыдущее фото",
+      "postComment": "Оставить комментарий",
+      "comment": "Комментарий...",
+      "deleteComment": "Удалить комментарий",
+      "resetErrorState": "Сбросить состояние ошибки",
+      "retryLoading": "Повторить загрузку",
+      "addPhotoInText": "Добавить фото в текст",
+      "link": "Ссылка",
+      "heading": "Заголовок",
+      "italic": "Курсив",
+      "bold": "Жирный",
+      "closeNotifications": "Закрыть уведомления",
+      "deletePhoto": "Удалить фотографию",
+      "photoDragToReorder": "Фото. Перетащите, чтобы изменить порядок.",
+      "closeModal": "Закрыть модальное окно",
+      "copySecret": "Копировать секрет",
+      "qrCodeAlt": "QR-код 2FA",
+      "closeMenu": "Закрыть меню",
+      "closeSharePanel": "Закрыть панель общего доступа",
+      "transportModeShareByDistance": "Доля видов транспорта по расстоянию",
+      "speedDistribution": "Распределение скорости",
+      "timeOfDayDistribution": "Распределение по времени суток",
+      "activityCalendarDistancePerDay": "Календарь активности (расстояние в день)",
+      "refreshActivityData": "Обновить данные о активности",
+      "viewOnMap": "Посмотреть на карте",
+      "viewStatistics": "Посмотреть статистику",
+      "viewPointsOfInterest": "Посмотреть достопримечательности",
+      "tileView": "Вид плитки",
+      "listView": "Просмотр списка",
+      "userAvatar": "Аватар пользователя",
+      "clearAddress": "Очистить адрес",
+      "closeDialog": "Закрыть диалог",
+      "clearDates": "Очистить даты",
+      "languageOptions": "Языковые параметры",
+      "selectLanguage": "Выберите язык",
+      "backdrop": "Фон",
+      "usernameExample": "напр. bart",
+      "closePanel": "Закрыть панель",
+      "openDetails": "Открыть детали",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "Уменьшите выбранные точки (оставьте только процент)",
+      "clickDragToSelectHint": "Нажмите и перетащите, чтобы выбрать. Удерживайте Shift, чтобы выбрать поле без переключения режима.",
+      "copyShareLink": "Скопировать ссылку «Поделиться»",
+      "xAxis": "ось X",
+      "breadcrumb": "Хлебные крошки",
+      "fullReRunReAnalyzeAllHistory": "Полный повтор (повторный анализ всей истории)",
+      "removeImage": "Удалить изображение",
+      "cover": "Обложка",
+      "clickToCyclePrivateFriendsPublic": "Нажмите, чтобы переключить: личное → друзья → публичное",
+      "viewLocationDataForThisTrip": "Посмотреть данные о местоположении для этой поездки",
+      "recalculateDistanceForAllTrips": "Пересчитать расстояние для всех поездок",
+      "publicJournal": "Публичный дневник",
+      "searchForAPlaceOrPasteABookingURL": "Найдите место или вставьте URL-адрес бронирования...",
+      "markerColorSelection": "Выбор цвета маркера",
+      "placeTypeSelection": "Выбор типа места",
+      "groupBy": "Группировать по",
+      "sortBy": "Сортировать по",
+      "timelineType": "Тип временной шкалы"
+    }
   },
   "country": {
     "NL": "Нидерланды",
@@ -284,7 +366,8 @@
     "createAccountToday": "Создайте учетную запись и начните документировать свои путешествия уже сегодня.",
     "createAccount": "Зарегистрироваться",
     "autoTrips": "Автоматические поездки",
-    "selfHosted": "Самостоятельное размещение"
+    "selfHosted": "Самостоятельное размещение",
+    "pageTitle": "Wayli · Истории путешествий"
   },
   "auth": {
     "signIn": "Войти",
@@ -424,11 +507,19 @@
     "sendingResetLink": "Отправка...",
     "twoFactorDisabled": "Двухфакторная аутентификация отключена",
     "twoFactorEnabled": "Двухфакторная аутентификация успешно включена!",
-    "twoFactorVerified": "Успешно проверено! Выполняем вход..."
+    "twoFactorVerified": "Успешно проверено! Выполняем вход...",
+    "createNewAccount": "Создать новую учетную запись",
+    "signInWithEmail": "Войти с помощью электронной почты",
+    "chooseStartMethod": "Выберите, как вы хотите начать",
+    "welcomeToWayli": "Добро пожаловать в Wayli",
+    "redirectingHome": "Перенаправление на главную страницу...",
+    "signOutPleaseWait": "Пожалуйста, подождите, пока мы выведем вас.",
+    "signingOut": "Выход из системы..."
   },
   "signup": {
     "firstUserWelcome": "Добро пожаловать! Вы настраиваете Wayli впервые.",
-    "firstUserAdminInfo": "Став первым пользователем, вы автоматически получите права администратора, что позволит вам управлять настройками сервера и приглашать других пользователей."
+    "firstUserAdminInfo": "Став первым пользователем, вы автоматически получите права администратора, что позволит вам управлять настройками сервера и приглашать других пользователей.",
+    "minPasswordLength": "Не менее {count} символов"
   },
   "onboarding": {
     "welcome": "Добро пожаловать в Вэйли!",
@@ -559,7 +650,22 @@
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
     "immichOpenInImmich": "Open in Immich",
-    "running": "Бег"
+    "running": "Бег",
+    "durationAndPoints": "{duration} · {points} баллы",
+    "vsFirstHalf": "{percent}% по сравнению с первой половиной",
+    "largeDatasetCount": "У вас есть {count} точек данных в выбранном диапазоне дат.",
+    "noActivityYet": "Данных о деятельности пока нет. Запустите обновление, чтобы построить календарь.",
+    "loadError": "Ошибка загрузки статистики.",
+    "visits": "Посещения",
+    "station": "Станция",
+    "importData": "Импортировать данные",
+    "exclusions": "Исключения",
+    "home": "Дом",
+    "yourTravelDataAtAGlance": "Данные о вашей поездке с первого взгляда",
+    "proceedAnyway": "Продолжить в любом случае",
+    "largeDatasetAdvice": "Рассмотрите возможность выбора меньшего диапазона дат для повышения производительности или продолжите, если вы хотите обработать все данные.",
+    "largeDatasetSlow": "Обработка такого большого количества данных может занять несколько минут и замедлить работу вашего браузера.",
+    "largeDatasetWarning": "Предупреждение о большом наборе данных"
   },
   "connections": {
     "title": "Соединения",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "Показаны локально кэшированные фотографии: сервер Immich недоступен.",
       "pickerCached": "Из кэша — Immich недоступен"
-    }
+    },
+    "subtitle": "Подключайте внешние устройства и сервисы"
   },
   "importExport": {
     "title": "Импорт/Экспорт",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "Удалить поездку",
     "ariaRefreshMetadata": "Обновить метаданные поездки",
     "generateImagesDescription": "Создание изображений обнаруженных поездок",
-    "suggestTrips": "Автоматическое определение поездок"
+    "suggestTrips": "Автоматическое определение поездок",
+    "countries": "Страны",
+    "duration": "Продолжительность",
+    "distance": "Расстояние",
+    "tripName": "Название поездки"
   },
   "tripDetection": {
     "autoGenerated": "Поездка обнаружена по шаблонам местоположений: посещено {locationCount} location{plural}",
@@ -893,7 +1004,9 @@
       "Октябрь",
       "ноябрь",
       "декабрь"
-    ]
+    ],
+    "to": "До",
+    "from": "От"
   },
   "exportJobs": {
     "title": "История экспорта",
@@ -913,7 +1026,8 @@
     "remaining": "оставшийся",
     "to": "к",
     "size": "Размер",
-    "completed": "Завершенный"
+    "completed": "Завершенный",
+    "eta": "Примерное время: {eta}"
   },
   "jobProgress": {
     "import": "Импорт",
@@ -952,7 +1066,17 @@
     "uploading": "Загрузка",
     "creatingJob": "Создание вакансии...",
     "uploadComplete": "Загрузка завершена",
-    "uploadFailed": "Загрузка не удалась"
+    "uploadFailed": "Загрузка не удалась",
+    "jobFailed": "Работа не удалась. Проверьте журналы для получения подробной информации.",
+    "scrollToBottom": "Прокрутить вниз",
+    "noLogsAvailable": "Нет доступных журналов",
+    "logsOnlyWhileRunning": "Журналы сохраняются только во время выполнения задания.",
+    "noHistoricalLogs": "Для этого задания не было записано никаких исторических журналов.",
+    "loadingLogs": "Загрузка журналов...",
+    "executionLogs": "Журналы выполнения",
+    "jobWasCancelled": "Работа была отменена.",
+    "jobCompletedSuccessfully": "Работа завершена успешно.",
+    "progress": "Прогресс"
   },
   "notifications": {
     "title": "Уведомления",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "Шаг 1 из 3. Отсканируйте QR-код.",
+    "step2EnterCode": "Шаг 2 из 3. Введите код подтверждения.",
+    "step3BackupCodes": "Шаг 3 из 3. Сохраните резервные коды",
+    "verifyEnable": "Проверить и включить",
+    "copied": "Скопировано!",
+    "useSuggestedUsername": "Используйте «{suggested}» (от вашего имени)",
+    "enterYourPassword": "Введите свой пароль",
+    "disable2FAConsequence": "Отключение 2FA сделает вашу учетную запись менее безопасной. Вам понадобится только пароль для входа.",
+    "warning": "Предупреждение",
+    "confirmPasswordTitle": "Подтвердите свой пароль, чтобы продолжить",
+    "important": "Важный:",
+    "saveYourBackupCodes": "Сохраните резервные коды:",
+    "accountSecured": "Ваша учетная запись теперь более безопасна.",
+    "twoFactorEnabledSuccess": "Двухфакторная аутентификация включена!",
+    "enterCodeToFinishSetup": "Введите 6-значный код из приложения для аутентификации, чтобы завершить настройку:",
+    "orEnterThisCodeManually": "Или введите этот код вручную:",
+    "orAnyTOTPCompatibleApp": "Или любое TOTP-совместимое приложение.",
+    "scanQRHint": "Отсканируйте этот QR-код с помощью приложения для аутентификации:",
+    "generatingQRCode": "Генерация QR-кода...",
+    "useBackupCodeInstead": "Вместо этого используйте резервный код",
+    "useAuthenticatorAppInstead": "Вместо этого используйте приложение для аутентификации",
+    "enterBackupCode": "Введите один из ваших 8-значных резервных кодов.",
+    "authenticatorCode": "Код аутентификатора",
+    "backupCode": "Резервный код",
+    "enterYourVerificationCode": "Введите свой код подтверждения",
+    "pexelsTierHint": "Уровень бесплатного пользования Pexels: 200 в час. Платные планы предлагают более высокие лимиты.",
+    "defaultRateLimit": "200 запросов/час",
+    "usingDefault": "Использование по умолчанию:",
+    "setCustomRateLimit": "Установить пользовательский лимит запросов",
+    "personalRateLimit": "Персональный лимит запросов",
+    "transportDetectionHint": "Улучшите определение режима транспорта с помощью сопоставления с картой (отправляет сегменты движения на сервер маршрутизации)",
+    "transportDetection": "Обнаружение транспорта",
+    "enableInAppNotifications": "Включить уведомления в приложении",
+    "notifications": "Уведомления",
+    "browserDefault": "По умолчанию (браузер)",
+    "timezone": "Часовой пояс",
+    "imperialMiFt": "Имперский (миль, футы)",
+    "metricKmM": "Метрическая единица (км, м)",
+    "distanceUnits": "Единицы измерения расстояния",
+    "uploadCover": "Загрузить обложку",
+    "noCoverPhoto": "Нет обложки",
+    "coverPhoto": "Фото на обложке",
+    "usernameInvalidFormat": "Неверный формат (строчные буквы, цифры, дефисы, 3–30 символов)",
+    "thisUsernameIsAlreadyTaken": "Это имя пользователя уже занято",
+    "available": "Доступный",
+    "checkingAvailability": "Проверяем наличие...",
+    "usernameRules": "Строчные буквы, цифры и дефисы. 3–30 символов.",
+    "username": "Имя пользователя",
+    "publicProfileHint": "Установите общедоступное имя пользователя, чтобы поделиться своим журналом путешествий со всем миром.",
+    "publicProfile": "Публичный профиль",
+    "avatarFileHint": "JPG, PNG. Макс 2 МБ.",
+    "uploadPicture": "Загрузить изображение",
+    "subtitle": "Управляйте своим профилем и предпочтениями"
   },
   "serverAdmin": {
     "title": "Настройки администратора сервера",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "Добавить URI перенаправления",
     "oauthRedirectUrisHint": "Разрешенные URL-адреса обратного вызова OAuth. Первый URI используется по умолчанию, и каждый из них также должен быть зарегистрирован у поставщика. Включите глубокие ссылки на приложение, например wayli://oauth/callback, для входа в систему с мобильных устройств.",
     "oauthRedirectUrisLabel": "URI перенаправления",
-    "oauthRedirectUrisRequired": "Требуется хотя бы один URI перенаправления."
+    "oauthRedirectUrisRequired": "Требуется хотя бы один URI перенаправления.",
+    "userManagementDescription": "Управляйте пользователями и их разрешениями. Всего пользователей: {count}",
+    "showingFiltered": "(Показано отфильтрованных результатов: {count})",
+    "tripRoutesDescription": "Привязывайте поездки пользователей, которые включили бета-версию Road-Snapped Routes в настройках своей учетной записи, к дорожной сети через Valhalla (данные о местоположении доступны только для чтения; зоны конфиденциальности обрезаны).",
+    "generateTripRoutes": "Создавайте маршруты поездок",
+    "fullReRunDescription": "Полный повтор — повторно проанализировать всю историю (до 3 лет), игнорируя водяные знаки.",
+    "communityHubDescription": "Если эта функция включена, на целевой странице отображаются общедоступные истории всех пользователей. Если этот параметр отключен, он перенаправляет в блог настроенного пользователя (или отображает страницу входа).",
+    "enableCommunityHub": "Включить центр сообщества",
+    "communityHubIntro": "Настройте целевую страницу для этого экземпляра.",
+    "communityHub": "Центр сообщества",
+    "visitorsWillBeRedirectedTo": "Посетители будут перенаправлены на",
+    "defaultLanding": "Целевая страница по умолчанию (без перенаправления)",
+    "showUserBlog": "Показать блог этого пользователя",
+    "landingNoUsernames": "Ни один пользователь еще не установил общедоступное имя пользователя. Пользователи могут установить его в настройках своей учетной записи в разделе «Публичный профиль».",
+    "landingSelectUser": "Выберите пользователя, чей общедоступный журнал путешествий отображается, когда посетители заходят на сайт.",
+    "landingPage": "Целевая страница",
+    "immichDefaultEndpointDescription": "URL-адрес экземпляра Immich по умолчанию, предлагаемый пользователям на странице «Подключения» (пользователи могут ввести свой собственный). Пока интеграция отключена, она скрыта от всех пользователей.",
+    "defaultImmichEndpoint": "Конечная точка Immich по умолчанию",
+    "immichPhotoIntegration": "Интеграция фотографий Immich",
+    "valhallaEndpointDescription": "URL-адрес службы маршрутизации для обнаружения транспорта, соответствующего карте (используется, когда пользователь включает его в своих настройках).",
+    "valhallaRoutingEndpoint": "Конечная точка маршрутизации Valhalla",
+    "peliasEndpointDescription": "URL-адрес службы геокодирования для поиска адресов и обратного геокодирования",
+    "peliasGeocodingEndpoint": "Конечная точка геокодирования Pelias",
+    "pexelsRateLimitDefault": "По умолчанию: 200 (ограничение уровня бесплатного пользования Pexels)",
+    "requestsPerHour": "Запросов в час",
+    "rateLimitingDisabled": "Ограничение запросов отключено (без ограничений). Требуется одобрение Pexels API.",
+    "rateLimitingEnabled": "Ограничение запросов включено. Настройте лимит ниже.",
+    "enablePexelsAPIRateLimit": "Включить лимит запросов API Pexels",
+    "subtitle": "Настройка и администрирование сервера",
+    "confirmPassword": "Подтвердите пароль *",
+    "password": "Пароль *",
+    "emailAddress": "Адрес электронной почты *",
+    "lastName": "Фамилия *",
+    "firstName": "Имя *"
   },
   "wantToVisit": {
     "addNewPlace": "Добавить новое место",
@@ -1539,7 +1749,22 @@
       "building": "Город",
       "flag": "Страна",
       "all": "Все"
-    }
+    },
+    "hideMap": "Скрыть карту",
+    "showMap": "Показать карту",
+    "favoritedCount": "{count} в избранном",
+    "shortlistCount": "Шорт-лист ({count})",
+    "loadMoreRemaining": "Загрузить больше мест (осталось {count})",
+    "placeCount": {
+      "one": "Мест: {count}",
+      "other": "Мест: {count}"
+    },
+    "byType": "По типу",
+    "byCountry": "По стране",
+    "byCity": "По городу",
+    "noGrouping": "Нет группировки",
+    "rating": "Рейтинг",
+    "recent": "Недавний"
   },
   "realtime": {
     "connected": "Живые обновления активны",
@@ -1681,7 +1906,9 @@
     "transportMode": "Вид транспорта",
     "undoFailed": "Не удалось отменить",
     "updateFailed": "Не удалось обновить точку.",
-    "willDeletePoints": "Будет удалено {delete} баллов (оставлено {keep} из {total})"
+    "willDeletePoints": "Будет удалено {delete} баллов (оставлено {keep} из {total})",
+    "speedLabel": "Скорость: {speed} км/ч",
+    "accuracyLabel": "Точность: ±{accuracy}м"
   },
   "plan": {
     "add": "Добавлять",
@@ -1744,14 +1971,22 @@
     "toAddress": "К",
     "itemDeleted": "Удален \"{title}\"",
     "itemNotFound": "Товар не найден — попробуйте обновить план.",
-    "itemUpdated": "Обновлен \"{title}\""
+    "itemUpdated": "Обновлен \"{title}\"",
+    "defaultTitle": "План поездки · Wayli",
+    "movingItemHint": "Перемещение: {title} — коснитесь дня, чтобы переместить его.",
+    "loadingPreview": "Загрузка предварительного просмотра..."
   },
   "profile": {
     "home": "Дом",
     "myTravel": "Мое путешествие",
     "noTrips": "Поездок пока нет.",
     "traveled": "путешествовал",
-    "travelerNotFound": "Путешественник не найден."
+    "travelerNotFound": "Путешественник не найден.",
+    "filterAll": "Все ({count})",
+    "filterTrips": "Поездки ({count})",
+    "filterActivities": "Активности ({count})",
+    "allTrips": "Все поездки",
+    "tripsWithJournal": "Поездки с журналом ({count})"
   },
   "publicTrip": {
     "backToProfile": "← Вернуться в профиль",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "Поездка не найдена или не общедоступна.",
     "tripPlanCosts": "План поездки и стоимость",
     "until": "до {date}",
-    "viewPhoto": "Посмотреть фото"
+    "viewPhoto": "Посмотреть фото",
+    "anonymous": "Анонимный"
   },
   "travel": {
     "onTripBanner": "Вы сейчас в поездке: {title}",
@@ -1849,7 +2085,32 @@
     "publish": "Опубликовать",
     "cancel": "Отмена",
     "public": "Публично",
-    "searchJournalPlaceholder": "Поиск по записям дневника…"
+    "searchJournalPlaceholder": "Поиск по записям дневника…",
+    "suggestedTripsCount": {
+      "one": "Предложенных поездок: {count}",
+      "other": "Предложенных поездок: {count}"
+    },
+    "suggestedCount": "{count} предложено",
+    "pointsCount": "Точек: {count}",
+    "tripCount": {
+      "one": "Поездок: {count}",
+      "other": "Поездок: {count}"
+    },
+    "addFromImmich": "Добавить из Immich",
+    "addText": "Добавить текст",
+    "emptyEntryHint": "Пустая запись — для начала добавьте текстовый блок или несколько фотографий.",
+    "nothingToPreviewYet": "Пока ничего для предварительного просмотра.",
+    "preview": "Предварительный просмотр",
+    "comments": "Комментарии",
+    "gps": "GPS",
+    "costs": "Затраты",
+    "toShareTrips": "делиться поездками.",
+    "addFriends": "Добавить друзей",
+    "noFriendsYet": "Друзей пока нет.",
+    "addFriend": "Добавить друга...",
+    "friendsWithAccess": "Друзья с доступом",
+    "sharingPermissions": "Общий доступ и разрешения",
+    "draft": "ЧЕРНОВИК"
   },
   "community": {
     "by": "к",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "Поиск по имени пользователя...",
     "subtitle": "Управляйте своими подключениями и делитесь поездками",
     "title": "Друзья",
-    "yourFriends": "Ваши друзья ({count})"
+    "yourFriends": "Ваши друзья ({count})",
+    "pendingRequestsCount": "Ожидающие запросы ({count})",
+    "yourFriendsCount": "Ваши друзья ({count})",
+    "pageTitle": "Друзья · Wayli"
   },
   "travelersPage": {
     "title": "Путешественники",
@@ -2096,6 +2360,7 @@
       "linkCopied": "Ссылка скопирована",
       "linkCopiedPrivate": "Ссылка скопирована — активность личная, открыть можете только вы",
       "copyFailed": "Не удалось скопировать ссылку"
-    }
+    },
+    "loadMoreActivities": "Загрузить больше мероприятий"
   }
 }

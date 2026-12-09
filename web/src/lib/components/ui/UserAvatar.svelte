@@ -1,5 +1,9 @@
 <script lang="ts">
 	import { storageRefToUrl } from '$lib/utils/inline-media';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
+
 	interface UserData {
 		first_name?: string;
 		last_name?: string;
@@ -57,7 +61,7 @@
 	<!-- Use custom avatar URL if provided -->
 	<img
 		src={storageRefToUrl(user.avatar_url)}
-		alt="User avatar"
+		alt={t('common.ui.userAvatar')}
 		class="rounded-full object-cover {sizeClasses[size]}"
 		onerror={() => (showFallback = false)}
 	/>

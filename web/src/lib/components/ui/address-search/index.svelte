@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ServiceAdapter } from '$lib/services/api/service-adapter';
 	import { sessionStore } from '$lib/stores/auth';
+	import { t } from '$lib/i18n';
 
 	export let value = '';
 	export let placeholder = 'Enter address...';
@@ -182,7 +183,7 @@
 	{#if showClearButton && inputValue}
 		<button
 			type="button"
-			aria-label="Clear address"
+			aria-label={t('common.ui.clearAddress')}
 			class="text-muted-foreground hover:bg-muted focus:ring-primary dark:hover:bg-muted absolute top-2 right-2 rounded p-1 focus:ring-2 focus:outline-none"
 			onclick={clearAddress}
 		>
@@ -199,7 +200,7 @@
 			<div
 				class="h-4 w-4 animate-spin rounded-full border-2 border-gray-400 border-t-transparent"
 			></div>
-			<span class="sr-only">Searching...</span>
+			<span class="sr-only">{t('common.searching')}</span>
 		</div>
 	{/if}
 
@@ -241,9 +242,10 @@
 			class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 		>
 			<div class="text-sm text-green-800 dark:text-green-200">
-				📍 Coordinates: {selectedAddress.coordinates.lat.toFixed(4)}, {selectedAddress.coordinates.lng.toFixed(
-					4
-				)}
+				📍 {t('common.coordinates', {
+					lat: selectedAddress.coordinates.lat.toFixed(4),
+					lng: selectedAddress.coordinates.lng.toFixed(4)
+				})}
 			</div>
 			<div class="mt-1 text-xs text-green-600 dark:text-green-300">
 				{selectedAddress.display_name}

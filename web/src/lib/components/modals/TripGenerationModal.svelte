@@ -226,9 +226,8 @@
 			<div class="flex items-start gap-2">
 				<div class="text-primary dark:text-muted-foreground mt-0.5 h-4 w-4 flex-shrink-0">ℹ️</div>
 				<div class="text-primary dark:text-muted-foreground text-sm">
-					<strong>Dates are optional:</strong> Leave both dates empty to generate trip suggestions from
-					all your available location data. Set specific dates to limit the analysis to a particular time
-					period.
+					<strong>{t('tripGenerationModal.datesOptional')}</strong>
+					{t('tripGenerationModal.datesOptionalDescription')}
 				</div>
 			</div>
 		</div>
@@ -319,9 +318,10 @@
 						class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 					>
 						<div class="text-sm text-green-800 dark:text-green-200">
-							📍 Coordinates: {selectedCustomHomeAddress.coordinates.lat.toFixed(6)}, {selectedCustomHomeAddress.coordinates.lng.toFixed(
-								6
-							)}
+							📍 {t('common.coordinates', {
+								lat: selectedCustomHomeAddress.coordinates.lat.toFixed(6),
+								lng: selectedCustomHomeAddress.coordinates.lng.toFixed(6)
+							})}
 						</div>
 						<div class="mt-1 text-xs text-green-600 dark:text-green-300">
 							{selectedCustomHomeAddress.display_name}

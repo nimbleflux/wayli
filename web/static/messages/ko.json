@@ -150,7 +150,89 @@
       "new": "새로운"
     },
     "traveler": "여행자",
-    "travelers": "여행자"
+    "travelers": "여행자",
+    "fileCount": "{count} 파일",
+    "toggle": "전환",
+    "unexpectedError": "예상치 못한 오류가 발생했습니다. 다시 시도해 주세요.",
+    "entriesCount": "{count} 항목",
+    "untitled": "제목 없음",
+    "coordinates": "좌표: {lat}, {lng}",
+    "error": "오류:",
+    "errorDetails": "오류 세부정보",
+    "errorBoundaryMessage": "죄송합니다. 문제가 발생했습니다. 문제가 지속되면 다시 시도하거나 지원팀에 문의하세요.",
+    "actionsLabel": "행위",
+    "searching": "수색...",
+    "backToDashboard": "대시보드로 돌아가기",
+    "requestsPerHour": "시간당 요청",
+    "saveAll": "모두 저장",
+    "ui": {
+      "mobileOverlay": "모바일 오버레이",
+      "addPhotosToThisBlock": "이 블록에 사진 추가",
+      "setAsCover": "표지로 설정",
+      "setAsCoverPhoto": "표지 사진으로 설정",
+      "storyPlaceholder": "이야기의 이 부분을 마크다운으로 작성하세요...",
+      "removeBlock": "블록 제거",
+      "moveBlockDown": "블록을 아래로 이동",
+      "moveBlockUp": "블록을 위로 이동",
+      "nextPhoto": "다음 사진",
+      "previousPhoto": "이전 사진",
+      "postComment": "댓글 게시",
+      "comment": "댓글...",
+      "deleteComment": "댓글 삭제",
+      "resetErrorState": "오류 상태 재설정",
+      "retryLoading": "다시 로드",
+      "addPhotoInText": "텍스트에 사진 추가",
+      "link": "링크",
+      "heading": "표제",
+      "italic": "기울임꼴",
+      "bold": "굵게",
+      "closeNotifications": "알림 닫기",
+      "deletePhoto": "사진 삭제",
+      "photoDragToReorder": "사진. 재정렬하려면 드래그하세요.",
+      "closeModal": "모달 닫기",
+      "copySecret": "시크릿 복사",
+      "qrCodeAlt": "2FA QR 코드",
+      "closeMenu": "메뉴 닫기",
+      "closeSharePanel": "공유 패널 닫기",
+      "transportModeShareByDistance": "거리별 교통수단 점유율",
+      "speedDistribution": "속도분포",
+      "timeOfDayDistribution": "시간 분포",
+      "activityCalendarDistancePerDay": "활동 캘린더(일당 거리)",
+      "refreshActivityData": "활동 데이터 새로 고침",
+      "viewOnMap": "지도에서 보기",
+      "viewStatistics": "통계 보기",
+      "viewPointsOfInterest": "관심 장소 보기",
+      "tileView": "타일 보기",
+      "listView": "목록 보기",
+      "userAvatar": "사용자 아바타",
+      "clearAddress": "주소 지우기",
+      "closeDialog": "대화상자 닫기",
+      "clearDates": "날짜 지우기",
+      "languageOptions": "언어 옵션",
+      "selectLanguage": "언어 선택",
+      "backdrop": "배경",
+      "usernameExample": "예: bart",
+      "closePanel": "패널 닫기",
+      "openDetails": "세부정보 열기",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "선택한 점을 얇게 만듭니다(비율만 유지).",
+      "clickDragToSelectHint": "클릭한 채 드래그하여 선택하세요. 모드를 전환하지 않고 상자를 선택하려면 Shift 키를 누르세요.",
+      "copyShareLink": "공유 링크 복사",
+      "xAxis": "X축",
+      "breadcrumb": "탐색경로",
+      "fullReRunReAnalyzeAllHistory": "전체 재실행(모든 기록을 재분석)",
+      "removeImage": "이미지 삭제",
+      "cover": "표지",
+      "clickToCyclePrivateFriendsPublic": "클릭하여 전환: 비공개 → 친구 → 공개",
+      "viewLocationDataForThisTrip": "이 여행의 위치 데이터 보기",
+      "recalculateDistanceForAllTrips": "모든 이동에 대한 거리를 다시 계산합니다.",
+      "publicJournal": "공개 일기",
+      "searchForAPlaceOrPasteABookingURL": "장소를 검색하거나 예약 URL을 붙여넣으세요...",
+      "markerColorSelection": "마커 색상 선택",
+      "placeTypeSelection": "장소 유형 선택",
+      "groupBy": "그룹화 기준",
+      "sortBy": "정렬 기준",
+      "timelineType": "타임라인 유형"
+    }
   },
   "country": {
     "NL": "네덜란드",
@@ -284,7 +366,8 @@
     "createAccountToday": "지금 계정을 만들고 여행을 기록해 보세요.",
     "createAccount": "계정 만들기",
     "autoTrips": "자동 여행",
-    "selfHosted": "자체 호스팅"
+    "selfHosted": "자체 호스팅",
+    "pageTitle": "Wayli · 여행 이야기"
   },
   "auth": {
     "signIn": "로그인",
@@ -424,11 +507,19 @@
     "sendingResetLink": "배상...",
     "twoFactorDisabled": "이중 인증이 비활성화되었습니다.",
     "twoFactorEnabled": "이중 인증이 활성화되었습니다!",
-    "twoFactorVerified": "성공적으로 확인되었습니다! 로그인 중..."
+    "twoFactorVerified": "성공적으로 확인되었습니다! 로그인 중...",
+    "createNewAccount": "새 계정 만들기",
+    "signInWithEmail": "이메일로 로그인",
+    "chooseStartMethod": "시작하고 싶은 방법을 선택하세요",
+    "welcomeToWayli": "Wayli에 오신 것을 환영합니다",
+    "redirectingHome": "홈페이지로 리디렉션 중...",
+    "signOutPleaseWait": "로그아웃하는 동안 잠시 기다려 주십시오.",
+    "signingOut": "로그아웃 중..."
   },
   "signup": {
     "firstUserWelcome": "환영! 처음으로 Wayli를 설정하고 있습니다.",
-    "firstUserAdminInfo": "첫 번째 사용자는 서버 설정을 관리하고 다른 사용자를 초대할 수 있는 관리자 권한을 자동으로 받게 됩니다."
+    "firstUserAdminInfo": "첫 번째 사용자는 서버 설정을 관리하고 다른 사용자를 초대할 수 있는 관리자 권한을 자동으로 받게 됩니다.",
+    "minPasswordLength": "최소 {count}자"
   },
   "onboarding": {
     "welcome": "Wayli에 오신 것을 환영합니다!",
@@ -559,7 +650,22 @@
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
     "immichOpenInImmich": "Open in Immich",
-    "running": "달리기"
+    "running": "달리기",
+    "durationAndPoints": "{duration} · {points} 포인트",
+    "vsFirstHalf": "{percent}% 대 전반전",
+    "largeDatasetCount": "선택한 기간에 {count}개의 데이터 포인트가 있습니다.",
+    "noActivityYet": "아직 활동 데이터가 없습니다. 새로 고침을 실행하여 달력을 작성하십시오.",
+    "loadError": "통계를 로드하는 중에 오류가 발생했습니다.",
+    "visits": "방문",
+    "station": "역",
+    "importData": "데이터 가져오기",
+    "exclusions": "제외",
+    "home": "집",
+    "yourTravelDataAtAGlance": "여행 데이터를 한눈에",
+    "proceedAnyway": "어쨌든 진행",
+    "largeDatasetAdvice": "더 나은 성능을 위해 더 짧은 기간을 선택하는 것이 좋습니다. 모든 데이터를 처리하려면 계속 진행하세요.",
+    "largeDatasetSlow": "이렇게 많은 데이터를 처리하는 데 몇 분 정도 걸릴 수 있으며 브라우저 속도가 느려질 수 있습니다.",
+    "largeDatasetWarning": "대규모 데이터 세트 경고"
   },
   "connections": {
     "title": "사이",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "Immich 서버에 연결할 수 없어 로컬에 캐시된 사진을 표시합니다.",
       "pickerCached": "캐시됨 — Immich 연결 안 됨"
-    }
+    },
+    "subtitle": "외부 장치 및 서비스 연결"
   },
   "importExport": {
     "title": "가져오기/내보내기",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "여행 삭제",
     "ariaRefreshMetadata": "여행 메타데이터 새로고침",
     "generateImagesDescription": "감지된 여행에 대한 이미지 생성",
-    "suggestTrips": "여행 자동 감지"
+    "suggestTrips": "여행 자동 감지",
+    "countries": "국가",
+    "duration": "지속",
+    "distance": "거리",
+    "tripName": "여행 이름"
   },
   "tripDetection": {
     "autoGenerated": "위치 패턴에서 감지된 이동: {locationCount} 위치{plural} 방문함",
@@ -893,7 +1004,9 @@
       "십월",
       "십일월",
       "12월"
-    ]
+    ],
+    "to": "까지",
+    "from": "에서"
   },
   "exportJobs": {
     "title": "수출 내역",
@@ -913,7 +1026,8 @@
     "remaining": "남은",
     "to": "에게",
     "size": "크기",
-    "completed": "완전한"
+    "completed": "완전한",
+    "eta": "예상 시간: {eta}"
   },
   "jobProgress": {
     "import": "수입",
@@ -952,7 +1066,17 @@
     "uploading": "업로드 중",
     "creatingJob": "작업 생성 중...",
     "uploadComplete": "업로드 완료",
-    "uploadFailed": "업로드 실패"
+    "uploadFailed": "업로드 실패",
+    "jobFailed": "작업이 실패했습니다. 자세한 내용은 로그를 확인하세요.",
+    "scrollToBottom": "맨 아래로 스크롤",
+    "noLogsAvailable": "사용 가능한 로그가 없습니다.",
+    "logsOnlyWhileRunning": "로그는 작업이 실행되는 동안에만 캡처됩니다.",
+    "noHistoricalLogs": "이 작업에 대해 기록된 로그가 없습니다.",
+    "loadingLogs": "로그 로드 중...",
+    "executionLogs": "실행 로그",
+    "jobWasCancelled": "작업이 취소되었습니다.",
+    "jobCompletedSuccessfully": "작업이 성공적으로 완료되었습니다.",
+    "progress": "진행률"
   },
   "notifications": {
     "title": "알림",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "3단계 중 1단계: QR 코드 스캔",
+    "step2EnterCode": "3단계 중 2단계: 인증 코드 입력",
+    "step3BackupCodes": "3/3단계: 백업 코드 저장",
+    "verifyEnable": "확인 및 활성화",
+    "copied": "복사되었습니다!",
+    "useSuggestedUsername": "\"{suggested}\"(본인 이름에서) 사용",
+    "enterYourPassword": "비밀번호를 입력하세요",
+    "disable2FAConsequence": "2FA를 비활성화하면 계정의 보안이 약화됩니다. 로그인하려면 비밀번호만 필요합니다.",
+    "warning": "경고",
+    "confirmPasswordTitle": "계속하려면 비밀번호를 확인하세요.",
+    "important": "중요한:",
+    "saveYourBackupCodes": "백업 코드를 저장하세요.",
+    "accountSecured": "이제 귀하의 계정이 더욱 안전해졌습니다.",
+    "twoFactorEnabledSuccess": "이중 인증이 활성화되었습니다!",
+    "enterCodeToFinishSetup": "인증 앱의 6자리 코드를 입력하여 설정을 완료하세요.",
+    "orEnterThisCodeManually": "또는 다음 코드를 수동으로 입력하세요.",
+    "orAnyTOTPCompatibleApp": "또는 TOTP 호환 앱",
+    "scanQRHint": "인증 앱으로 이 QR 코드를 스캔하세요.",
+    "generatingQRCode": "QR 코드 생성 중...",
+    "useBackupCodeInstead": "대신 백업 코드를 사용하세요",
+    "useAuthenticatorAppInstead": "대신 인증 앱을 사용하세요",
+    "enterBackupCode": "8자리 백업 코드 중 하나를 입력하세요.",
+    "authenticatorCode": "인증기 코드",
+    "backupCode": "백업 코드",
+    "enterYourVerificationCode": "인증 코드를 입력하세요",
+    "pexelsTierHint": "Pexels 무료 등급: 200/시간. 유료 요금제는 더 높은 한도를 제공합니다.",
+    "defaultRateLimit": "요청 200개/시간",
+    "usingDefault": "기본값 사용:",
+    "setCustomRateLimit": "사용자 지정 요청 제한 설정",
+    "personalRateLimit": "개인 요청 제한",
+    "transportDetectionHint": "지도 매칭을 통해 운송 모드 감지 개선(이동 세그먼트를 라우팅 서버로 전송)",
+    "transportDetection": "이동 수단 감지",
+    "enableInAppNotifications": "인앱 알림 활성화",
+    "notifications": "알림",
+    "browserDefault": "브라우저 기본값",
+    "timezone": "시간대",
+    "imperialMiFt": "영국식(마일, 피트)",
+    "metricKmM": "미터법(km, m)",
+    "distanceUnits": "거리 단위",
+    "uploadCover": "표지 업로드",
+    "noCoverPhoto": "표지 사진 없음",
+    "coverPhoto": "표지 사진",
+    "usernameInvalidFormat": "잘못된 형식(소문자, 숫자, 하이픈, 3~30자)",
+    "thisUsernameIsAlreadyTaken": "이 사용자 이름은 이미 사용 중입니다.",
+    "available": "사용 가능",
+    "checkingAvailability": "이용 가능 여부 확인 중...",
+    "usernameRules": "소문자, 숫자, 하이픈. 3~30자.",
+    "username": "사용자명",
+    "publicProfileHint": "여행 일지를 전 세계와 공유하려면 공개 사용자 이름을 설정하세요.",
+    "publicProfile": "공개 프로필",
+    "avatarFileHint": "JPG, PNG. 최대 2MB.",
+    "uploadPicture": "사진 업로드",
+    "subtitle": "프로필 및 기본 설정 관리"
   },
   "serverAdmin": {
     "title": "서버 관리자 설정",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "리디렉션 URI 추가",
     "oauthRedirectUrisHint": "OAuth 콜백 URL이 허용됩니다. 첫 번째 URI는 기본값이며 각 URI도 공급자에 등록해야 합니다. 모바일 로그인을 위해 wayli://oauth/callback과 같은 앱 딥 링크를 포함하세요.",
     "oauthRedirectUrisLabel": "리디렉션 URI",
-    "oauthRedirectUrisRequired": "리디렉션 URI가 하나 이상 필요합니다."
+    "oauthRedirectUrisRequired": "리디렉션 URI가 하나 이상 필요합니다.",
+    "userManagementDescription": "사용자 및 해당 권한을 관리합니다. 총 사용자 수: {count}",
+    "showingFiltered": "({count} 필터링된 결과 표시)",
+    "tripRoutesDescription": "계정 설정에서 Road-Snapped Routes 베타를 활성화한 사용자의 여행을 Valhalla를 통해 도로 네트워크에 스냅합니다(위치 데이터에 대한 읽기 전용, 개인 정보 보호 구역 잘림).",
+    "generateTripRoutes": "여행 경로 생성",
+    "fullReRunDescription": "전체 재실행 - 워터마크를 무시하고 모든 기록(최대 3년)을 재분석합니다.",
+    "communityHubDescription": "활성화되면 랜딩 페이지에 모든 사용자의 공개 스토리가 표시됩니다. 비활성화되면 구성된 사용자의 블로그로 리디렉션됩니다(또는 로그인 페이지가 표시됩니다).",
+    "enableCommunityHub": "커뮤니티 허브 활성화",
+    "communityHubIntro": "이 인스턴스의 방문 페이지를 구성합니다.",
+    "communityHub": "커뮤니티 허브",
+    "visitorsWillBeRedirectedTo": "방문자는 다음으로 리디렉션됩니다.",
+    "defaultLanding": "기본 방문 페이지(리디렉션 없음)",
+    "showUserBlog": "이 사용자의 블로그 표시",
+    "landingNoUsernames": "아직 공개 사용자 이름을 설정한 사용자가 없습니다. 사용자는 \"공개 프로필\" 아래의 계정 설정에서 이를 설정할 수 있습니다.",
+    "landingSelectUser": "방문자가 사이트에 방문할 때 공개 여행 일지가 표시되는 사용자를 선택합니다.",
+    "landingPage": "랜딩 페이지",
+    "immichDefaultEndpointDescription": "연결 페이지에서 사용자에게 제공되는 기본 Immich 인스턴스 URL(사용자가 직접 입력할 수 있음) 비활성화된 동안 통합은 모든 사용자에게 숨겨집니다.",
+    "defaultImmichEndpoint": "기본 Immich 엔드포인트",
+    "immichPhotoIntegration": "Immich 사진 통합",
+    "valhallaEndpointDescription": "지도 일치 전송 감지를 위한 라우팅 서비스 URL(사용자가 기본 설정에서 활성화할 때 사용됨)",
+    "valhallaRoutingEndpoint": "Valhalla 라우팅 엔드포인트",
+    "peliasEndpointDescription": "주소 조회 및 역지오코딩을 위한 지오코딩 서비스 URL",
+    "peliasGeocodingEndpoint": "Pelias 지오코딩 엔드포인트",
+    "pexelsRateLimitDefault": "기본값: 200(Pexels 무료 등급 한도)",
+    "requestsPerHour": "시간당 요청",
+    "rateLimitingDisabled": "요청 제한이 비활성화되었습니다(무제한). Pexels API 승인이 필요합니다.",
+    "rateLimitingEnabled": "요청 제한이 활성화되었습니다. 아래에서 한도를 구성하세요.",
+    "enablePexelsAPIRateLimit": "Pexels API 요청 제한 활성화",
+    "subtitle": "서버 구성 및 관리",
+    "confirmPassword": "비밀번호 확인 *",
+    "password": "비밀번호 *",
+    "emailAddress": "이메일 주소 *",
+    "lastName": "성 *",
+    "firstName": "이름 *"
   },
   "wantToVisit": {
     "addNewPlace": "새 장소 추가",
@@ -1539,7 +1749,22 @@
       "building": "도시",
       "flag": "국가",
       "all": "모두"
-    }
+    },
+    "hideMap": "지도 숨기기",
+    "showMap": "지도 표시",
+    "favoritedCount": "{count} 즐겨찾기에 추가됨",
+    "shortlistCount": "후보 목록({count})",
+    "loadMoreRemaining": "더 많은 장소 로드({count}개 남음)",
+    "placeCount": {
+      "one": "{count} 장소",
+      "other": "{count}개 장소"
+    },
+    "byType": "유형별",
+    "byCountry": "국가별",
+    "byCity": "도시별",
+    "noGrouping": "그룹화 없음",
+    "rating": "평가",
+    "recent": "최근의"
   },
   "realtime": {
     "connected": "실시간 업데이트 활성화",
@@ -1681,7 +1906,9 @@
     "transportMode": "운송 모드",
     "undoFailed": "실행취소하지 못했습니다.",
     "updateFailed": "포인트를 업데이트하지 못했습니다.",
-    "willDeletePoints": "{delete} 포인트 삭제 예정({total} 중 {keep} 유지)"
+    "willDeletePoints": "{delete} 포인트 삭제 예정({total} 중 {keep} 유지)",
+    "speedLabel": "속도: {speed}km/h",
+    "accuracyLabel": "정확도: ±{accuracy}m"
   },
   "plan": {
     "add": "추가하다",
@@ -1744,14 +1971,22 @@
     "toAddress": "에게",
     "itemDeleted": "\"{title}\"을(를) 삭제했습니다.",
     "itemNotFound": "항목을 찾을 수 없습니다. 계획을 새로 고쳐 보세요.",
-    "itemUpdated": "\"{title}\" 업데이트됨"
+    "itemUpdated": "\"{title}\" 업데이트됨",
+    "defaultTitle": "여행 계획 · Wayli",
+    "movingItemHint": "이동: {title} — 이동하려면 날짜를 탭하세요.",
+    "loadingPreview": "미리보기 로드 중..."
   },
   "profile": {
     "home": "집",
     "myTravel": "나의 여행",
     "noTrips": "아직 여행이 없습니다.",
     "traveled": "여행했다",
-    "travelerNotFound": "여행자를 찾을 수 없습니다."
+    "travelerNotFound": "여행자를 찾을 수 없습니다.",
+    "filterAll": "모두({count})",
+    "filterTrips": "여행({count})",
+    "filterActivities": "활동 ({count})",
+    "allTrips": "모든 여행",
+    "tripsWithJournal": "일기가 있는 여행 ({count})"
   },
   "publicTrip": {
     "backToProfile": "← 프로필로 돌아가기",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "여행을 찾을 수 없거나 공개되지 않았습니다.",
     "tripPlanCosts": "여행 계획 및 비용",
     "until": "{date}까지",
-    "viewPhoto": "사진 보기"
+    "viewPhoto": "사진 보기",
+    "anonymous": "익명의"
   },
   "travel": {
     "onTripBanner": "여행 중: {title}",
@@ -1849,7 +2085,32 @@
     "publish": "게시",
     "cancel": "취소",
     "public": "공개",
-    "searchJournalPlaceholder": "저널 검색…"
+    "searchJournalPlaceholder": "저널 검색…",
+    "suggestedTripsCount": {
+      "one": "{count} 추천 여행",
+      "other": "{count} 추천 여행"
+    },
+    "suggestedCount": "{count} 제안됨",
+    "pointsCount": "{count} 포인트",
+    "tripCount": {
+      "one": "{count} 여행",
+      "other": "{count} 여행"
+    },
+    "addFromImmich": "Immich에서 추가",
+    "addText": "텍스트 추가",
+    "emptyEntryHint": "빈 항목 — 시작하려면 텍스트 블록이나 일부 사진을 추가하세요.",
+    "nothingToPreviewYet": "아직 미리 볼 항목이 없습니다.",
+    "preview": "미리보기",
+    "comments": "댓글",
+    "gps": "GPS",
+    "costs": "비용",
+    "toShareTrips": "여행을 공유하려면.",
+    "addFriends": "친구 추가",
+    "noFriendsYet": "아직 친구가 없습니다.",
+    "addFriend": "친구 추가...",
+    "friendsWithAccess": "액세스 권한이 있는 친구",
+    "sharingPermissions": "공유 및 권한",
+    "draft": "초안"
   },
   "community": {
     "by": "~에 의해",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "사용자 이름으로 검색...",
     "subtitle": "연결을 관리하고 여행을 공유하세요",
     "title": "친구",
-    "yourFriends": "당신의 친구({count})"
+    "yourFriends": "당신의 친구({count})",
+    "pendingRequestsCount": "보류 중인 요청({count})",
+    "yourFriendsCount": "내 친구 ({count})",
+    "pageTitle": "친구 · Wayli"
   },
   "travelersPage": {
     "title": "여행자",
@@ -2096,6 +2360,7 @@
       "linkCopied": "공유 링크 복사됨",
       "linkCopiedPrivate": "링크 복사됨 — 활동이 비공개이므로 나만 열 수 있습니다",
       "copyFailed": "링크를 복사할 수 없습니다"
-    }
+    },
+    "loadMoreActivities": "더 많은 활동 로드"
   }
 }

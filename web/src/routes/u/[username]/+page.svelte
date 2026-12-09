@@ -542,7 +542,7 @@
 					<div
 						class="bg-muted mr-1 inline-flex rounded-full p-0.5"
 						role="group"
-						aria-label="Timeline type"
+						aria-label={t('common.ui.timelineType')}
 					>
 						{#each [['all', `${trips.length + activities.length}`], ['trips', `${trips.length}`], ['activities', `${activities.length}`]] as [value, count] (value)}
 							<button
@@ -555,10 +555,10 @@
 								aria-pressed={typeFilter === value}
 							>
 								{value === 'all'
-									? `All (${count})`
+									? t('profile.filterAll', { count })
 									: value === 'trips'
-										? `Trips (${count})`
-										: `Activities (${count})`}
+										? t('profile.filterTrips', { count })
+										: t('profile.filterActivities', { count })}
 							</button>
 						{/each}
 					</div>
@@ -603,7 +603,9 @@
 								: 'border-border text-muted-foreground hover:text-foreground'}"
 					>
 						<BookOpen class="h-3.5 w-3.5" />
-						{journalOnly ? 'All trips' : `Trips with journal (${stats.tripsWithJournal})`}
+						{journalOnly
+							? t('profile.allTrips')
+							: t('profile.tripsWithJournal', { count: stats.tripsWithJournal })}
 					</button>
 				{/if}
 			</div>
@@ -698,7 +700,7 @@
 									{#if (trip.entry_count ?? 0) > 0}
 										<div class="mt-1 flex items-center gap-1 text-xs text-white/40">
 											<BookOpen class="h-3 w-3" />
-											{trip.entry_count} entries
+											{t('common.entriesCount', { count: trip.entry_count ?? 0 })}
 										</div>
 									{/if}
 								{/if}

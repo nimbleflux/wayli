@@ -2,7 +2,9 @@
 <script lang="ts">
 	import { ChevronDown } from 'lucide-svelte';
 
-	import { currentLocale, changeLocale, type SupportedLocale } from '$lib/i18n';
+	import { currentLocale, changeLocale, type SupportedLocale, translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	// Props
 	interface Props {
@@ -151,7 +153,7 @@
 		]} {variantClasses[variant]} {variant === 'button' ? 'text-white' : 'text-muted-foreground'}"
 		aria-haspopup="listbox"
 		aria-expanded={isOpen}
-		aria-label="Select language"
+		aria-label={t('common.ui.selectLanguage')}
 	>
 		<!-- Flag -->
 		<span class="text-lg leading-none">{currentLanguage.flag}</span>
@@ -177,7 +179,7 @@
 				position
 			]} bg-card border-border"
 			role="listbox"
-			aria-label="Language options"
+			aria-label={t('common.ui.languageOptions')}
 		>
 			<div class="py-1">
 				{#each languages as language (language.code)}

@@ -150,7 +150,89 @@
       "new": "新しい"
     },
     "traveler": "旅行者",
-    "travelers": "旅行者"
+    "travelers": "旅行者",
+    "fileCount": "{count} ファイル",
+    "toggle": "トグル",
+    "unexpectedError": "予期しないエラーが発生しました。もう一度試してください。",
+    "entriesCount": "{count} エントリ",
+    "untitled": "無題",
+    "coordinates": "座標: {lat}、{lng}",
+    "error": "エラー：",
+    "errorDetails": "エラーの詳細",
+    "errorBoundaryMessage": "申し訳ありませんが、問題が発生しました。問題が解決しない場合は、もう一度試すか、サポートにお問い合わせください。",
+    "actionsLabel": "アクション",
+    "searching": "検索中...",
+    "backToDashboard": "ダッシュボードに戻る",
+    "requestsPerHour": "1時間あたりのリクエスト",
+    "saveAll": "すべて保存",
+    "ui": {
+      "mobileOverlay": "モバイルオーバーレイ",
+      "addPhotosToThisBlock": "このブロックに写真を追加する",
+      "setAsCover": "カバーとして設定する",
+      "setAsCoverPhoto": "カバー写真として設定",
+      "storyPlaceholder": "ストーリーのこの部分をマークダウンで書きます...",
+      "removeBlock": "ブロックを削除する",
+      "moveBlockDown": "ブロックを下に移動",
+      "moveBlockUp": "ブロックを上に移動",
+      "nextPhoto": "次の写真",
+      "previousPhoto": "前の写真",
+      "postComment": "コメントを投稿する",
+      "comment": "コメント...",
+      "deleteComment": "コメントの削除",
+      "resetErrorState": "エラー状態をリセット",
+      "retryLoading": "ロードを再試行します",
+      "addPhotoInText": "本文に写真を追加",
+      "link": "リンク",
+      "heading": "見出し",
+      "italic": "斜体",
+      "bold": "太字",
+      "closeNotifications": "通知を閉じる",
+      "deletePhoto": "写真を削除",
+      "photoDragToReorder": "写真。ドラッグして並べ替えます。",
+      "closeModal": "モーダルを閉じる",
+      "copySecret": "シークレットをコピーする",
+      "qrCodeAlt": "2FA QRコード",
+      "closeMenu": "メニューを閉じる",
+      "closeSharePanel": "共有パネルを閉じる",
+      "transportModeShareByDistance": "距離別の交通手段のシェア",
+      "speedDistribution": "速度分布",
+      "timeOfDayDistribution": "時間帯の分布",
+      "activityCalendarDistancePerDay": "アクティビティカレンダー（1日あたりの距離）",
+      "refreshActivityData": "アクティビティデータを更新する",
+      "viewOnMap": "地図で見る",
+      "viewStatistics": "統計の表示",
+      "viewPointsOfInterest": "興味のあるスポットを見る",
+      "tileView": "タイルビュー",
+      "listView": "リストビュー",
+      "userAvatar": "ユーザーのアバター",
+      "clearAddress": "アドレスをクリアする",
+      "closeDialog": "ダイアログを閉じる",
+      "clearDates": "日付をクリア",
+      "languageOptions": "言語オプション",
+      "selectLanguage": "言語を選択してください",
+      "backdrop": "背景",
+      "usernameExample": "例: bart",
+      "closePanel": "パネルを閉じる",
+      "openDetails": "詳細を開く",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "選択したポイントを間引きます (パーセンテージのみを維持)",
+      "clickDragToSelectHint": "クリックしてドラッグして選択します。 Shift キーを押したままにすると、モードを切り替えずにボックス選択できます。",
+      "copyShareLink": "共有リンクをコピーする",
+      "xAxis": "X軸",
+      "breadcrumb": "パンくずリスト",
+      "fullReRunReAnalyzeAllHistory": "完全な再実行 (すべての履歴を再分析)",
+      "removeImage": "画像を削除",
+      "cover": "表紙",
+      "clickToCyclePrivateFriendsPublic": "クリックして切り替え：非公開 → 友達 → 公開",
+      "viewLocationDataForThisTrip": "この旅行の位置データを表示する",
+      "recalculateDistanceForAllTrips": "すべての旅行の距離を再計算します",
+      "publicJournal": "公開日記",
+      "searchForAPlaceOrPasteABookingURL": "場所を検索するか、予約 URL を貼り付けます...",
+      "markerColorSelection": "マーカーの色の選択",
+      "placeTypeSelection": "場所の種類の選択",
+      "groupBy": "グループ化",
+      "sortBy": "並べ替え",
+      "timelineType": "タイムラインの種類"
+    }
   },
   "country": {
     "NL": "オランダ",
@@ -284,7 +366,8 @@
     "createAccountToday": "アカウントを作成して、今すぐ旅の記録を始めましょう。",
     "createAccount": "アカウントを作成する",
     "autoTrips": "自動トリップ",
-    "selfHosted": "自己ホスト型"
+    "selfHosted": "自己ホスト型",
+    "pageTitle": "Wayli · トラベルストーリー"
   },
   "auth": {
     "signIn": "サインイン",
@@ -424,11 +507,19 @@
     "sendingResetLink": "送信中...",
     "twoFactorDisabled": "二要素認証が無効になっています",
     "twoFactorEnabled": "二要素認証が正常に有効になりました。",
-    "twoFactorVerified": "無事検証されました！サインインしています..."
+    "twoFactorVerified": "無事検証されました！サインインしています...",
+    "createNewAccount": "新しいアカウントを作成する",
+    "signInWithEmail": "電子メールでサインインする",
+    "chooseStartMethod": "開始方法を選択してください",
+    "welcomeToWayli": "Wayli へようこそ",
+    "redirectingHome": "ホームページにリダイレクトしています...",
+    "signOutPleaseWait": "サインアウトするまでお待ちください。",
+    "signingOut": "サインアウト中..."
   },
   "signup": {
     "firstUserWelcome": "いらっしゃいませ！ Wayli を初めてセットアップします。",
-    "firstUserAdminInfo": "最初のユーザーとして、管理者権限が自動的に付与され、サーバー設定を管理したり、他のユーザーを招待したりできるようになります。"
+    "firstUserAdminInfo": "最初のユーザーとして、管理者権限が自動的に付与され、サーバー設定を管理したり、他のユーザーを招待したりできるようになります。",
+    "minPasswordLength": "{count}文字以上"
   },
   "onboarding": {
     "welcome": "ワイリへようこそ！",
@@ -559,7 +650,22 @@
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
     "immichOpenInImmich": "Open in Immich",
-    "running": "ランニング"
+    "running": "ランニング",
+    "durationAndPoints": "{duration} · {points} ポイント",
+    "vsFirstHalf": "{percent}% 対前半",
+    "largeDatasetCount": "選択した日付範囲に {count} 個のデータ ポイントがあります。",
+    "noActivityYet": "活動データはまだありません。更新を実行してカレンダーを構築します。",
+    "loadError": "統計のロード中にエラーが発生しました",
+    "visits": "訪問",
+    "station": "駅",
+    "importData": "データのインポート",
+    "exclusions": "除外事項",
+    "home": "自宅",
+    "yourTravelDataAtAGlance": "旅行データが一目でわかる",
+    "proceedAnyway": "とにかく続行",
+    "largeDatasetAdvice": "パフォーマンスを向上させるために小さい日付範囲を選択することを検討するか、すべてのデータを処理する場合は続行してください。",
+    "largeDatasetSlow": "これだけの量のデータの処理には数分かかる場合があり、ブラウザの速度が低下する可能性があります。",
+    "largeDatasetWarning": "大規模なデータセットの警告"
   },
   "connections": {
     "title": "接続",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "Immichサーバーに接続できないため、ローカルキャッシュの写真を表示しています。",
       "pickerCached": "キャッシュ表示 — Immichに未接続"
-    }
+    },
+    "subtitle": "外部デバイスとサービスを接続する"
   },
   "importExport": {
     "title": "インポート/エクスポート",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "旅行の削除",
     "ariaRefreshMetadata": "旅行メタデータを更新する",
     "generateImagesDescription": "検出されたトリップの画像の作成",
-    "suggestTrips": "旅行の自動検出"
+    "suggestTrips": "旅行の自動検出",
+    "countries": "国",
+    "duration": "間隔",
+    "distance": "距離",
+    "tripName": "旅行名"
   },
   "tripDetection": {
     "autoGenerated": "場所のパターンから検出された旅行: {locationCount} の訪問場所{plural}",
@@ -893,7 +1004,9 @@
       "10月",
       "11月",
       "12月"
-    ]
+    ],
+    "to": "まで",
+    "from": "から"
   },
   "exportJobs": {
     "title": "エクスポート履歴",
@@ -913,7 +1026,8 @@
     "remaining": "残り",
     "to": "に",
     "size": "サイズ",
-    "completed": "完了しました"
+    "completed": "完了しました",
+    "eta": "予定時間: {eta}"
   },
   "jobProgress": {
     "import": "輸入",
@@ -952,7 +1066,17 @@
     "uploading": "アップロード中",
     "creatingJob": "ジョブを作成しています...",
     "uploadComplete": "アップロード完了",
-    "uploadFailed": "アップロードに失敗しました"
+    "uploadFailed": "アップロードに失敗しました",
+    "jobFailed": "ジョブが失敗しました。詳細についてはログを確認してください。",
+    "scrollToBottom": "一番下までスクロール",
+    "noLogsAvailable": "利用可能なログがありません",
+    "logsOnlyWhileRunning": "ログはジョブの実行中にのみキャプチャされます。",
+    "noHistoricalLogs": "このジョブの履歴ログは記録されませんでした。",
+    "loadingLogs": "ログを読み込んでいます...",
+    "executionLogs": "実行ログ",
+    "jobWasCancelled": "ジョブがキャンセルされました。",
+    "jobCompletedSuccessfully": "ジョブは正常に完了しました。",
+    "progress": "進捗"
   },
   "notifications": {
     "title": "通知",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "ステップ 1/3: QR コードをスキャンする",
+    "step2EnterCode": "ステップ 2/3: 確認コードを入力する",
+    "step3BackupCodes": "ステップ 3/3: バックアップ コードを保存する",
+    "verifyEnable": "確認して有効にする",
+    "copied": "コピーしました！",
+    "useSuggestedUsername": "「{suggested}」（あなたの名前から）を使用してください",
+    "enterYourPassword": "パスワードを入力してください",
+    "disable2FAConsequence": "2FA を無効にすると、アカウントの安全性が低下します。サインインするにはパスワードのみが必要です。",
+    "warning": "警告",
+    "confirmPasswordTitle": "続行するにはパスワードを確認してください",
+    "important": "重要：",
+    "saveYourBackupCodes": "バックアップ コードを保存します。",
+    "accountSecured": "あなたのアカウントはより安全になりました。",
+    "twoFactorEnabledSuccess": "二要素認証が有効になりました！",
+    "enterCodeToFinishSetup": "認証アプリから 6 桁のコードを入力してセットアップを完了します。",
+    "orEnterThisCodeManually": "または、次のコードを手動で入力します。",
+    "orAnyTOTPCompatibleApp": "または TOTP 互換アプリ",
+    "scanQRHint": "認証アプリでこの QR コードをスキャンします。",
+    "generatingQRCode": "QRコードを生成中...",
+    "useBackupCodeInstead": "代わりにバックアップ コードを使用してください",
+    "useAuthenticatorAppInstead": "代わりに認証アプリを使用してください",
+    "enterBackupCode": "8 文字のバックアップ コードのいずれかを入力してください",
+    "authenticatorCode": "認証コード",
+    "backupCode": "バックアップコード",
+    "enterYourVerificationCode": "確認コードを入力してください",
+    "pexelsTierHint": "Pexels の無料枠: 200/時間。有料プランではより高い制限が提供されます。",
+    "defaultRateLimit": "200 リクエスト/時間",
+    "usingDefault": "デフォルトの使用:",
+    "setCustomRateLimit": "カスタムレート制限を設定する",
+    "personalRateLimit": "個人レート制限",
+    "transportDetectionHint": "マップ マッチングによるトランスポート モード検出の向上 (移動セグメントをルーティング サーバーに送信)",
+    "transportDetection": "移動手段の検出",
+    "enableInAppNotifications": "アプリ内通知を有効にする",
+    "notifications": "通知",
+    "browserDefault": "ブラウザのデフォルト",
+    "timezone": "タイムゾーン",
+    "imperialMiFt": "インペリアル (mi、ft)",
+    "metricKmM": "メートル法 (km、m)",
+    "distanceUnits": "距離単位",
+    "uploadCover": "表紙をアップロードする",
+    "noCoverPhoto": "カバー写真なし",
+    "coverPhoto": "カバー写真",
+    "usernameInvalidFormat": "無効な形式 (小文字、数字、ハイフン、3 ～ 30 文字)",
+    "thisUsernameIsAlreadyTaken": "このユーザー名はすでに使用されています",
+    "available": "利用可能",
+    "checkingAvailability": "空き状況を確認中...",
+    "usernameRules": "小文字、数字、ハイフン。 3 ～ 30 文字。",
+    "username": "ユーザー名",
+    "publicProfileHint": "旅行日記を世界と共有するには、公開ユーザー名を設定します。",
+    "publicProfile": "公開プロフィール",
+    "avatarFileHint": "JPG、PNG。最大2MB。",
+    "uploadPicture": "写真をアップロードする",
+    "subtitle": "プロフィールと設定を管理する"
   },
   "serverAdmin": {
     "title": "サーバー管理設定",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "リダイレクトURIの追加",
     "oauthRedirectUrisHint": "許可される OAuth コールバック URL。最初の URI はデフォルトであり、それぞれの URI もプロバイダーに登録する必要があります。モバイル サインイン用に、wayli://oauth/callback のようなアプリのディープ リンクを含めます。",
     "oauthRedirectUrisLabel": "リダイレクト URI",
-    "oauthRedirectUrisRequired": "少なくとも 1 つのリダイレクト URI が必要です"
+    "oauthRedirectUrisRequired": "少なくとも 1 つのリダイレクト URI が必要です",
+    "userManagementDescription": "ユーザーとその権限を管理します。総ユーザー数: {count}",
+    "showingFiltered": "（{count}件の絞り込み結果を表示）",
+    "tripRoutesDescription": "アカウント設定で Road-Snapped Routes ベータ版を有効にしたユーザーの旅行を Valhalla 経由で道路ネットワークにスナップします (位置データは読み取り専用、プライバシー ゾーンはクリップされます)。",
+    "generateTripRoutes": "旅行ルートの生成",
+    "fullReRunDescription": "完全な再実行 — ウォーターマークを無視して、すべての履歴 (最大 3 年) を再分析します。",
+    "communityHubDescription": "有効にすると、ランディング ページにすべてのユーザーの公開ストーリーが表示されます。無効にすると、構成されたユーザーのブログにリダイレクトされます (またはサインイン ページが表示されます)。",
+    "enableCommunityHub": "コミュニティハブを有効にする",
+    "communityHubIntro": "このインスタンスのランディング ページを構成します。",
+    "communityHub": "コミュニティハブ",
+    "visitorsWillBeRedirectedTo": "訪問者は次の場所にリダイレクトされます",
+    "defaultLanding": "デフォルトのランディング ページ (リダイレクトなし)",
+    "showUserBlog": "このユーザーのブログを表示",
+    "landingNoUsernames": "まだパブリック ユーザー名を設定しているユーザーはいません。ユーザーは、アカウント設定の「公開プロフィール」で設定できます。",
+    "landingSelectUser": "訪問者がサイトにアクセスしたときに公開旅行日誌が表示されるユーザーを選択します。",
+    "landingPage": "ランディングページ",
+    "immichDefaultEndpointDescription": "「接続」ページでユーザーに提供されるデフォルトの Immich インスタンス URL (ユーザーは独自の URL を入力できます)。統合は無効になっている間、すべてのユーザーに対して非表示になります。",
+    "defaultImmichEndpoint": "デフォルトの Immich エンドポイント",
+    "immichPhotoIntegration": "Immich 写真の統合",
+    "valhallaEndpointDescription": "マップマッチングトランスポート検出用のルーティングサービス URL (ユーザーが設定で有効にした場合に使用)",
+    "valhallaRoutingEndpoint": "Valhalla ルーティング エンドポイント",
+    "peliasEndpointDescription": "住所検索およびリバース ジオコーディング用のジオコーディング サービス URL",
+    "peliasGeocodingEndpoint": "Pelias ジオコーディング エンドポイント",
+    "pexelsRateLimitDefault": "デフォルト: 200 (Pexels の無料利用枠の制限)",
+    "requestsPerHour": "1時間あたりのリクエスト数",
+    "rateLimitingDisabled": "レート制限は無効になっています (無制限)。 Pexels API の承認が必要です。",
+    "rateLimitingEnabled": "レート制限が有効になっています。以下の制限を設定します。",
+    "enablePexelsAPIRateLimit": "Pexels API レート制限を有効にする",
+    "subtitle": "サーバーの構成と管理",
+    "confirmPassword": "パスワードの確認 *",
+    "password": "パスワード *",
+    "emailAddress": "電子メールアドレス *",
+    "lastName": "苗字 *",
+    "firstName": "名前 *"
   },
   "wantToVisit": {
     "addNewPlace": "新しい場所を追加",
@@ -1539,7 +1749,22 @@
       "building": "市",
       "flag": "国",
       "all": "全て"
-    }
+    },
+    "hideMap": "地図を隠す",
+    "showMap": "地図を表示",
+    "favoritedCount": "{count}件をお気に入りに追加",
+    "shortlistCount": "候補リスト ({count})",
+    "loadMoreRemaining": "さらに場所をロードします ({count} 個が残ります)",
+    "placeCount": {
+      "one": "{count}か所",
+      "other": "{count}か所"
+    },
+    "byType": "種類別",
+    "byCountry": "国別",
+    "byCity": "都市別",
+    "noGrouping": "グループ化なし",
+    "rating": "評価",
+    "recent": "最近の"
   },
   "realtime": {
     "connected": "ライブアップデートがアクティブです",
@@ -1681,7 +1906,9 @@
     "transportMode": "トランスポートモード",
     "undoFailed": "元に戻せませんでした",
     "updateFailed": "ポイントの更新に失敗しました",
-    "willDeletePoints": "{delete} ポイントを削除します ({total} のうち {keep} を維持)"
+    "willDeletePoints": "{delete} ポイントを削除します ({total} のうち {keep} を維持)",
+    "speedLabel": "速度: {speed} km/h",
+    "accuracyLabel": "精度: ±{accuracy}m"
   },
   "plan": {
     "add": "追加",
@@ -1744,14 +1971,22 @@
     "toAddress": "に",
     "itemDeleted": "「{title}」を削除しました",
     "itemNotFound": "アイテムが見つかりません - プランを更新してみてください",
-    "itemUpdated": "「{title}」を更新しました"
+    "itemUpdated": "「{title}」を更新しました",
+    "defaultTitle": "旅行プラン · Wayli",
+    "movingItemHint": "移動: {title} — 日をタップして移動します",
+    "loadingPreview": "プレビューを読み込んでいます..."
   },
   "profile": {
     "home": "家",
     "myTravel": "私の旅行",
     "noTrips": "まだ旅行はありません。",
     "traveled": "旅行した",
-    "travelerNotFound": "旅行者が見つかりません。"
+    "travelerNotFound": "旅行者が見つかりません。",
+    "filterAll": "すべて ({count})",
+    "filterTrips": "旅行 ({count})",
+    "filterActivities": "アクティビティ ({count})",
+    "allTrips": "すべての旅行",
+    "tripsWithJournal": "日記付き旅行 ({count})"
   },
   "publicTrip": {
     "backToProfile": "← プロフィールに戻る",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "旅行が見つからないか、公開されていません。",
     "tripPlanCosts": "旅行プランと費用",
     "until": "{date}まで",
-    "viewPhoto": "写真を見る"
+    "viewPhoto": "写真を見る",
+    "anonymous": "匿名"
   },
   "travel": {
     "onTripBanner": "旅行中：{title}",
@@ -1849,7 +2085,32 @@
     "publish": "公開",
     "cancel": "キャンセル",
     "public": "公開",
-    "searchJournalPlaceholder": "ジャーナルを検索…"
+    "searchJournalPlaceholder": "ジャーナルを検索…",
+    "suggestedTripsCount": {
+      "one": "{count}件のおすすめの旅行",
+      "other": "{count}件のおすすめの旅行"
+    },
+    "suggestedCount": "{count}件のおすすめ",
+    "pointsCount": "{count} ポイント",
+    "tripCount": {
+      "one": "{count}件の旅行",
+      "other": "{count}件の旅行"
+    },
+    "addFromImmich": "Immich から追加",
+    "addText": "テキストを追加する",
+    "emptyEntryHint": "空のエントリ — テキスト ブロックまたは写真を追加して開始します。",
+    "nothingToPreviewYet": "まだプレビューするものはありません。",
+    "preview": "プレビュー",
+    "comments": "コメント",
+    "gps": "GPS",
+    "costs": "コスト",
+    "toShareTrips": "旅行を共有するために。",
+    "addFriends": "友達を追加",
+    "noFriendsYet": "まだ友達がいません。",
+    "addFriend": "友達追加...",
+    "friendsWithAccess": "アクセス権のある友達",
+    "sharingPermissions": "共有と権限",
+    "draft": "下書き"
   },
   "community": {
     "by": "による",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "ユーザー名で検索...",
     "subtitle": "接続を管理し、旅行を共有する",
     "title": "友達",
-    "yourFriends": "あなたの友達 ({count})"
+    "yourFriends": "あなたの友達 ({count})",
+    "pendingRequestsCount": "保留中のリクエスト ({count})",
+    "yourFriendsCount": "友達 ({count})",
+    "pageTitle": "友達 · Wayli"
   },
   "travelersPage": {
     "title": "トラベラー",
@@ -2096,6 +2360,7 @@
       "linkCopied": "共有リンクをコピーしました",
       "linkCopiedPrivate": "リンクをコピーしました — アクティビティは非公開で、あなたのみ開けます",
       "copyFailed": "リンクをコピーできませんでした"
-    }
+    },
+    "loadMoreActivities": "さらにアクティビティをロードする"
   }
 }

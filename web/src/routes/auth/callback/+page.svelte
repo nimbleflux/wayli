@@ -131,14 +131,16 @@
 	<div class="text-center">
 		{#if loading}
 			<Loader2 class="text-primary dark:text-primary mx-auto mb-4 h-8 w-8 animate-spin" />
-			<h2 class="text-foreground mb-2 text-xl font-semibold">Completing authentication...</h2>
-			<p class="text-muted-foreground">Please wait while we complete your sign in.</p>
+			<h2 class="text-foreground mb-2 text-xl font-semibold">
+				{t('auth.completingAuthentication')}
+			</h2>
+			<p class="text-muted-foreground">{t('auth.pleaseWaitSignIn')}</p>
 		{:else if error}
 			<div
 				class="max-w-md rounded-lg border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20"
 			>
 				<h2 class="mb-2 text-xl font-semibold text-red-800 dark:text-red-200">
-					Authentication failed
+					{t('auth.authenticationFailed')}
 				</h2>
 				<p class="mb-4 text-red-700 dark:text-red-300">
 					{error}
@@ -147,7 +149,7 @@
 					href="/auth/signin"
 					class="inline-flex items-center rounded-lg bg-red-600 px-4 py-2 font-medium text-white transition-colors hover:bg-red-700"
 				>
-					Try again
+					{t('common.actions.tryAgain')}
 				</a>
 			</div>
 		{/if}

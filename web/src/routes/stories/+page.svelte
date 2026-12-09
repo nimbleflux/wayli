@@ -219,7 +219,7 @@
 								})}
 							</div>
 							<h3 class="text-foreground mb-1 font-bold">
-								{story.title || story.trip_title || 'Untitled'}
+								{story.title || story.trip_title || t('common.untitled')}
 							</h3>
 							{#if story.body}
 								<p class="text-muted-foreground line-clamp-3 text-sm">

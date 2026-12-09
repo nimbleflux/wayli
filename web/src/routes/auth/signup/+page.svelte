@@ -690,7 +690,7 @@
 												? 'text-green-600 dark:text-green-400'
 												: 'text-red-600 dark:text-red-400'}
 										>
-											At least {passwordMinLength} characters
+											{t('signup.minPasswordLength', { count: passwordMinLength })}
 										</span>
 									</div>
 									{#if requireUppercase}

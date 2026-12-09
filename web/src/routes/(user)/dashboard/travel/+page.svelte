@@ -1493,11 +1493,14 @@
 				<div>
 					<h1 class="text-foreground text-xl font-bold">{t('travel.heading')}</h1>
 					<p class="text-muted-foreground text-sm">
-						{trips.length}
-						{trips.length === 1 ? 'trip' : 'trips'}
-						{#if entries.length > 0}· {entries.length} entries{/if}
+						{trips.length === 1
+							? t('travel.tripCount.one', { count: trips.length })
+							: t('travel.tripCount.other', { count: trips.length })}
+						{#if entries.length > 0}· {t('common.entriesCount', { count: entries.length })}{/if}
 						{#if pendingCount > 0}
-							· <span class="font-medium text-amber-500">{pendingCount} suggested</span>
+							· <span class="font-medium text-amber-500"
+								>{t('travel.suggestedCount', { count: pendingCount })}</span
+							>
 						{/if}
 					</p>
 				</div>
@@ -1508,7 +1511,7 @@
 						href={publicJournalUrl}
 						target="_blank"
 						rel="noopener"
-						aria-label="Public journal"
+						aria-label={t('common.ui.publicJournal')}
 						class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
 					>
 						<ExternalLink class="h-3.5 w-3.5" />
@@ -1536,7 +1539,7 @@
 						onclick={recalculateAllDistances}
 						disabled={isRecalculating}
 						class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
-						title="Recalculate distance for all trips"
+						title={t('common.ui.recalculateDistanceForAllTrips')}
 					>
 						{#if isRecalculating}
 							<Loader2 class="h-3.5 w-3.5 animate-spin" />
@@ -1629,7 +1632,9 @@
 							<div class="flex items-center gap-2">
 								<Sparkles class="h-4 w-4 text-amber-500" />
 								<span class="text-foreground text-sm font-semibold">
-									{pendingCount} suggested {pendingCount === 1 ? 'trip' : 'trips'}
+									{pendingCount === 1
+										? t('travel.suggestedTripsCount.one', { count: pendingCount })
+										: t('travel.suggestedTripsCount.other', { count: pendingCount })}
 								</span>
 							</div>
 							<div class="flex items-center gap-3">
@@ -1695,7 +1700,7 @@
 												onclick={() => approveSuggestion(trip.id)}
 												class="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg px-3 py-1 text-xs font-medium transition-colors"
 											>
-												Approve
+												{t('travel.approve')}
 											</button>
 											<button
 												type="button"
@@ -1774,7 +1779,7 @@
 						<Route class="text-muted-foreground mb-4 h-12 w-12 opacity-30" />
 						<p class="text-muted-foreground text-lg">{t('travel.noTrips')}</p>
 						<p class="text-muted-foreground mt-1 text-sm">
-							Import location data or create a trip manually.
+							{t('travel.noTripsHint')}
 						</p>
 					</div>
 				{:else}
@@ -1858,7 +1863,9 @@
 										{/if}
 										{#if trip.metadata?.image_attribution?.photographer}
 											<span class="text-muted-foreground/60 text-xs">
-												Photo: {trip.metadata.image_attribution.photographer}/Pexels
+												{t('common.photoCredit', {
+													photographer: trip.metadata.image_attribution.photographer
+												})}
 											</span>
 										{/if}
 									</div>
@@ -1901,7 +1908,7 @@
 											goto(`/dashboard/location-data?trip=${trip.id}&start=${sd}&end=${ed}`);
 										}}
 										class="text-muted-foreground hover:text-foreground inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors sm:min-h-[36px] sm:min-w-0"
-										title="View location data for this trip"
+										title={t('common.ui.viewLocationDataForThisTrip')}
 										aria-label={t('trips.showStatistics')}
 									>
 										<MapPin class="h-3 w-3" />
@@ -1921,7 +1928,7 @@
 										type="button"
 										onclick={() => toggleVisibility(trip.id, trip.visibility)}
 										class="text-muted-foreground hover:text-foreground inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors sm:min-h-[36px] sm:min-w-0"
-										title="Click to cycle: private → friends → public"
+										title={t('common.ui.clickToCyclePrivateFriendsPublic')}
 										aria-label="Visibility: {trip.visibility}"
 									>
 										{#if trip.visibility === 'public'}
@@ -1978,7 +1985,7 @@
 									<!-- Entries for this trip -->
 									{#if (entriesByTrip.get(trip.id) ?? []).length === 0}
 										<div class="text-muted-foreground px-4 py-6 text-center text-sm">
-											No entries yet. Click "Add Entry" to start writing.
+											{t('travel.noEntries')}
 										</div>
 									{:else}
 										<div class="space-y-3 p-4">
@@ -2069,7 +2076,7 @@
 															{#if entry.status === 'draft'}
 																<span
 																	class="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-bold text-amber-600"
-																	>DRAFT</span
+																	>{t('travel.draft')}</span
 																>
 															{/if}
 														</h3>
@@ -2119,7 +2126,7 @@
 							disabled={currentPage === 1}
 							class="border-border text-foreground hover:bg-muted rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40"
 						>
-							← Prev
+							← {t('common.actions.previous')}
 						</button>
 						<span class="text-muted-foreground text-sm">
 							{t('travel.pageXofY', { current: currentPage, total: totalTripPages })}
@@ -2130,7 +2137,7 @@
 							disabled={currentPage === totalTripPages}
 							class="border-border text-foreground hover:bg-muted rounded-lg border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40"
 						>
-							Next →
+							{t('common.actions.next')} →
 						</button>
 					</div>
 				{/if}
@@ -2230,7 +2237,7 @@
 									onclick={() => (showEditor = false)}
 									class="border-border text-foreground hover:bg-muted rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
 								>
-									Cancel
+									{t('common.actions.cancel')}
 								</button>
 								<button
 									type="button"
@@ -2253,7 +2260,7 @@
 								>
 									{#if isSaving}
 										<Loader2 class="h-4 w-4 animate-spin" />
-										Saving...
+										{t('common.actions.saving')}
 									{:else}
 										<Save class="h-4 w-4" />
 										{t('travel.publish')}
@@ -2328,7 +2335,11 @@
 								/>
 								{#if tripImageUrl}
 									<div class="relative h-32 overflow-hidden rounded-lg">
-										<img src={tripImageUrl} alt="Cover" class="h-full w-full object-cover" />
+										<img
+											src={tripImageUrl}
+											alt={t('common.ui.cover')}
+											class="h-full w-full object-cover"
+										/>
 										<button
 											type="button"
 											onclick={() => {
@@ -2336,7 +2347,7 @@
 												tripImageAttribution = null;
 											}}
 											class="bg-destructive absolute top-2 right-2 rounded-full p-1.5 text-white shadow-lg"
-											title="Remove image"><X class="h-4 w-4" /></button
+											title={t('common.ui.removeImage')}><X class="h-4 w-4" /></button
 										>
 									</div>
 									{#if tripImageAttribution?.photographer}
@@ -2348,7 +2359,7 @@
 												rel="noopener"
 												class="hover:underline">{tripImageAttribution.photographer}</a
 											>
-											on
+											{t('common.on')}
 											<a
 												href={tripImageAttribution.pexels_url}
 												target="_blank"
@@ -2361,7 +2372,7 @@
 									<div
 										class="border-border text-muted-foreground flex h-20 items-center justify-center rounded-lg border border-dashed text-xs"
 									>
-										No cover image
+										{t('travel.noCoverImage')}
 									</div>
 								{/if}
 								<div class="flex gap-2">
@@ -2372,9 +2383,9 @@
 										class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
 									>
 										{#if isUploadingImage}
-											<Loader2 class="h-3 w-3 animate-spin" /> Uploading...
+											<Loader2 class="h-3 w-3 animate-spin" /> {t('common.actions.uploading')}
 										{:else}
-											<Upload class="h-3 w-3" /> Upload
+											<Upload class="h-3 w-3" /> {t('common.actions.upload')}
 										{/if}
 									</button>
 									<button
@@ -2382,7 +2393,8 @@
 										onclick={fetchPexelsImage}
 										class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
 									>
-										<Sparkles class="h-3 w-3" /> Fetch from Pexels
+										<Sparkles class="h-3 w-3" />
+										{t('travel.fetchFromPexels')}
 									</button>
 								</div>
 							</div>
@@ -2391,13 +2403,15 @@
 							{#if editingTrip}
 								<div class="border-border space-y-3 border-t pt-4">
 									<span class="text-foreground text-xs font-bold tracking-wide uppercase">
-										Sharing & Permissions
+										{t('travel.sharingPermissions')}
 									</span>
 
 									<!-- Shared friends -->
 									{#if tripFriends.length > 0}
 										<div class="space-y-1.5">
-											<span class="text-muted-foreground text-xs">Friends with access</span>
+											<span class="text-muted-foreground text-xs"
+												>{t('travel.friendsWithAccess')}</span
+											>
 											{#each tripShares as share (share.id)}
 												<div class="bg-muted/50 flex items-center gap-2 rounded-lg p-2">
 													{#if share.avatar_url}
@@ -2437,7 +2451,7 @@
 													(e.target as HTMLSelectElement).value = '';
 												}}
 											>
-												<option value="">+ Add friend...</option>
+												<option value="">+ {t('travel.addFriend')}</option>
 												{#each tripFriends.filter((f) => !tripShares.some((s) => s.shared_with_user_id === (f.user_id === $userStore?.id ? f.friend_id : f.user_id))) as friend}
 													<option
 														value={friend.user_id === $userStore?.id
@@ -2451,16 +2465,19 @@
 										</div>
 									{:else}
 										<p class="text-muted-foreground text-xs">
-											No friends yet. <a href="/dashboard/friends" class="text-primary underline"
-												>Add friends</a
-											> to share trips.
+											{t('travel.noFriendsYet')}
+											<a href="/dashboard/friends" class="text-primary underline"
+												>{t('travel.addFriends')}</a
+											>
+											{t('travel.toShareTrips')}
 										</p>
 									{/if}
 
 									<!-- Permission pill buttons -->
 									<div class="space-y-2">
 										<div>
-											<span class="text-muted-foreground mb-1 block text-xs font-medium">Costs</span
+											<span class="text-muted-foreground mb-1 block text-xs font-medium"
+												>{t('travel.costs')}</span
 											>
 											<div class="flex gap-1.5">
 												{#each [['private', '🔒'], ['friends', '👥'], ['public', '🌍']] as [val, icon]}
@@ -2479,7 +2496,9 @@
 											</div>
 										</div>
 										<div>
-											<span class="text-muted-foreground mb-1 block text-xs font-medium">GPS</span>
+											<span class="text-muted-foreground mb-1 block text-xs font-medium"
+												>{t('travel.gps')}</span
+											>
 											<div class="flex gap-1.5">
 												{#each [['private', '🔒'], ['friends', '👥'], ['public', '🌍']] as [val, icon]}
 													<button
@@ -2498,7 +2517,7 @@
 										</div>
 										<div>
 											<span class="text-muted-foreground mb-1 block text-xs font-medium"
-												>Comments</span
+												>{t('travel.comments')}</span
 											>
 											<div class="flex gap-1.5">
 												{#each [['owner', '🔒'], ['friends', '👥'], ['public', '🌍']] as [val, icon]}
@@ -2527,7 +2546,7 @@
 									onclick={() => (showTripModal = false)}
 									class="border-border text-foreground hover:bg-muted rounded-lg border px-4 py-2 text-sm font-medium"
 								>
-									Cancel
+									{t('common.actions.cancel')}
 								</button>
 								<button
 									type="button"
@@ -2538,7 +2557,7 @@
 									{#if isCreatingTrip}
 										<Loader2 class="h-4 w-4 animate-spin" />
 									{/if}
-									{editingTrip ? 'Save' : 'Create'}
+									{editingTrip ? t('common.actions.save') : t('common.actions.create')}
 								</button>
 							</div>
 						</div>
@@ -2554,14 +2573,14 @@
 							<MapPin class="text-primary h-4 w-4" />
 							<span class="text-foreground text-sm font-semibold">
 								{#if activeTripId}
-									{trips.find((t) => t.id === activeTripId)?.title ?? 'Trip'}
+									{trips.find((trip) => trip.id === activeTripId)?.title ?? t('travel.trip')}
 								{:else}
-									Overview
+									{t('travel.overview')}
 								{/if}
 							</span>
 							{#if highlightPoints.length > 0}
 								<span class="text-muted-foreground ml-auto text-xs">
-									{highlightPoints.length} pts
+									{t('travel.pointsCount', { count: highlightPoints.length })}
 								</span>
 							{/if}
 						</div>

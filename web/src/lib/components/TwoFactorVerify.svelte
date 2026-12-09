@@ -92,7 +92,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<!-- Modal Box -->
 		<div
@@ -107,7 +107,7 @@
 			<button
 				onclick={handleClose}
 				class="text-muted-foreground hover:bg-muted hover:text-muted-foreground absolute top-4 right-4 rounded-full p-2"
-				aria-label="Close"
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -120,8 +120,10 @@
 					<Shield class="text-primary dark:text-muted-foreground h-6 w-6" />
 				</div>
 				<div>
-					<h2 class="text-foreground text-2xl font-bold">Two-Factor Authentication</h2>
-					<p class="text-muted-foreground text-sm">Enter your verification code</p>
+					<h2 class="text-foreground text-2xl font-bold">{t('accountSettings.twoFactorAuth')}</h2>
+					<p class="text-muted-foreground text-sm">
+						{t('accountSettings.enterYourVerificationCode')}
+					</p>
 				</div>
 			</div>
 
@@ -139,9 +141,9 @@
 			<div class="mb-6">
 				<label for="code" class="text-muted-foreground mb-2 block text-sm font-medium">
 					{#if useBackupCode}
-						Backup Code
+						{t('accountSettings.backupCode')}
 					{:else}
-						Authenticator Code
+						{t('accountSettings.authenticatorCode')}
 					{/if}
 				</label>
 				<input
@@ -160,9 +162,9 @@
 				/>
 				<p class="text-muted-foreground mt-2 text-xs">
 					{#if useBackupCode}
-						Enter one of your 8-character backup codes
+						{t('accountSettings.enterBackupCode')}
 					{:else}
-						Enter the 6-digit code from your authenticator app
+						{t('accountSettings.enterVerificationCode')}
 					{/if}
 				</p>
 			</div>
@@ -176,9 +178,9 @@
 				>
 					<Key class="h-4 w-4" />
 					{#if useBackupCode}
-						Use authenticator app instead
+						{t('accountSettings.useAuthenticatorAppInstead')}
 					{:else}
-						Use backup code instead
+						{t('accountSettings.useBackupCodeInstead')}
 					{/if}
 				</button>
 			</div>
@@ -190,7 +192,7 @@
 					class="dark:border-border dark:text-muted-foreground hover:bg-muted flex-1 rounded-lg border border-gray-300 px-4 py-3 font-medium text-gray-700 transition-colors"
 					disabled={isLoading}
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					onclick={handleVerify}
@@ -198,9 +200,9 @@
 					disabled={isLoading || !code}
 				>
 					{#if isLoading}
-						Verifying...
+						{t('common.status.verifying')}
 					{:else}
-						Verify
+						{t('accountSettings.verify')}
 					{/if}
 				</button>
 			</div>

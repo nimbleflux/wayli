@@ -81,6 +81,8 @@ vi.mock('$lib/i18n', async () => {
 	const translateStore = readable((key: string) => key);
 	return {
 		translate: translateStore,
+		// The components that predate runes import this function instead of the store.
+		t: (key: string) => key,
 		currentLocale: readable('en'),
 		getCountryNameReactive: () => 'Country'
 	} as any;

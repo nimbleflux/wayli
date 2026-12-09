@@ -933,7 +933,7 @@
 				'box'
 					? 'bg-primary text-primary-foreground border-primary'
 					: 'border-border text-muted-foreground hover:text-foreground'}"
-				title="Click-drag to select. Hold Shift to box-select without toggling mode."
+				title={t('common.ui.clickDragToSelectHint')}
 			>
 				<Square class="h-3 w-3" />
 				{t('dataEditor.boxSelect')}
@@ -943,7 +943,7 @@
 				onclick={() => (showSampleModal = true)}
 				disabled={selectedCount === 0}
 				class="border-border text-muted-foreground hover:text-foreground inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40"
-				title="Thin out selected points (keep only a percentage)"
+				title={t('common.ui.thinOutSelectedPointsKeepOnlyAPercentage')}
 			>
 				<ScatterChart class="h-3 w-3" />
 				{t('dataEditor.sample')}
@@ -1030,7 +1030,7 @@
 				type="button"
 				onclick={() => (showMobilePanel = true)}
 				class="bg-card/90 border-border text-foreground hover:bg-muted absolute right-4 bottom-4 z-10 inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium shadow-md backdrop-blur-md transition-colors md:hidden"
-				aria-label="Open details"
+				aria-label={t('common.ui.openDetails')}
 			>
 				<Database class="h-4 w-4" />
 				{selectedCount > 0 ? selectedCount : t('dataEditor.heading')}
@@ -1048,7 +1048,7 @@
 		<!-- Backdrop -->
 		<button
 			type="button"
-			aria-label="Close panel"
+			aria-label={t('common.ui.closePanel')}
 			class="fixed inset-0 z-40 bg-black/50 md:hidden"
 			onclick={() => (showMobilePanel = false)}
 		></button>
@@ -1212,12 +1212,12 @@
 					</label>
 					{#if editingPoint.speed}
 						<div class="text-muted-foreground text-xs">
-							Speed: {editingPoint.speed.toFixed(1)} km/h
+							{t('dataEditor.speedLabel', { speed: editingPoint.speed.toFixed(1) })}
 						</div>
 					{/if}
 					{#if editingPoint.accuracy}
 						<div class="text-muted-foreground text-xs">
-							Accuracy: ±{editingPoint.accuracy.toFixed(0)}m
+							{t('dataEditor.accuracyLabel', { accuracy: editingPoint.accuracy.toFixed(0) })}
 						</div>
 					{/if}
 					<div class="flex gap-2 pt-1">
@@ -1459,7 +1459,7 @@
 
 			{#if sampleMode === 'percent'}
 				<p class="text-muted-foreground mb-3 text-sm">
-					Keep only {samplePercent}% of the {selectedCount} selected points.
+					{t('dataEditor.keepPercent', { percent: samplePercent, count: selectedCount })}
 				</p>
 				<input
 					type="range"
@@ -1470,12 +1470,15 @@
 					class="mb-2 w-full"
 				/>
 				<div class="text-muted-foreground mb-4 text-center text-sm font-bold">
-					{samplePercent}% = keep {Math.ceil((selectedCount * samplePercent) / 100)} of {selectedCount}
+					{t('dataEditor.keepSummary', {
+						percent: samplePercent,
+						keep: Math.ceil((selectedCount * samplePercent) / 100),
+						total: selectedCount
+					})}
 				</div>
 			{:else}
 				<p class="text-muted-foreground mb-3 text-sm">
-					Remove points that are too close to the previous kept point. Set a field to 0 to ignore
-					it.
+					{t('dataEditor.distanceSamplingDesc')}
 				</p>
 				<label class="mb-3 block">
 					<span class="text-foreground mb-1 block text-xs font-medium">
@@ -1502,8 +1505,7 @@
 					/>
 				</label>
 				<p class="text-muted-foreground mb-4 text-xs">
-					Example: 50m + 0s keeps points ≥50m apart (ignores time). 0m + 30s keeps points ≥30s apart
-					(ignores distance).
+					{t('dataEditor.distanceSamplingExample')}
 				</p>
 			{/if}
 

@@ -320,7 +320,7 @@
 	{#if isMobile}
 		<button
 			class="fixed inset-0 z-40 bg-black/50 md:hidden"
-			aria-label="Close notifications"
+			aria-label={t('common.ui.closeNotifications')}
 			onclick={() => (open = false)}
 			transition:fade
 		></button>

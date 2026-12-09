@@ -145,7 +145,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<!-- Modal Box -->
 		<div
@@ -160,7 +160,7 @@
 			<button
 				onclick={handleClose}
 				class="text-muted-foreground hover:bg-muted hover:text-muted-foreground absolute top-4 right-4 rounded-full p-2"
-				aria-label="Close"
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -175,17 +175,17 @@
 				<div>
 					<h2 class="text-foreground text-2xl font-bold">
 						{currentStep === 'setup'
-							? 'Set Up Two-Factor Authentication'
+							? t('accountSettings.setup2FA')
 							: currentStep === 'verify'
-								? 'Verify Your Code'
-								: 'Backup Codes'}
+								? t('accountSettings.verifyCode')
+								: t('accountSettings.backupCodes')}
 					</h2>
 					<p class="text-muted-foreground text-sm">
 						{currentStep === 'setup'
-							? 'Step 1 of 3: Scan QR code'
+							? t('accountSettings.step1ScanQR')
 							: currentStep === 'verify'
-								? 'Step 2 of 3: Enter verification code'
-								: 'Step 3 of 3: Save your backup codes'}
+								? t('accountSettings.step2EnterCode')
+								: t('accountSettings.step3BackupCodes')}
 					</p>
 				</div>
 			</div>
@@ -206,32 +206,34 @@
 						<div
 							class="border-primary h-12 w-12 animate-spin rounded-full border-4 border-t-transparent"
 						></div>
-						<p class="text-muted-foreground mt-4 text-sm">Generating QR code...</p>
+						<p class="text-muted-foreground mt-4 text-sm">
+							{t('accountSettings.generatingQRCode')}
+						</p>
 					</div>
 				{:else if qrCodeSrc}
 					<div class="space-y-6">
 						<!-- QR Code -->
 						<div class="flex justify-center">
 							<div class="border-border rounded-lg border-4 bg-white p-4">
-								<img src={qrCodeSrc} alt="2FA QR Code" class="h-48 w-48" />
+								<img src={qrCodeSrc} alt={t('common.ui.qrCodeAlt')} class="h-48 w-48" />
 							</div>
 						</div>
 
 						<!-- Instructions -->
 						<div class="text-muted-foreground space-y-2 text-sm">
-							<p class="font-semibold">Scan this QR code with your authenticator app:</p>
+							<p class="font-semibold">{t('accountSettings.scanQRHint')}</p>
 							<ul class="text-muted-foreground list-inside list-disc space-y-1">
 								<li>Google Authenticator</li>
 								<li>Microsoft Authenticator</li>
 								<li>Authy</li>
-								<li>Or any TOTP-compatible app</li>
+								<li>{t('accountSettings.orAnyTOTPCompatibleApp')}</li>
 							</ul>
 						</div>
 
 						<!-- Manual Entry -->
 						<div class="dark:bg-card border-border rounded-lg border bg-gray-50 p-4">
 							<p class="text-muted-foreground mb-2 text-sm font-medium">
-								Or enter this code manually:
+								{t('accountSettings.orEnterThisCodeManually')}
 							</p>
 							<div class="flex items-center gap-2">
 								<code
@@ -242,7 +244,7 @@
 								<button
 									onclick={() => copyToClipboard(manualEntryKey, 'secret')}
 									class="hover:bg-muted dark:text-muted-foreground dark:hover:bg-muted rounded-lg p-2 text-gray-600"
-									aria-label="Copy secret"
+									aria-label={t('common.ui.copySecret')}
 								>
 									{#if secretCopied}
 										<CheckCircle class="h-5 w-5 text-green-600" />
@@ -258,7 +260,7 @@
 							onclick={() => (currentStep = 'verify')}
 							class="bg-primary hover:bg-primary/90 w-full rounded-lg px-6 py-3 font-semibold text-white shadow transition-all duration-200"
 						>
-							Continue to Verification
+							{t('accountSettings.continueToVerification')}
 						</button>
 					</div>
 				{/if}
@@ -269,7 +271,7 @@
 				<div class="space-y-6">
 					<div>
 						<p class="text-muted-foreground mb-4 text-sm">
-							Enter the 6-digit code from your authenticator app to complete setup:
+							{t('accountSettings.enterCodeToFinishSetup')}
 						</p>
 						<input
 							type="text"
@@ -292,14 +294,14 @@
 							onclick={() => (currentStep = 'setup')}
 							class="dark:border-border dark:text-muted-foreground bg-card hover:bg-muted flex-1 rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 shadow transition-all duration-200"
 						>
-							Back
+							{t('common.actions.back')}
 						</button>
 						<button
 							onclick={handleVerifyCode}
 							disabled={isLoading || verificationCode.length !== 6}
 							class="bg-primary hover:bg-primary/90 flex-1 rounded-lg px-6 py-3 font-semibold text-white shadow transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50"
 						>
-							{isLoading ? 'Verifying...' : 'Verify & Enable'}
+							{isLoading ? t('common.status.verifying') : t('accountSettings.verifyEnable')}
 						</button>
 					</div>
 				</div>
@@ -315,23 +317,25 @@
 						<CheckCircle class="mt-0.5 h-5 w-5 flex-shrink-0 text-green-600 dark:text-green-400" />
 						<div>
 							<p class="font-semibold text-green-900 dark:text-green-100">
-								Two-factor authentication enabled!
+								{t('accountSettings.twoFactorEnabledSuccess')}
 							</p>
 							<p class="mt-1 text-sm text-green-700 dark:text-green-300">
-								Your account is now more secure.
+								{t('accountSettings.accountSecured')}
 							</p>
 						</div>
 					</div>
 
 					<!-- Backup Codes -->
 					<div>
-						<p class="text-foreground mb-3 text-sm font-semibold">Save your backup codes:</p>
+						<p class="text-foreground mb-3 text-sm font-semibold">
+							{t('accountSettings.saveYourBackupCodes')}
+						</p>
 						<div
 							class="mb-3 rounded-lg border border-yellow-200 bg-yellow-50 p-3 dark:border-yellow-800 dark:bg-yellow-900/20"
 						>
 							<p class="text-xs text-yellow-800 dark:text-yellow-200">
-								<strong>Important:</strong> Keep these codes in a safe place. You can use them to access
-								your account if you lose your authenticator device.
+								<strong>{t('accountSettings.important')}</strong>
+								{t('accountSettings.backupCodesWarning')}
 							</p>
 						</div>
 						<div class="dark:bg-card border-border rounded-lg border bg-gray-50 p-4">
@@ -353,13 +357,15 @@
 							onclick={() => copyToClipboard(backupCodes.join('\n'), 'backupCodes')}
 							class="dark:border-border dark:text-muted-foreground bg-card hover:bg-muted flex-1 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-700 shadow transition-all duration-200"
 						>
-							{backupCodesCopied ? 'Copied!' : 'Copy Codes'}
+							{backupCodesCopied
+								? t('accountSettings.copied')
+								: t('accountSettings.copyBackupCodes')}
 						</button>
 						<button
 							onclick={handleBackupCodesDownload}
 							class="dark:border-border dark:text-muted-foreground bg-card hover:bg-muted flex-1 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-700 shadow transition-all duration-200"
 						>
-							Download
+							{t('common.actions.download')}
 						</button>
 					</div>
 
@@ -368,7 +374,7 @@
 						onclick={handleClose}
 						class="bg-primary hover:bg-primary/90 w-full rounded-lg px-6 py-3 font-semibold text-white shadow transition-all duration-200"
 					>
-						Done
+						{t('accountSettings.done')}
 					</button>
 				</div>
 			{/if}

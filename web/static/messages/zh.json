@@ -150,7 +150,89 @@
       "new": "新的"
     },
     "traveler": "游客",
-    "travelers": "旅行者"
+    "travelers": "旅行者",
+    "fileCount": "{count} 文件",
+    "toggle": "切换",
+    "unexpectedError": "发生意外错误。请再试一次。",
+    "entriesCount": "{count} 条目",
+    "untitled": "无题",
+    "coordinates": "坐标：{lat}、{lng}",
+    "error": "错误：",
+    "errorDetails": "错误详细信息",
+    "errorBoundaryMessage": "我们很抱歉，但有些不对劲。如果问题仍然存在，请重试或联系支持人员。",
+    "actionsLabel": "行动",
+    "searching": "正在寻找...",
+    "backToDashboard": "返回仪表板",
+    "requestsPerHour": "每小时请求数",
+    "saveAll": "全部保存",
+    "ui": {
+      "mobileOverlay": "移动覆盖",
+      "addPhotosToThisBlock": "将照片添加到此块",
+      "setAsCover": "设置为封面",
+      "setAsCoverPhoto": "设置为封面照片",
+      "storyPlaceholder": "用 Markdown 写下这部分故事......",
+      "removeBlock": "移除方块",
+      "moveBlockDown": "向下移动方块",
+      "moveBlockUp": "向上移动方块",
+      "nextPhoto": "下一张照片",
+      "previousPhoto": "上一张照片",
+      "postComment": "发表评论",
+      "comment": "评论...",
+      "deleteComment": "删除评论",
+      "resetErrorState": "重置错误状态",
+      "retryLoading": "重试加载",
+      "addPhotoInText": "在文字中添加照片",
+      "link": "链接",
+      "heading": "标题",
+      "italic": "斜体",
+      "bold": "粗体",
+      "closeNotifications": "关闭通知",
+      "deletePhoto": "删除照片",
+      "photoDragToReorder": "照片。拖动以重新排序。",
+      "closeModal": "关闭对话框",
+      "copySecret": "复制密钥",
+      "qrCodeAlt": "2FA 二维码",
+      "closeMenu": "关闭菜单",
+      "closeSharePanel": "关闭共享面板",
+      "transportModeShareByDistance": "按距离划分的交通方式份额",
+      "speedDistribution": "速度分布",
+      "timeOfDayDistribution": "一天中的时间分布",
+      "activityCalendarDistancePerDay": "活动日历（每天的距离）",
+      "refreshActivityData": "刷新活动数据",
+      "viewOnMap": "在地图上查看",
+      "viewStatistics": "查看统计数据",
+      "viewPointsOfInterest": "查看兴趣点",
+      "tileView": "平铺视图",
+      "listView": "列表视图",
+      "userAvatar": "用户头像",
+      "clearAddress": "清除地址",
+      "closeDialog": "关闭对话框",
+      "clearDates": "清除日期",
+      "languageOptions": "语言选项",
+      "selectLanguage": "选择语言",
+      "backdrop": "背景",
+      "usernameExample": "例如：bart",
+      "closePanel": "关闭面板",
+      "openDetails": "打开详情",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "稀疏选定的点（仅保留百分比）",
+      "clickDragToSelectHint": "单击并拖动进行选择。按住 Shift 键即可进行框选，无需切换模式。",
+      "copyShareLink": "复制分享链接",
+      "xAxis": "X轴",
+      "breadcrumb": "面包屑",
+      "fullReRunReAnalyzeAllHistory": "完全重新运行（重新分析所有历史记录）",
+      "removeImage": "删除图像",
+      "cover": "封面",
+      "clickToCyclePrivateFriendsPublic": "点击切换：私密 → 好友 → 公开",
+      "viewLocationDataForThisTrip": "查看本次行程的位置数据",
+      "recalculateDistanceForAllTrips": "重新计算所有行程的距离",
+      "publicJournal": "公开日记",
+      "searchForAPlaceOrPasteABookingURL": "搜索地点或粘贴预订 URL...",
+      "markerColorSelection": "标记颜色选择",
+      "placeTypeSelection": "场所类型选择",
+      "groupBy": "分组依据",
+      "sortBy": "排序方式",
+      "timelineType": "时间线类型"
+    }
   },
   "country": {
     "NL": "荷兰",
@@ -284,7 +366,8 @@
     "createAccountToday": "创建帐户并立即开始记录您的旅程。",
     "createAccount": "创建账户",
     "autoTrips": "自动行程",
-    "selfHosted": "自托管"
+    "selfHosted": "自托管",
+    "pageTitle": "Wayli · 旅行故事"
   },
   "auth": {
     "signIn": "登入",
@@ -424,11 +507,19 @@
     "sendingResetLink": "正在发送...",
     "twoFactorDisabled": "双因素身份验证已被禁用",
     "twoFactorEnabled": "双因素身份验证启用成功！",
-    "twoFactorVerified": "验证成功！正在为您签名..."
+    "twoFactorVerified": "验证成功！正在为您签名...",
+    "createNewAccount": "创建新帐户",
+    "signInWithEmail": "使用电子邮件登录",
+    "chooseStartMethod": "选择您想要如何开始",
+    "welcomeToWayli": "欢迎来到 Wayli",
+    "redirectingHome": "正在重定向到主页...",
+    "signOutPleaseWait": "我们正在为您注销，请稍候。",
+    "signingOut": "正在退出..."
   },
   "signup": {
     "firstUserWelcome": "欢迎！您是第一次设置 Wayli。",
-    "firstUserAdminInfo": "作为第一个用户，您将自动获得管理员权限，允许您管理服务器设置并邀请其他用户。"
+    "firstUserAdminInfo": "作为第一个用户，您将自动获得管理员权限，允许您管理服务器设置并邀请其他用户。",
+    "minPasswordLength": "至少 {count} 个字符"
   },
   "onboarding": {
     "welcome": "欢迎来到威利！",
@@ -559,7 +650,22 @@
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
     "immichOpenInImmich": "Open in Immich",
-    "running": "跑步"
+    "running": "跑步",
+    "durationAndPoints": "{duration} · {points} 分",
+    "vsFirstHalf": "{percent}% 对比上半场",
+    "largeDatasetCount": "您在所选日期范围内有 {count} 个数据点。",
+    "noActivityYet": "尚无活动数据。运行刷新以构建日历。",
+    "loadError": "加载统计信息时出错",
+    "visits": "到访次数",
+    "station": "车站",
+    "importData": "导入数据",
+    "exclusions": "排除情况",
+    "home": "家",
+    "yourTravelDataAtAGlance": "您的旅行数据一目了然",
+    "proceedAnyway": "无论如何都要继续",
+    "largeDatasetAdvice": "请考虑选择较小的日期范围以获得更好的性能，或者如果您想要处理所有数据，请继续。",
+    "largeDatasetSlow": "处理这么多数据可能需要几分钟的时间，并且可能会降低浏览器的速度。",
+    "largeDatasetWarning": "大数据集警告"
   },
   "connections": {
     "title": "连接",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "无法连接 Immich 服务器，正在显示本地缓存的照片。",
       "pickerCached": "已缓存 — Immich 不可达"
-    }
+    },
+    "subtitle": "连接外部设备和服务"
   },
   "importExport": {
     "title": "导入/导出",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "删除行程",
     "ariaRefreshMetadata": "刷新行程元数据",
     "generateImagesDescription": "为检测到的行程创建图像",
-    "suggestTrips": "自动检测行程"
+    "suggestTrips": "自动检测行程",
+    "countries": "国家",
+    "duration": "期间",
+    "distance": "距离",
+    "tripName": "行程名称"
   },
   "tripDetection": {
     "autoGenerated": "根据位置模式检测到的行程：访问过 {locationCount} 个位置{plural}",
@@ -893,7 +1004,9 @@
       "十月",
       "十一月",
       "十二月"
-    ]
+    ],
+    "to": "到",
+    "from": "从"
   },
   "exportJobs": {
     "title": "导出历史记录",
@@ -913,7 +1026,8 @@
     "remaining": "其余的",
     "to": "到",
     "size": "尺寸",
-    "completed": "完全的"
+    "completed": "完全的",
+    "eta": "预计剩余时间：{eta}"
   },
   "jobProgress": {
     "import": "进口",
@@ -952,7 +1066,17 @@
     "uploading": "上传中",
     "creatingJob": "创造就业机会...",
     "uploadComplete": "上传完成",
-    "uploadFailed": "上传失败"
+    "uploadFailed": "上传失败",
+    "jobFailed": "作业失败了。检查日志以获取详细信息。",
+    "scrollToBottom": "滚动到底部",
+    "noLogsAvailable": "无可用日志",
+    "logsOnlyWhileRunning": "仅在作业运行时捕获日志。",
+    "noHistoricalLogs": "没有记录该作业的历史日志。",
+    "loadingLogs": "正在加载日志...",
+    "executionLogs": "执行日志",
+    "jobWasCancelled": "工作被取消了。",
+    "jobCompletedSuccessfully": "作业成功完成。",
+    "progress": "进度"
   },
   "notifications": {
     "title": "通知",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "第 1 步（共 3 步）：扫描二维码",
+    "step2EnterCode": "第 2 步（共 3 步）：输入验证码",
+    "step3BackupCodes": "第 3 步（共 3 步）：保存备份代码",
+    "verifyEnable": "验证并启用",
+    "copied": "复制了！",
+    "useSuggestedUsername": "使用“{suggested}”（来自您的名字）",
+    "enterYourPassword": "输入您的密码",
+    "disable2FAConsequence": "禁用 2FA 会降低您帐户的安全性。您只需要密码即可登录。",
+    "warning": "警告",
+    "confirmPasswordTitle": "确认您的密码以继续",
+    "important": "重要的：",
+    "saveYourBackupCodes": "保存您的备份代码：",
+    "accountSecured": "您的帐户现在更加安全。",
+    "twoFactorEnabledSuccess": "双因素身份验证已启用！",
+    "enterCodeToFinishSetup": "输入身份验证器应用程序中的 6 位代码以完成设置：",
+    "orEnterThisCodeManually": "或者手动输入此代码：",
+    "orAnyTOTPCompatibleApp": "或任何 TOTP 兼容的应用程序",
+    "scanQRHint": "使用您的身份验证器应用程序扫描此二维码：",
+    "generatingQRCode": "正在生成二维码...",
+    "useBackupCodeInstead": "使用备份代码代替",
+    "useAuthenticatorAppInstead": "请改用身份验证器应用程序",
+    "enterBackupCode": "输入您的 8 个字符的备份代码之一",
+    "authenticatorCode": "验证码",
+    "backupCode": "备份代码",
+    "enterYourVerificationCode": "输入您的验证码",
+    "pexelsTierHint": "Pexels 免费套餐：200/小时。付费计划提供更高的限制。",
+    "defaultRateLimit": "200 个请求/小时",
+    "usingDefault": "使用默认值：",
+    "setCustomRateLimit": "设置自定义请求限额",
+    "personalRateLimit": "个人请求限额",
+    "transportDetectionHint": "通过地图匹配改进运输模式检测（将移动段发送到路由服务器）",
+    "transportDetection": "出行方式检测",
+    "enableInAppNotifications": "启用应用内通知",
+    "notifications": "通知",
+    "browserDefault": "浏览器默认",
+    "timezone": "时区",
+    "imperialMiFt": "英制（英里、英尺）",
+    "metricKmM": "公制（公里、米）",
+    "distanceUnits": "距离单位",
+    "uploadCover": "上传封面",
+    "noCoverPhoto": "没有封面照片",
+    "coverPhoto": "封面照片",
+    "usernameInvalidFormat": "格式无效（小写字母、数字、连字符、3–30 个字符）",
+    "thisUsernameIsAlreadyTaken": "该用户名已被占用",
+    "available": "可用的",
+    "checkingAvailability": "正在检查可用性...",
+    "usernameRules": "小写字母、数字和连字符。 3–30 个字符。",
+    "username": "用户名",
+    "publicProfileHint": "设置公共用户名以与世界分享您的旅行日记。",
+    "publicProfile": "公开资料",
+    "avatarFileHint": "JPG、PNG。最大 2MB。",
+    "uploadPicture": "上传图片",
+    "subtitle": "管理您的个人资料和偏好"
   },
   "serverAdmin": {
     "title": "服务器管理设置",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "添加重定向 URI",
     "oauthRedirectUrisHint": "允许的 OAuth 回调 URL。第一个 URI 是默认的，每个 URI 都必须向提供者注册。包括用于移动登录的应用程序深层链接，例如 wayli://oauth/callback。",
     "oauthRedirectUrisLabel": "重定向 URI",
-    "oauthRedirectUrisRequired": "至少需要一个重定向 URI"
+    "oauthRedirectUrisRequired": "至少需要一个重定向 URI",
+    "userManagementDescription": "管理用户及其权限。用户总数：{count}",
+    "showingFiltered": "（显示 {count} 条筛选结果）",
+    "tripRoutesDescription": "通过 Valhalla 将在帐户设置中启用道路捕捉路线测试版的用户的行程捕捉到道路网络（位置数据为只读；隐私区域被剪裁）。",
+    "generateTripRoutes": "生成行程路线",
+    "fullReRunDescription": "完全重新运行 - 重新分析所有历史记录（最多 3 年），忽略水印",
+    "communityHubDescription": "启用后，登录页面会显示所有用户的公开故事。禁用后，它会重定向到已配置用户的博客（或显示登录页面）。",
+    "enableCommunityHub": "启用社区中心",
+    "communityHubIntro": "为此实例配置登录页面。",
+    "communityHub": "社区中心",
+    "visitorsWillBeRedirectedTo": "访客将被重定向至",
+    "defaultLanding": "默认登陆页面（无重定向）",
+    "showUserBlog": "显示该用户的博客",
+    "landingNoUsernames": "尚未有用户设置公共用户名。用户可以在“公共个人资料”下的帐户设置中进行设置。",
+    "landingSelectUser": "选择当访问者登陆网站时显示其公共旅行日志的用户。",
+    "landingPage": "登陆页面",
+    "immichDefaultEndpointDescription": "在“连接”页面上向用户提供的默认 Immich 实例 URL（用户可以输入自己的 URL）。禁用时，该集成对所有用户隐藏。",
+    "defaultImmichEndpoint": "默认 Immich 端点",
+    "immichPhotoIntegration": "Immich 照片集成",
+    "valhallaEndpointDescription": "用于地图匹配传输检测的路由服务 URL（当用户在其首选项中启用它时使用）",
+    "valhallaRoutingEndpoint": "Valhalla 路由端点",
+    "peliasEndpointDescription": "用于地址查找和反向地理编码的地理编码服务 URL",
+    "peliasGeocodingEndpoint": "Pelias 地理编码端点",
+    "pexelsRateLimitDefault": "默认值：200（Pexels 免费套餐限制）",
+    "requestsPerHour": "每小时请求数",
+    "rateLimitingDisabled": "速率限制已禁用（无限制）。需要 Pexels API 批准。",
+    "rateLimitingEnabled": "速率限制已启用。配置以下限制。",
+    "enablePexelsAPIRateLimit": "启用 Pexels API 速率限制",
+    "subtitle": "服务器配置和管理",
+    "confirmPassword": "确认密码 *",
+    "password": "密码 *",
+    "emailAddress": "电子邮件地址 *",
+    "lastName": "姓 *",
+    "firstName": "名 *"
   },
   "wantToVisit": {
     "addNewPlace": "添加新地点",
@@ -1539,7 +1749,22 @@
       "building": "城市",
       "flag": "国家",
       "all": "全部"
-    }
+    },
+    "hideMap": "隐藏地图",
+    "showMap": "显示地图",
+    "favoritedCount": "{count} 已收藏",
+    "shortlistCount": "入围名单 ({count})",
+    "loadMoreRemaining": "加载更多地点（剩余{count}）",
+    "placeCount": {
+      "one": "{count} 个地点",
+      "other": "{count} 个地点"
+    },
+    "byType": "按类型",
+    "byCountry": "按国家/地区",
+    "byCity": "按城市",
+    "noGrouping": "没有分组",
+    "rating": "评分",
+    "recent": "最近的"
   },
   "realtime": {
     "connected": "实时更新活跃",
@@ -1681,7 +1906,9 @@
     "transportMode": "运输方式",
     "undoFailed": "撤消失败",
     "updateFailed": "更新点失败",
-    "willDeletePoints": "将删除 {delete} 点（保留 {keep} 点，共 {total} 点）"
+    "willDeletePoints": "将删除 {delete} 点（保留 {keep} 点，共 {total} 点）",
+    "speedLabel": "速度：{speed}公里/小时",
+    "accuracyLabel": "精度：±{accuracy}米"
   },
   "plan": {
     "add": "添加",
@@ -1744,14 +1971,22 @@
     "toAddress": "到",
     "itemDeleted": "已删除“{title}”",
     "itemNotFound": "未找到项目 - 尝试刷新计划",
-    "itemUpdated": "更新了“{title}”"
+    "itemUpdated": "更新了“{title}”",
+    "defaultTitle": "旅行计划 · Wayli",
+    "movingItemHint": "移动：{title} — 点击某一天即可移动它",
+    "loadingPreview": "正在加载预览..."
   },
   "profile": {
     "home": "家",
     "myTravel": "我的旅行",
     "noTrips": "No trips yet.",
     "traveled": "旅行过",
-    "travelerNotFound": "未找到旅行者。"
+    "travelerNotFound": "未找到旅行者。",
+    "filterAll": "全部 ({count})",
+    "filterTrips": "行程 ({count})",
+    "filterActivities": "活动（{count}）",
+    "allTrips": "所有行程",
+    "tripsWithJournal": "带日记的旅行 ({count})"
   },
   "publicTrip": {
     "backToProfile": "← 返回个人资料",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "Trip not found or not public.",
     "tripPlanCosts": "旅行计划及费用",
     "until": "直到{date}",
-    "viewPhoto": "View photo"
+    "viewPhoto": "View photo",
+    "anonymous": "匿名的"
   },
   "travel": {
     "onTripBanner": "旅行进行中：{title}",
@@ -1849,7 +2085,32 @@
     "publish": "发布",
     "cancel": "取消",
     "public": "公开",
-    "searchJournalPlaceholder": "搜索日志条目…"
+    "searchJournalPlaceholder": "搜索日志条目…",
+    "suggestedTripsCount": {
+      "one": "{count} 个建议行程",
+      "other": "{count} 个建议行程"
+    },
+    "suggestedCount": "{count} 条建议",
+    "pointsCount": "{count} 个点",
+    "tripCount": {
+      "one": "{count} 行程",
+      "other": "{count} 行程"
+    },
+    "addFromImmich": "从 Immich 添加",
+    "addText": "添加文字",
+    "emptyEntryHint": "空条目 - 添加文本块或一些照片来开始。",
+    "nothingToPreviewYet": "还没有什么可预览的。",
+    "preview": "预览",
+    "comments": "评论",
+    "gps": "全球定位系统",
+    "costs": "成本",
+    "toShareTrips": "以分享旅行。",
+    "addFriends": "添加好友",
+    "noFriendsYet": "还没有朋友。",
+    "addFriend": "添加好友...",
+    "friendsWithAccess": "有权限的朋友",
+    "sharingPermissions": "共享与权限",
+    "draft": "草稿"
   },
   "community": {
     "by": "经过",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "按用户名搜索...",
     "subtitle": "管理您的联系并分享行程",
     "title": "朋友们",
-    "yourFriends": "您的朋友 ({count})"
+    "yourFriends": "您的朋友 ({count})",
+    "pendingRequestsCount": "待处理请求 ({count})",
+    "yourFriendsCount": "你的朋友 ({count})",
+    "pageTitle": "朋友 · Wayli"
   },
   "travelersPage": {
     "title": "旅行者",
@@ -2096,6 +2360,7 @@
       "linkCopied": "分享链接已复制",
       "linkCopiedPrivate": "链接已复制——该活动为私密，仅你本人可以打开",
       "copyFailed": "无法复制链接"
-    }
+    },
+    "loadMoreActivities": "加载更多活动"
   }
 }

@@ -2034,19 +2034,17 @@
 		<div class="bg-card mx-4 max-w-md rounded-lg p-6 shadow-xl">
 			<div class="mb-4 flex items-center">
 				<AlertTriangle class="mr-3 h-6 w-6 text-yellow-500" />
-				<h3 class="text-foreground text-lg font-semibold">Large Dataset Warning</h3>
+				<h3 class="text-foreground text-lg font-semibold">{t('statistics.largeDatasetWarning')}</h3>
 			</div>
 			<div class="text-muted-foreground mb-6 text-sm">
 				<p class="mb-2">
-					You have <strong>{totalPointsCount.toLocaleString()}</strong> data points in the selected date
-					range.
+					{t('statistics.largeDatasetCount', { count: totalPointsCount.toLocaleString() })}
 				</p>
 				<p class="mb-2">
-					Processing this much data may take several minutes and could slow down your browser.
+					{t('statistics.largeDatasetSlow')}
 				</p>
 				<p>
-					Consider selecting a smaller date range for better performance, or proceed if you want to
-					process all data.
+					{t('statistics.largeDatasetAdvice')}
 				</p>
 			</div>
 			<div class="flex justify-end space-x-3">
@@ -2054,13 +2052,13 @@
 					onclick={() => handleLargeDatasetConfirmation(false)}
 					class="hover:bg-muted dark:bg-muted dark:text-muted-foreground dark:hover:bg-muted rounded-md bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700"
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					onclick={() => handleLargeDatasetConfirmation(true)}
 					class="bg-primary hover:bg-primary/90 rounded-md px-4 py-2 text-sm font-medium text-white"
 				>
-					Proceed Anyway
+					{t('statistics.proceedAnyway')}
 				</button>
 			</div>
 		</div>
@@ -2075,7 +2073,7 @@
 			<h1 class="text-foreground text-xl font-bold">
 				{t('common.navigation.statistics')}
 			</h1>
-			<p class="text-muted-foreground text-sm">Your travel data at a glance</p>
+			<p class="text-muted-foreground text-sm">{t('statistics.yourTravelDataAtAGlance')}</p>
 		</div>
 	</div>
 	<div class="flex min-w-0 flex-1 items-center justify-start gap-2 md:justify-end">
@@ -2093,7 +2091,10 @@
 <div class="space-y-6">
 	<!-- Trip breadcrumb (when navigated from a trip) -->
 	{#if tripFilterTitle}
-		<nav class="text-muted-foreground flex items-center gap-1 text-sm" aria-label="Breadcrumb">
+		<nav
+			class="text-muted-foreground flex items-center gap-1 text-sm"
+			aria-label={t('common.ui.breadcrumb')}
+		>
 			<a href="/dashboard/travel" class="hover:text-foreground">{t('common.navigation.travel')}</a>
 			<ChevronRight class="h-3.5 w-3.5 opacity-50" />
 			<a
@@ -2227,13 +2228,13 @@
 						<div
 							class="h-3 w-3 rounded-full border-2 border-dashed border-blue-500 bg-blue-500/10"
 						></div>
-						<span class="text-muted-foreground text-xs">🏠 Home</span>
+						<span class="text-muted-foreground text-xs">🏠 {t('statistics.home')}</span>
 					</div>
 					<div class="flex items-center space-x-2">
 						<div
 							class="h-3 w-3 rounded-full border-2 border-dashed border-red-500 bg-red-500/10"
 						></div>
-						<span class="text-muted-foreground text-xs">🚫 Exclusions</span>
+						<span class="text-muted-foreground text-xs">🚫 {t('statistics.exclusions')}</span>
 					</div>
 				</div>
 			</div>
@@ -2388,7 +2389,7 @@
 						class="bg-primary hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors"
 					>
 						<Import class="h-4 w-4" />
-						Import Data
+						{t('statistics.importData')}
 					</a>
 				</div>
 			</div>
@@ -2498,7 +2499,7 @@
 								: 'text-red-600 dark:text-red-400'}"
 						>
 							{stat.delta >= 0 ? '▲' : '▼'}
-							{Math.abs(stat.delta).toFixed(0)}% vs first half
+							{t('statistics.vsFirstHalf', { percent: Math.abs(stat.delta).toFixed(0) })}
 						</div>
 					{/if}
 				</div>
@@ -2567,12 +2568,12 @@
 							<th
 								class="text-muted-foreground px-4 py-2 text-left text-xs font-medium tracking-wider uppercase"
 							>
-								Station
+								{t('statistics.station')}
 							</th>
 							<th
 								class="text-muted-foreground px-4 py-2 text-left text-xs font-medium tracking-wider uppercase"
 							>
-								Visits
+								{t('statistics.visits')}
 							</th>
 						</tr>
 					</thead>
@@ -2621,7 +2622,7 @@
 				<X class="mr-3 h-5 w-5 text-red-500" />
 				<div>
 					<h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-						Error loading statistics
+						{t('statistics.loadError')}
 					</h3>
 					<p class="mt-1 text-sm text-red-700 dark:text-red-300">
 						{statisticsError}

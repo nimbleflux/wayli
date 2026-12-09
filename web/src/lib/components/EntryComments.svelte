@@ -8,6 +8,9 @@
 	} from '$lib/services/social.service';
 	import type { TripComment } from '$lib/types/social.types';
 	import { Send, Trash2, Loader2, MessageCircle } from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type Props = {
 		tripId: string;
@@ -102,7 +105,7 @@
 							<img src={comment.author_avatar} alt="" class="h-5 w-5 rounded-full object-cover" />
 						{/if}
 						<span class="text-foreground text-xs font-medium">
-							{comment.author_name ?? 'Anonymous'}
+							{comment.author_name ?? t('publicTrip.anonymous')}
 						</span>
 						<span class="text-muted-foreground text-xs">{timeAgo(comment.created_at)}</span>
 						{#if canDelete(comment)}
@@ -110,7 +113,7 @@
 								type="button"
 								onclick={() => handleDelete(comment.id)}
 								class="text-muted-foreground hover:text-destructive ml-auto rounded p-0.5 transition-colors"
-								aria-label="Delete comment"><Trash2 class="h-3 w-3" /></button
+								aria-label={t('common.ui.deleteComment')}><Trash2 class="h-3 w-3" /></button
 							>
 						{/if}
 					</div>
@@ -126,7 +129,7 @@
 			<input
 				type="text"
 				bind:value={commentBody}
-				placeholder="Comment..."
+				placeholder={t('common.ui.comment')}
 				onkeydown={(e) => e.key === 'Enter' && handleSubmit()}
 				class="border-border focus:ring-primary flex-1 rounded-lg border bg-transparent px-2.5 py-1.5 text-xs focus:ring-2 focus:outline-none"
 			/>
@@ -135,7 +138,7 @@
 				onclick={handleSubmit}
 				disabled={isSubmitting || !commentBody.trim()}
 				class="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg p-1.5 transition-colors disabled:opacity-50"
-				aria-label="Post comment"
+				aria-label={t('common.ui.postComment')}
 			>
 				{#if isSubmitting}
 					<Loader2 class="h-3.5 w-3.5 animate-spin" />

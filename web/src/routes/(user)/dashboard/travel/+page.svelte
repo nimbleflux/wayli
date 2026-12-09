@@ -1512,23 +1512,22 @@
 						class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
 					>
 						<ExternalLink class="h-3.5 w-3.5" />
-						<span class="hidden sm:inline">Public</span>
+						<span>{t('travel.public')}</span>
 					</a>
 				{/if}
 				<button
 					type="button"
 					onclick={() => (showGenerationModal = true)}
 					disabled={isGenerating}
-					aria-label="Auto-detect trips"
 					class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
 					title={t('travel.autoDetectHint')}
 				>
 					{#if isGenerating}
 						<Loader2 class="h-3.5 w-3.5 animate-spin" />
-						<span class="hidden sm:inline">Generating...</span>
+						<span>{t('travel.generating')}</span>
 					{:else}
 						<Sparkles class="h-3.5 w-3.5" />
-						<span class="hidden sm:inline">{t('travel.autoDetectTrips')}</span>
+						<span>{t('travel.autoDetectTrips')}</span>
 					{/if}
 				</button>
 				{#if trips.length > 0}
@@ -1536,7 +1535,6 @@
 						type="button"
 						onclick={recalculateAllDistances}
 						disabled={isRecalculating}
-						aria-label="Refresh all"
 						class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50"
 						title="Recalculate distance for all trips"
 					>
@@ -1545,7 +1543,7 @@
 						{:else}
 							<RefreshCw class="h-3.5 w-3.5" />
 						{/if}
-						<span class="hidden sm:inline">{t('travel.refreshAll')}</span>
+						<span>{t('travel.refreshAll')}</span>
 					</button>
 				{/if}
 				<button
@@ -1644,7 +1642,7 @@
 										}}
 										class="border-border text-muted-foreground hover:text-destructive rounded-lg border px-3 py-1 text-xs font-medium transition-colors"
 									>
-										Reject All
+										{t('travel.rejectAll')}
 									</button>
 									<button
 										type="button"
@@ -1654,7 +1652,7 @@
 										}}
 										class="rounded-lg bg-amber-500 px-3 py-1 text-xs font-medium text-white transition-colors hover:bg-amber-600"
 									>
-										Approve All
+										{t('travel.approveAll')}
 									</button>
 								{/if}
 								{#if suggestionsExpanded}
@@ -1827,7 +1825,7 @@
 									>
 										{#if trip.id === currentTrip?.id}
 											<span
-												class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"
+												class="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400"
 											>
 												<Navigation class="h-2.5 w-2.5" />
 												{t('travel.happeningNow')}
@@ -1859,7 +1857,7 @@
 											</span>
 										{/if}
 										{#if trip.metadata?.image_attribution?.photographer}
-											<span class="text-muted-foreground/60 text-[10px]">
+											<span class="text-muted-foreground/60 text-xs">
 												Photo: {trip.metadata.image_attribution.photographer}/Pexels
 											</span>
 										{/if}
@@ -1881,16 +1879,17 @@
 								<button
 									type="button"
 									onclick={() => openNewEditor(trip.id)}
-									class="text-primary hover:bg-primary/10 inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors"
+									class="text-primary hover:bg-primary/10 inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors sm:min-h-[36px]"
 								>
 									<Plus class="h-3 w-3" />
-									Add Entry
+									{t('travel.addEntry')}
 								</button>
 								<a
 									href="/dashboard/travel/{trip.id}/plan"
-									class="text-primary hover:bg-primary/10 inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors"
+									class="text-primary hover:bg-primary/10 inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium transition-colors sm:min-h-[36px]"
 								>
-									<Calendar class="h-3 w-3" /> Plan
+									<Calendar class="h-3 w-3" />
+									{t('travel.plan')}
 								</a>
 								<div class="ml-auto flex flex-wrap items-center gap-1 sm:gap-2">
 									<button
@@ -1901,47 +1900,47 @@
 											const ed = (trip.end_date || '').slice(0, 10);
 											goto(`/dashboard/location-data?trip=${trip.id}&start=${sd}&end=${ed}`);
 										}}
-										class="text-muted-foreground hover:text-foreground inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors"
+										class="text-muted-foreground hover:text-foreground inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors sm:min-h-[36px] sm:min-w-0"
 										title="View location data for this trip"
-										aria-label="Location data"
+										aria-label={t('trips.showStatistics')}
 									>
 										<MapPin class="h-3 w-3" />
-										<span class="hidden sm:inline">Location Data</span>
+										<span class="hidden sm:inline">{t('trips.showStatistics')}</span>
 									</button>
 									<button
 										type="button"
 										onclick={() => openEditTripModal(trip)}
-										class="text-muted-foreground hover:text-foreground inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors"
-										title="Edit trip"
-										aria-label="Edit trip"
+										class="text-muted-foreground hover:text-foreground inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors sm:min-h-[36px] sm:min-w-0"
+										title={t('trips.editTrip')}
+										aria-label={t('trips.editTrip')}
 									>
 										<Pencil class="h-3 w-3" />
-										<span class="hidden sm:inline">Edit</span>
+										<span class="hidden sm:inline">{t('travel.edit')}</span>
 									</button>
 									<button
 										type="button"
 										onclick={() => toggleVisibility(trip.id, trip.visibility)}
-										class="text-muted-foreground hover:text-foreground inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors"
+										class="text-muted-foreground hover:text-foreground inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs transition-colors sm:min-h-[36px] sm:min-w-0"
 										title="Click to cycle: private → friends → public"
 										aria-label="Visibility: {trip.visibility}"
 									>
 										{#if trip.visibility === 'public'}
 											<Eye class="h-3 w-3" />
-											<span class="hidden sm:inline">Public</span>
+											<span class="hidden sm:inline">{t('travel.public')}</span>
 										{:else if trip.visibility === 'friends'}
 											<Users class="h-3 w-3" />
-											<span class="hidden sm:inline">Friends</span>
+											<span class="hidden sm:inline">{t('common.navigation.friends')}</span>
 										{:else}
 											<EyeOff class="h-3 w-3" />
-											<span class="hidden sm:inline">Private</span>
+											<span class="hidden sm:inline">{t('common.private')}</span>
 										{/if}
 									</button>
 									<button
 										type="button"
 										onclick={() => deleteTrip(trip.id)}
-										class="text-muted-foreground hover:text-destructive inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg p-1 transition-colors"
-										title="Delete trip"
-										aria-label="Delete trip"
+										class="text-muted-foreground hover:text-destructive inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg p-1 transition-colors sm:min-h-[36px] sm:min-w-[36px]"
+										title={t('trips.deleteTrip')}
+										aria-label={t('trips.deleteTrip')}
 									>
 										<Trash2 class="h-3.5 w-3.5" />
 									</button>
@@ -2030,7 +2029,7 @@
 													<!-- Date badge -->
 													<div class="mb-2 flex items-center gap-2">
 														<div
-															class="bg-primary/10 text-primary flex h-9 w-9 flex-col items-center justify-center rounded-lg text-[10px] leading-tight font-bold uppercase"
+															class="bg-primary/10 text-primary flex h-9 w-9 flex-col items-center justify-center rounded-lg text-xs leading-tight font-bold uppercase"
 														>
 															{new Date(entry.entry_date).toLocaleDateString(undefined, {
 																month: 'short'
@@ -2069,7 +2068,7 @@
 															{entry.title}
 															{#if entry.status === 'draft'}
 																<span
-																	class="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-600"
+																	class="rounded bg-amber-500/15 px-1.5 py-0.5 text-xs font-bold text-amber-600"
 																	>DRAFT</span
 																>
 															{/if}
@@ -2307,7 +2306,7 @@
 							</div>
 							<textarea
 								bind:value={tripDescription}
-								placeholder="Description (optional)"
+								placeholder={t('travel.descriptionPlaceholder')}
 								rows="2"
 								class="border-border focus:ring-primary w-full rounded-lg border bg-transparent px-3 py-2 text-sm focus:ring-2 focus:outline-none"
 							></textarea>
@@ -2341,8 +2340,8 @@
 										>
 									</div>
 									{#if tripImageAttribution?.photographer}
-										<p class="text-muted-foreground text-[10px]">
-											Photo by
+										<p class="text-muted-foreground text-xs">
+											{t('common.photoBy')}
 											<a
 												href={tripImageAttribution.photographer_url}
 												target="_blank"
@@ -2398,7 +2397,7 @@
 									<!-- Shared friends -->
 									{#if tripFriends.length > 0}
 										<div class="space-y-1.5">
-											<span class="text-muted-foreground text-[10px]">Friends with access</span>
+											<span class="text-muted-foreground text-xs">Friends with access</span>
 											{#each tripShares as share (share.id)}
 												<div class="bg-muted/50 flex items-center gap-2 rounded-lg p-2">
 													{#if share.avatar_url}
@@ -2409,7 +2408,7 @@
 														/>
 													{:else}
 														<div
-															class="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold"
+															class="bg-primary/10 text-primary flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold"
 														>
 															{share.username?.[0]?.toUpperCase() ?? '?'}
 														</div>
@@ -2451,7 +2450,7 @@
 											</select>
 										</div>
 									{:else}
-										<p class="text-muted-foreground text-[10px]">
+										<p class="text-muted-foreground text-xs">
 											No friends yet. <a href="/dashboard/friends" class="text-primary underline"
 												>Add friends</a
 											> to share trips.
@@ -2461,15 +2460,14 @@
 									<!-- Permission pill buttons -->
 									<div class="space-y-2">
 										<div>
-											<span class="text-muted-foreground mb-1 block text-[10px] font-medium"
-												>Costs</span
+											<span class="text-muted-foreground mb-1 block text-xs font-medium">Costs</span
 											>
 											<div class="flex gap-1.5">
 												{#each [['private', '🔒'], ['friends', '👥'], ['public', '🌍']] as [val, icon]}
 													<button
 														type="button"
 														onclick={() => (tripCostsVisible = val as typeof tripCostsVisible)}
-														class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors {tripCostsVisible ===
+														class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {tripCostsVisible ===
 														val
 															? 'border-primary bg-primary/10 text-primary'
 															: 'border-border text-muted-foreground hover:text-foreground'}"
@@ -2481,15 +2479,13 @@
 											</div>
 										</div>
 										<div>
-											<span class="text-muted-foreground mb-1 block text-[10px] font-medium"
-												>GPS</span
-											>
+											<span class="text-muted-foreground mb-1 block text-xs font-medium">GPS</span>
 											<div class="flex gap-1.5">
 												{#each [['private', '🔒'], ['friends', '👥'], ['public', '🌍']] as [val, icon]}
 													<button
 														type="button"
 														onclick={() => (tripGpsVisible = val as typeof tripGpsVisible)}
-														class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors {tripGpsVisible ===
+														class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {tripGpsVisible ===
 														val
 															? 'border-primary bg-primary/10 text-primary'
 															: 'border-border text-muted-foreground hover:text-foreground'}"
@@ -2501,7 +2497,7 @@
 											</div>
 										</div>
 										<div>
-											<span class="text-muted-foreground mb-1 block text-[10px] font-medium"
+											<span class="text-muted-foreground mb-1 block text-xs font-medium"
 												>Comments</span
 											>
 											<div class="flex gap-1.5">
@@ -2510,7 +2506,7 @@
 														type="button"
 														onclick={() =>
 															(tripCommentsAllowed = val as typeof tripCommentsAllowed)}
-														class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors {tripCommentsAllowed ===
+														class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {tripCommentsAllowed ===
 														val
 															? 'border-primary bg-primary/10 text-primary'
 															: 'border-border text-muted-foreground hover:text-foreground'}"
@@ -2588,9 +2584,9 @@
 							</div>
 						{:else}
 							<div
-								class="text-muted-foreground flex h-64 items-center justify-center px-6 text-center text-sm"
+								class="text-muted-foreground flex h-36 items-center justify-center px-6 text-center text-sm"
 							>
-								No location data yet.
+								{t('travel.noLocationData')}
 							</div>
 						{/if}
 					</div>

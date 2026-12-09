@@ -1,4 +1,17 @@
 <script lang="ts">
+	// The marker shapes as raw SVG, inlined at build time.
+	import mapPin from 'lucide-static/icons/map-pin.svg?raw';
+	import home from 'lucide-static/icons/home.svg?raw';
+	import utensils from 'lucide-static/icons/utensils.svg?raw';
+	import bedDouble from 'lucide-static/icons/bed-double.svg?raw';
+	import camera from 'lucide-static/icons/camera.svg?raw';
+	import treePine from 'lucide-static/icons/tree-pine.svg?raw';
+	import coffee from 'lucide-static/icons/coffee.svg?raw';
+	import shoppingBag from 'lucide-static/icons/shopping-bag.svg?raw';
+	import umbrellaOff from 'lucide-static/icons/umbrella-off.svg?raw';
+	import building2 from 'lucide-static/icons/building-2.svg?raw';
+	import flag from 'lucide-static/icons/flag.svg?raw';
+
 	import { browser } from '$app/environment';
 	import { Skeleton } from '$lib/components/ui';
 
@@ -44,8 +57,8 @@
 	import type { UserProfile } from '$lib/types/user.types';
 	import type { Place } from '$lib/types/want-to-visit.types';
 
-	// Lucide icon mapping for SVG URLs
-	const lucideIcons = {
+	// Marker type → icon name.
+	const markerIcons: Record<string, string> = {
 		default: 'map-pin',
 		home: 'home',
 		restaurant: 'utensils',
@@ -58,6 +71,27 @@
 		building: 'building-2',
 		flag: 'flag'
 	};
+
+	const markerShapes: Record<string, string> = {
+		'map-pin': mapPin,
+		home,
+		utensils,
+		'bed-double': bedDouble,
+		camera,
+		'tree-pine': treePine,
+		coffee,
+		'shopping-bag': shoppingBag,
+		'umbrella-off': umbrellaOff,
+		'building-2': building2,
+		flag
+	};
+
+	// The shape by its icon name, as an address the stylesheet can use. The
+	// single quote is encoded too: the address sits inside url('…').
+	function markerShapeUrl(name: string): string {
+		const svg = encodeURIComponent(markerShapes[name] ?? mapPin).replace(/'/g, '%27');
+		return `data:image/svg+xml;utf8,${svg}`;
+	}
 
 	let map: LeafletMap;
 	let L: typeof import('leaflet');
@@ -474,10 +508,9 @@
 	function getOSMIcon(markerType: string = 'default', color: string = '#3B82F6'): any {
 		if (!L) return null;
 
-		const iconName = lucideIcons[markerType as keyof typeof lucideIcons] || 'map-pin';
+		const iconName = markerIcons[markerType as keyof typeof markerIcons] || 'map-pin';
 
-		// Use Lucide SVG icons from a reliable CDN
-		const iconUrl = `https://unpkg.com/lucide-static@latest/icons/${iconName}.svg`;
+		const iconUrl = markerShapeUrl(iconName);
 
 		return L.divIcon({
 			className: 'custom-lucide-marker',
@@ -940,12 +973,6 @@
 </script>
 
 <svelte:head>
-	<link
-		rel="stylesheet"
-		href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-		integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-		crossorigin=""
-	/>
 	<style>
 		.temp-marker {
 			background: transparent !important;

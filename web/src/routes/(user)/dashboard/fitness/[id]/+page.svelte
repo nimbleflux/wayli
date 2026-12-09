@@ -643,7 +643,6 @@
 			? `${activity.title ?? t(theme.labelKey)} · ${formatHeaderDate(activity.started_at)}`
 			: t('fitness.title')} · Wayli</title
 	>
-	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </svelte:head>
 
 <div>

@@ -15,6 +15,11 @@
  * owns its basemap layer; we just notify it when the theme changes.
  */
 
+// Both map libraries' stylesheets come from the installed packages: no map
+// page asks a CDN for them. Every map imports this module, so the CSS
+// arrives with it.
+// eslint-disable-next-line import/no-unassigned-import
+import 'leaflet/dist/leaflet.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type * as L from 'leaflet';
 // maplibre-gl locates its web worker relative to import.meta.url — which

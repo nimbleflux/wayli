@@ -2013,7 +2013,11 @@
     "stopped": "Остановлено",
     "technicalDetails": "Технические детали",
     "webNotSearched": "Веб-поиск планировался, но не был запущен",
-    "webSearched": "Искал в Интернете"
+    "webSearched": "Искал в Интернете",
+    "addAll": "Добавить все ({count})",
+    "sources": "Источники",
+    "addedToPlan": "Добавлено в план: {count}",
+    "addSomeFailed": "Не удалось добавить: {count}"
   },
   "fitness": {
     "title": "Фитнес",

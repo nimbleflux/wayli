@@ -310,7 +310,7 @@
 		});
 	});
 
-	const handleAcceptSuggestion = async (item: PlanSuggestion) => {
+	const handleAcceptSuggestion = async (item: PlanSuggestion, opts?: { quiet?: boolean }) => {
 		if (!trip) return;
 		const userId = await getCurrentUserId();
 		const action = item.action ?? 'create';
@@ -417,7 +417,7 @@
 			created_by: userId
 		});
 		items = [...items, created];
-		toast.success('Added "' + item.title + '" to Day ' + item.day);
+		if (!opts?.quiet) toast.success('Added "' + item.title + '" to Day ' + item.day);
 	};
 
 	onMount(() => {

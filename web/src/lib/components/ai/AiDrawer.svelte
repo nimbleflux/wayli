@@ -16,7 +16,8 @@
 		Pencil,
 		Share2,
 		Square,
-		Map
+		Map,
+		ListChecks
 	} from 'lucide-svelte';
 	import {
 		ChatService,
@@ -27,6 +28,7 @@
 		type QueryResultData
 	} from '$lib/services/chat.service';
 	import { renderMarkdown } from '$lib/utils/markdown';
+	import { linkedSites } from '$lib/utils/sources';
 	import {
 		extractSuggestions as aiExtractSuggestions,
 		extractTurnSuggestions as aiExtractTurnSuggestions,
@@ -40,6 +42,7 @@
 	import { fade, fly, slide } from 'svelte/transition';
 	import { focusTrap } from '$lib/utils/focus-trap';
 	import { goto } from '$app/navigation';
+	import { toast } from 'svelte-sonner';
 
 	let t = $derived($translate);
 
@@ -811,10 +814,14 @@
 		if (href.startsWith('/') && !href.startsWith('//')) {
 			e.preventDefault();
 			goto(href);
+		} else if (/^(https?:)?\/\//i.test(href)) {
+			// Leave the app in a new tab: the drawer and its conversation stay open.
+			e.preventDefault();
+			window.open(href, '_blank', 'noopener,noreferrer');
 		}
 	}
 
-	async function onAcceptSuggestion(sug: ParsedSuggestion) {
+	async function onAcceptSuggestion(sug: ParsedSuggestion, opts?: { quiet?: boolean }) {
 		// Navigate suggestions open an in-app route directly (no handler needed);
 		// everything else dispatches to the registered per-target handler.
 		if (sug.target === 'navigate' && sug.href) {
@@ -823,7 +830,54 @@
 		}
 		const handler = aiDrawer.getHandlerForSuggestion(sug);
 		if (!handler) return;
-		await handler(sug);
+		await handler(sug, opts);
+	}
+
+	// A chip that "Add all" can take: a new plan item, on a page that can add it.
+	function isAddableCreate(sug: ParsedSuggestion): boolean {
+		return (
+			(sug.action ?? 'create') === 'create' &&
+			(sug.target ?? 'plan_item') === 'plan_item' &&
+			aiDrawer.getHandlerForSuggestion(sug) !== undefined
+		);
+	}
+
+	// "Add all" takes every new plan item of a message as the model proposed it,
+	// one after another. Items already in the plan are skipped, and the check
+	// runs before each add because the plan page refreshes its items after
+	// every insert. The message index it is working on, or null.
+	let addingAllTo = $state<number | null>(null);
+
+	async function addAllChips(msgIdx: number, list: ParsedSuggestion[]) {
+		if (addingAllTo !== null) return;
+		addingAllTo = msgIdx;
+		const addedNow: ParsedSuggestion[] = [];
+		let failed = 0;
+		try {
+			for (let idx = 0; idx < list.length; idx++) {
+				const sug = list[idx];
+				if (
+					!isAddableCreate(sug) ||
+					chipAdded.has(chipKey(msgIdx, idx)) ||
+					isSuggestionAlreadyInPlan(sug) ||
+					aiIsSuggestionAlreadyInPlan(sug, addedNow)
+				) {
+					continue;
+				}
+				try {
+					await onAcceptSuggestion(sug, { quiet: true });
+					chipAdded = new Set([...chipAdded, chipKey(msgIdx, idx)]);
+					addedNow.push(sug);
+				} catch (err) {
+					failed++;
+					console.warn('Add all: could not add a suggestion', err);
+				}
+			}
+		} finally {
+			addingAllTo = null;
+		}
+		if (addedNow.length > 0) toast.success(t('ai.addedToPlan', { count: addedNow.length }));
+		if (failed > 0) toast.error(t('ai.addSomeFailed', { count: failed }));
 	}
 
 	// === Expandable suggestion chips ===
@@ -1229,7 +1283,7 @@
 										{convo.title || t('ai.untitled')}
 									</div>
 									{#if convo.updated_at}
-										<div class="text-muted-foreground text-[10px]">
+										<div class="text-muted-foreground text-xs">
 											{new Date(convo.updated_at).toLocaleDateString()}
 										</div>
 									{/if}
@@ -1267,7 +1321,7 @@
 				dailyQuota.requests.used / dailyQuota.requests.limit >= 0.8}
 			{@const resets = formatResetsAt()}
 			<div
-				class="border-border flex items-center justify-between gap-2 border-b px-4 py-1.5 text-[11px] {reqNear
+				class="border-border flex items-center justify-between gap-2 border-b px-4 py-1.5 text-xs {reqNear
 					? 'bg-amber-500/15'
 					: ''}"
 			>
@@ -1314,7 +1368,7 @@
 				{#if errorKind === 'network' || errorKind === 'rate_limited'}
 					<button
 						type="button"
-						class="rounded px-2 py-0.5 text-[11px] font-medium underline-offset-2 hover:bg-black/5 hover:underline dark:hover:bg-white/10"
+						class="rounded px-2 py-0.5 text-xs font-medium underline-offset-2 hover:bg-black/5 hover:underline dark:hover:bg-white/10"
 						onclick={retryLast}
 					>
 						{t('ai.retry')}
@@ -1377,7 +1431,7 @@
 								     Single chevron rotates via state because Svelte scoped CSS can't see
 								     classes inside {#each} across <details>. -->
 									<details
-										class="border-border mb-1 rounded-md border text-[11px]"
+										class="border-border mb-1 rounded-md border text-xs"
 										open={false}
 										ontoggle={(e) => {
 											openThoughts = {
@@ -1387,7 +1441,7 @@
 										}}
 									>
 										<summary
-											class="text-muted-foreground hover:bg-muted flex cursor-pointer list-none items-center gap-1 px-2 py-1 text-[10px]"
+											class="text-muted-foreground hover:bg-muted flex cursor-pointer list-none items-center gap-1 px-2 py-1 text-xs"
 										>
 											<Brain class="h-3 w-3" />
 											{t('ai.reasoning', { count: msg.thoughts!.length })}
@@ -1399,7 +1453,7 @@
 													(th) => th.kind === 'tool_call' && th.tool_name === 'web_search'
 												)}
 												<span
-													class="bg-muted text-foreground ml-1 inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[9px] font-medium"
+													class="bg-muted text-foreground ml-1 inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-medium"
 													title={t('ai.routeTooltip')}
 												>
 													{#each route as agent, ri (agent)}
@@ -1409,7 +1463,7 @@
 												</span>
 												{#if usedWeb}
 													<span
-														class="ml-0.5 inline-flex items-center gap-0.5 text-[9px] {webToolCalled
+														class="ml-0.5 inline-flex items-center gap-0.5 text-xs {webToolCalled
 															? 'text-green-600 dark:text-green-400'
 															: 'text-amber-600 dark:text-amber-400'}"
 														title={webToolCalled ? t('ai.webSearched') : t('ai.webNotSearched')}
@@ -1432,8 +1486,7 @@
 														<div class="min-w-0 flex-1">
 															<span class="text-foreground font-medium">{thought.tool_name}</span>
 															{#if thought.tool_args != null}
-																<code
-																	class="block text-[10px] break-all whitespace-pre-wrap opacity-70"
+																<code class="block text-xs break-all whitespace-pre-wrap opacity-70"
 																	>{JSON.stringify(thought.tool_args)}</code
 																>
 															{/if}
@@ -1447,7 +1500,7 @@
 																	'—'}</span
 															>
 															{#if thought.plan.sub_questions?.length}
-																<ul class="mt-0.5 list-disc pl-4 text-[10px] opacity-70">
+																<ul class="mt-0.5 list-disc pl-4 text-xs opacity-70">
 																	{#each thought.plan.sub_questions as q}
 																		<li>{q}</li>
 																	{/each}
@@ -1489,7 +1542,7 @@
 										{@html renderMarkdown(displayContent)}
 										{#if msg.streamingStep}
 											<div
-												class="text-muted-foreground not-prose mt-1.5 flex items-center gap-1.5 border-t border-current/10 pt-1.5 text-[11px]"
+												class="text-muted-foreground not-prose mt-1.5 flex items-center gap-1.5 border-t border-current/10 pt-1.5 text-xs"
 											>
 												<Loader2 class="h-3 w-3 animate-spin" />
 												{friendlyStep(msg.streamingStep)}
@@ -1501,7 +1554,7 @@
 									<div class="mt-1 flex flex-wrap gap-1">
 										{#each msg.queryResults as qr}
 											<span
-												class="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px]"
+												class="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
 												title={qr.query}
 											>
 												{t('ai.rowsReturned', { count: qr.rowCount })}
@@ -1509,7 +1562,53 @@
 										{/each}
 									</div>
 								{/if}
+								{#if msg.content !== '...' && !(isSending && i === messages.length - 1)}
+									{@const sources = linkedSites(displayContent)}
+									{#if sources.length > 0}
+										<div class="mt-1 flex flex-wrap items-center gap-1">
+											<span class="text-muted-foreground text-xs">{t('ai.sources')}</span>
+											{#each sources.slice(0, 6) as source (source.host)}
+												<a
+													href={source.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													class="bg-muted text-muted-foreground hover:text-foreground inline-block max-w-48 truncate rounded-full px-2 py-0.5 text-xs transition-colors"
+												>
+													{source.host}
+												</a>
+											{/each}
+											{#if sources.length > 6}
+												<span class="text-muted-foreground text-xs">+{sources.length - 6}</span>
+											{/if}
+										</div>
+									{/if}
+								{/if}
 								{#if suggestions.length > 0 && msg.content !== '...'}
+									{@const addable = suggestions
+										.map((sug, idx) => ({ sug, idx }))
+										.filter(
+											({ sug, idx }) =>
+												isAddableCreate(sug) &&
+												!chipAdded.has(chipKey(i, idx)) &&
+												!isSuggestionAlreadyInPlan(sug)
+										)}
+									{#if addable.length > 1 || addingAllTo === i}
+										<div class="mb-0.5 flex justify-end">
+											<button
+												type="button"
+												class="text-primary hover:bg-primary/20 inline-flex min-h-[32px] items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50"
+												disabled={addingAllTo !== null}
+												onclick={() => addAllChips(i, suggestions)}
+											>
+												{#if addingAllTo === i}
+													<Loader2 class="h-3 w-3 animate-spin" />
+												{:else}
+													<ListChecks class="h-3 w-3" />
+												{/if}
+												{t('ai.addAll', { count: addable.length })}
+											</button>
+										</div>
+									{/if}
 									<div class="mt-1.5 flex flex-col gap-1.5">
 										{#each suggestions as sug, sugIdx (sugIdx)}
 											{@const action = sug.action ?? 'create'}
@@ -1552,14 +1651,14 @@
 												<button
 													type="button"
 													title={sug.reason ?? ''}
-													class="{chipClass} inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors"
+													class="{chipClass} inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors"
 													onclick={() => toggleChip(key, sug)}
 												>
 													<Icon class="h-3 w-3 flex-shrink-0" />
 													<span class="min-w-0 flex-1 truncate">{label}</span>
 													{#if sug.address}
 														<span
-															class="text-muted-foreground max-w-[40%] flex-shrink-0 truncate text-[10px]"
+															class="text-muted-foreground max-w-[40%] flex-shrink-0 truncate text-xs"
 															>📍 {sug.address}</span
 														>
 													{/if}
@@ -1567,7 +1666,7 @@
 												{#if isExpanded}
 													{@const edit = chipEdits[key]}
 													<div class="bg-muted/50 border-border ml-4 rounded-lg border p-2.5">
-														<div class="mb-2 flex items-center gap-2 text-[11px]">
+														<div class="mb-2 flex items-center gap-2 text-xs">
 															<span class="text-foreground truncate font-medium">{sug.title}</span>
 															{#if chipGeocoding.has(key)}
 																<Loader2 class="text-muted-foreground h-3 w-3 animate-spin" />
@@ -1577,12 +1676,12 @@
 															<div class="space-y-2">
 																<div class="flex flex-wrap items-center gap-2">
 																	<label
-																		class="text-muted-foreground flex items-center gap-1 text-[11px]"
+																		class="text-muted-foreground flex items-center gap-1 text-xs"
 																	>
 																		{t('common.day')}:
 																		<select
 																			bind:value={edit.day}
-																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-[11px]"
+																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-xs"
 																		>
 																			{#each Array.from({ length: (pageContext.num_days as number) || 3 }, (_, idx) => idx + 1) as dayNum}
 																				<option value={dayNum}>{t('common.day')} {dayNum}</option>
@@ -1590,18 +1689,18 @@
 																		</select>
 																	</label>
 																	<label
-																		class="text-muted-foreground flex items-center gap-1 text-[11px]"
+																		class="text-muted-foreground flex items-center gap-1 text-xs"
 																	>
 																		{t('ai.time')}:
 																		<input
 																			type="time"
 																			bind:value={edit.time}
 																			disabled={edit.noTime}
-																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-[11px] disabled:opacity-40"
+																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-xs disabled:opacity-40"
 																		/>
 																	</label>
 																	<label
-																		class="text-muted-foreground flex items-center gap-1 text-[11px]"
+																		class="text-muted-foreground flex items-center gap-1 text-xs"
 																	>
 																		<input
 																			type="checkbox"
@@ -1613,12 +1712,12 @@
 																</div>
 																<div class="flex flex-wrap items-center gap-2">
 																	<label
-																		class="text-muted-foreground flex items-center gap-1 text-[11px]"
+																		class="text-muted-foreground flex items-center gap-1 text-xs"
 																	>
 																		{t('ai.type')}:
 																		<select
 																			bind:value={edit.type}
-																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-[11px]"
+																			class="border-border bg-card min-h-[32px] rounded border px-2 py-1 text-xs"
 																		>
 																			{#each ['sightseeing', 'food', 'activity', 'transport', 'accommodation', 'rest', 'shopping'] as typ}
 																				<option value={typ}>{typ}</option>
@@ -1626,7 +1725,7 @@
 																		</select>
 																	</label>
 																	<label
-																		class="text-muted-foreground flex items-center gap-1 text-[11px]"
+																		class="text-muted-foreground flex items-center gap-1 text-xs"
 																	>
 																		{t('ai.cost')}:
 																		<input
@@ -1634,13 +1733,13 @@
 																			bind:value={edit.cost}
 																			step="0.01"
 																			placeholder="0"
-																			class="border-border bg-card min-h-[32px] w-20 rounded border px-2 py-1 text-[11px]"
+																			class="border-border bg-card min-h-[32px] w-20 rounded border px-2 py-1 text-xs"
 																		/>
 																		<input
 																			type="text"
 																			bind:value={edit.currency}
 																			placeholder="€"
-																			class="border-border bg-card min-h-[32px] w-12 rounded border px-2 py-1 text-[11px]"
+																			class="border-border bg-card min-h-[32px] w-12 rounded border px-2 py-1 text-xs"
 																		/>
 																	</label>
 																</div>
@@ -1649,21 +1748,21 @@
 																		type="text"
 																		bind:value={edit.address}
 																		placeholder={t('ai.addressPlaceholder') || 'Address'}
-																		class="border-border bg-card min-h-[32px] w-full rounded border px-2 py-1 text-[11px]"
+																		class="border-border bg-card min-h-[32px] w-full rounded border px-2 py-1 text-xs"
 																	/>
 																</div>
 																<div class="flex items-center justify-end gap-1.5 pt-1">
 																	<button
 																		type="button"
 																		onclick={() => toggleChip(key, sug)}
-																		class="text-muted-foreground hover:text-foreground min-h-[36px] rounded px-3 py-1 text-[11px]"
+																		class="text-muted-foreground hover:text-foreground min-h-[36px] rounded px-3 py-1 text-xs"
 																	>
 																		{t('common.actions.cancel')}
 																	</button>
 																	<button
 																		type="button"
 																		onclick={() => confirmAddChip(key, sug)}
-																		class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-[36px] items-center gap-1 rounded px-3 py-1 text-[11px] font-medium"
+																		class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex min-h-[36px] items-center gap-1 rounded px-3 py-1 text-xs font-medium"
 																	>
 																		<Plus class="h-3 w-3" />
 																		{t('ai.addToDay', { day: edit.day })}
@@ -1678,14 +1777,14 @@
 												<button
 													type="button"
 													title={sug.reason ?? ''}
-													class="{chipClass} inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors"
+													class="{chipClass} inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium transition-colors"
 													onclick={() => !isAdded && onAcceptSuggestion(sug)}
 													disabled={isAdded}
 												>
 													<Icon class="h-3 w-3 flex-shrink-0" />
 													<span class="min-w-0 flex-1 truncate">{label}</span>
 													{#if action === 'create' && isAdded}
-														<span class="flex-shrink-0 text-[10px] text-emerald-600">✓</span>
+														<span class="flex-shrink-0 text-xs text-emerald-600">✓</span>
 													{/if}
 												</button>
 											{/if}
@@ -1693,7 +1792,7 @@
 									</div>
 								{/if}
 								{#if looksLikeUnparsedProposal(msg.content, rawSuggestions)}
-									<p class="text-muted-foreground mt-1.5 text-[11px] italic">
+									<p class="text-muted-foreground mt-1.5 text-xs italic">
 										{t('ai.parseFailed')}
 									</p>
 								{/if}
@@ -1701,7 +1800,7 @@
 									<div class="mt-1 flex items-center gap-2">
 										<button
 											type="button"
-											class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-[10px] transition-colors"
+											class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors"
 											onclick={() => copyMessage(i)}
 										>
 											{#if copiedIdx === i}
@@ -1736,7 +1835,7 @@
 				class="border-border focus:ring-primary max-h-32 flex-1 resize-none rounded-lg border bg-transparent px-3 py-2 text-sm leading-relaxed focus:ring-2 focus:outline-none"
 				disabled={inputDisabled}></textarea>
 			{#if input.length > 500}
-				<span class="text-muted-foreground pointer-events-none absolute bottom-1 left-3 text-[9px]">
+				<span class="text-muted-foreground pb-2.5 text-xs tabular-nums">
 					{input.length}/4000
 				</span>
 			{/if}
@@ -1820,7 +1919,7 @@
 				class="border-border bg-background text-foreground h-full w-full resize-none rounded-md border p-3 font-mono text-xs"
 				onclick={(e) => (e.target as HTMLTextAreaElement).select()}></textarea>
 		</div>
-		<div class="border-border text-muted-foreground border-t p-2 text-center text-[10px]">
+		<div class="border-border text-muted-foreground border-t p-2 text-center text-xs">
 			{t('ai.shareHint')}
 		</div>
 	</div>

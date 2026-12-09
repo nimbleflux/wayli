@@ -2013,7 +2013,11 @@
     "stopped": "Angehalten",
     "technicalDetails": "Technische Details",
     "webNotSearched": "Die Websuche war geplant, wurde aber nicht ausgeführt",
-    "webSearched": "Habe das Internet durchsucht"
+    "webSearched": "Habe das Internet durchsucht",
+    "addAll": "Alle hinzufügen ({count})",
+    "sources": "Quellen",
+    "addedToPlan": "{count} zum Plan hinzugefügt",
+    "addSomeFailed": "{count} konnten nicht hinzugefügt werden"
   },
   "fitness": {
     "title": "Fitness",

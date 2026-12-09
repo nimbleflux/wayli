@@ -1919,7 +1919,7 @@
     "title": "AI 어시스턴트"
   },
   "ai": {
-    "addToDay": "{일}일에 추가",
+    "addToDay": "{day}일에 추가",
     "addressPlaceholder": "주소(장소 이름 또는 거리)",
     "configError": "구성 오류",
     "connectionError": "어시스턴트에 연결할 수 없습니다.",
@@ -2013,7 +2013,11 @@
     "stopped": "중지됨",
     "technicalDetails": "기술적인 세부사항",
     "webNotSearched": "웹 검색이 계획되었지만 실행되지 않았습니다.",
-    "webSearched": "웹에서 검색함"
+    "webSearched": "웹에서 검색함",
+    "addAll": "모두 추가 ({count})",
+    "sources": "출처",
+    "addedToPlan": "{count}개를 계획에 추가했습니다",
+    "addSomeFailed": "{count}개를 추가하지 못했습니다"
   },
   "fitness": {
     "title": "피트니스",

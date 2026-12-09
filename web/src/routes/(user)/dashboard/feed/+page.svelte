@@ -6,10 +6,13 @@
 	import { getFriends } from '$lib/services/friend.service';
 	import { getSharedTrips } from '$lib/services/trip-share.service';
 	import { renderMarkdown } from '$lib/utils/markdown';
+	import { htmlExcerpt } from '$lib/utils/excerpt';
 	import { translate } from '$lib/i18n';
 	import { BookOpen, Calendar, Newspaper, Loader2 } from 'lucide-svelte';
 
 	let t = $derived($translate);
+	// How much of a story a card shows. The rest is one tap away.
+	const EXCERPT_CHARS = 200;
 	let isLoading = $state(true);
 	let entries = $state<
 		Array<{
@@ -62,7 +65,7 @@
 			if (publicTripsList.length > 0) {
 				// Exclude trips already covered by friends shares
 				const publicTripIds = publicTripsList
-					.map((t) => t.id)
+					.map((trip) => trip.id)
 					.filter((id) => !sharedTripIds.includes(id));
 
 				if (publicTripIds.length > 0) {
@@ -94,7 +97,7 @@
 
 			// Combine trip info from both sources
 			const tripMap = new Map<string, any>();
-			for (const t of publicTripsList) tripMap.set(t.id, t);
+			for (const trip of publicTripsList) tripMap.set(trip.id, trip);
 
 			// Fetch trip info for friend-shared trips not in publicTripsList
 			const missingTripIds = allTripIds.filter((id) => !tripMap.has(id));
@@ -152,15 +155,15 @@
 </script>
 
 <svelte:head>
-	<title>Feed · Wayli</title>
+	<title>{t('feed.title')} · Wayli</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<div class="flex items-center gap-3">
 		<Newspaper class="text-primary h-6 w-6" />
 		<div>
-			<h1 class="text-foreground text-xl font-bold">Feed</h1>
-			<p class="text-muted-foreground text-sm">Latest stories from friends and community</p>
+			<h1 class="text-foreground text-xl font-bold">{t('feed.title')}</h1>
+			<p class="text-muted-foreground text-sm">{t('feed.subtitle')}</p>
 		</div>
 	</div>
 
@@ -171,9 +174,9 @@
 	{:else if entries.length === 0}
 		<div class="flex flex-col items-center justify-center py-20 text-center">
 			<BookOpen class="text-muted-foreground mb-4 h-12 w-12 opacity-30" />
-			<p class="text-muted-foreground">No stories yet.</p>
+			<p class="text-muted-foreground">{t('feed.noStories')}</p>
 			<p class="text-muted-foreground mt-1 text-sm">
-				Add friends or check back later for new entries.
+				{t('feed.noStoriesHint')}
 			</p>
 		</div>
 	{:else}
@@ -217,13 +220,14 @@
 							{entry.title || entry.trip_title}
 						</h2>
 						{#if entry.body}
+							{@const excerpt = htmlExcerpt(renderMarkdown(entry.body), EXCERPT_CHARS)}
 							<div class="prose prose-sm dark:prose-invert max-w-none text-sm leading-relaxed">
 								<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-								{@html renderMarkdown(entry.body.slice(0, 500))}
+								{@html excerpt.html}
 							</div>
-							{#if entry.body.length > 500}
-								<span class="text-primary mt-2 inline-block text-sm font-medium">
-									Read more →
+							{#if excerpt.truncated}
+								<span class="text-primary mt-auto pt-2 text-sm font-medium">
+									{t('community.readMore')}
 								</span>
 							{/if}
 						{/if}

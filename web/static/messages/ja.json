@@ -2013,7 +2013,11 @@
     "stopped": "停止しました",
     "technicalDetails": "技術的な詳細",
     "webNotSearched": "Web 検索が計画されましたが、実行されませんでした",
-    "webSearched": "ウェブで検索した"
+    "webSearched": "ウェブで検索した",
+    "addAll": "すべて追加 ({count})",
+    "sources": "出典",
+    "addedToPlan": "{count} 件をプランに追加しました",
+    "addSomeFailed": "{count} 件を追加できませんでした"
   },
   "fitness": {
     "title": "フィットネス",

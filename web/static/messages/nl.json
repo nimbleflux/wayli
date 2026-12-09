@@ -1919,7 +1919,7 @@
     "title": "AI-assistent"
   },
   "ai": {
-    "addToDay": "Toevoegen aan dag {dag}",
+    "addToDay": "Toevoegen aan dag {day}",
     "addressPlaceholder": "Adres (locatienaam of straat)",
     "configError": "Configuratiefout",
     "connectionError": "Kan geen verbinding maken met de assistent.",
@@ -2013,7 +2013,11 @@
     "stopped": "Gestopt",
     "technicalDetails": "Technische details",
     "webNotSearched": "Zoeken op internet was gepland, maar is niet uitgevoerd",
-    "webSearched": "Op internet gezocht"
+    "webSearched": "Op internet gezocht",
+    "addAll": "Alles toevoegen ({count})",
+    "sources": "Bronnen",
+    "addedToPlan": "{count} toegevoegd aan het plan",
+    "addSomeFailed": "{count} konden niet worden toegevoegd"
   },
   "fitness": {
     "title": "Fitness",

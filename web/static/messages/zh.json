@@ -2013,7 +2013,11 @@
     "stopped": "已停止",
     "technicalDetails": "技术细节",
     "webNotSearched": "计划进行网络搜索但未运行",
-    "webSearched": "网上搜了一下"
+    "webSearched": "网上搜了一下",
+    "addAll": "全部添加 ({count})",
+    "sources": "来源",
+    "addedToPlan": "已将 {count} 项添加到计划",
+    "addSomeFailed": "有 {count} 项未能添加"
   },
   "fitness": {
     "title": "健身",

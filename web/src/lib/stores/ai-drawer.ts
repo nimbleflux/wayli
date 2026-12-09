@@ -101,7 +101,9 @@ const store: Writable<AiDrawerState> = writable<AiDrawerState>({ ...DEFAULT_STAT
 // serialisable-ish; functions are awkward to persist. Keyed by suggestion target
 // so multiple page surfaces (plan items, want-to-visit, journal drafts, …) can
 // register handlers concurrently. Cleared on context change per target.
-type AcceptHandler = (item: PlanSuggestion) => void | Promise<void>;
+/** `quiet` asks a page to skip the confirmation it shows for each accepted item. */
+type AcceptOptions = { quiet?: boolean };
+type AcceptHandler = (item: PlanSuggestion, opts?: AcceptOptions) => void | Promise<void>;
 const acceptHandlers = new Map<SuggestionTarget, AcceptHandler>();
 
 function setContext(ctx: AiPageContext) {

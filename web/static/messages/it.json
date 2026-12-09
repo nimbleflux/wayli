@@ -1919,7 +1919,7 @@
     "title": "Assistente AI"
   },
   "ai": {
-    "addToDay": "Aggiungi al giorno {giorno}",
+    "addToDay": "Aggiungi al giorno {day}",
     "addressPlaceholder": "Indirizzo (nome del luogo o via)",
     "configError": "Errore di configurazione",
     "connectionError": "Impossibile connettersi all'assistente.",
@@ -2013,7 +2013,11 @@
     "stopped": "Fermato",
     "technicalDetails": "Dettagli tecnici",
     "webNotSearched": "La ricerca sul Web è stata pianificata ma non è stata eseguita",
-    "webSearched": "Ho cercato sul web"
+    "webSearched": "Ho cercato sul web",
+    "addAll": "Aggiungi tutto ({count})",
+    "sources": "Fonti",
+    "addedToPlan": "{count} aggiunti al piano",
+    "addSomeFailed": "Impossibile aggiungere {count}"
   },
   "fitness": {
     "title": "Fitness",

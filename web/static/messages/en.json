@@ -2013,7 +2013,11 @@
     "type": "Type",
     "cost": "Cost",
     "addressPlaceholder": "Address (venue name or street)",
-    "addToDay": "Add to Day {day}"
+    "addToDay": "Add to Day {day}",
+    "addAll": "Add all ({count})",
+    "sources": "Sources",
+    "addedToPlan": "{count} added to the plan",
+    "addSomeFailed": "{count} could not be added"
   },
   "fitness": {
     "title": "Fitness",

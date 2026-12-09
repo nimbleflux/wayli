@@ -515,7 +515,9 @@
 		<div class="mx-auto max-w-6xl px-4 pt-8">
 			<div class="bg-card border-border rounded-2xl border p-4">
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-foreground text-sm font-bold tracking-wide uppercase">Where I've Been</h3>
+					<h3 class="text-foreground text-sm font-bold tracking-wide uppercase">
+						{t('travel.whereIveBeen')}
+					</h3>
 					<span class="text-muted-foreground text-xs">
 						{visitedCountries.length}
 						{visitedCountries.length === 1 ? 'country' : 'countries'}
@@ -582,7 +584,7 @@
 					>
 						{label}
 						{#if sortBy === value}
-							<span class="text-[10px] opacity-60">{sortReverse ? '↓' : '↑'}</span>
+							<span class="text-xs opacity-60">{sortReverse ? '↓' : '↑'}</span>
 						{/if}
 					</button>
 				{/each}
@@ -694,20 +696,20 @@
 										})}
 									</div>
 									{#if (trip.entry_count ?? 0) > 0}
-										<div class="mt-1 flex items-center gap-1 text-[10px] text-white/40">
+										<div class="mt-1 flex items-center gap-1 text-xs text-white/40">
 											<BookOpen class="h-3 w-3" />
 											{trip.entry_count} entries
 										</div>
 									{/if}
 								{/if}
 								{#if trip.metadata?.primaryCity && hasJournal}
-									<div class="mt-1 flex items-center gap-1 text-[10px] text-white/40">
+									<div class="mt-1 flex items-center gap-1 text-xs text-white/40">
 										<MapPin class="h-3 w-3" />
 										{trip.metadata.primaryCity}
 									</div>
 								{/if}
 								{#if trip.metadata?.image_attribution?.photographer}
-									<p class="mt-0.5 text-[9px] text-white/25">
+									<p class="mt-0.5 text-xs text-white/25">
 										{t('common.photoCredit', {
 											photographer: trip.metadata.image_attribution.photographer
 										})}

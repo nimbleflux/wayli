@@ -104,7 +104,7 @@
 						<span class="text-foreground text-xs font-medium">
 							{comment.author_name ?? 'Anonymous'}
 						</span>
-						<span class="text-muted-foreground text-[10px]">{timeAgo(comment.created_at)}</span>
+						<span class="text-muted-foreground text-xs">{timeAgo(comment.created_at)}</span>
 						{#if canDelete(comment)}
 							<button
 								type="button"

@@ -434,7 +434,7 @@
 						{t('fitness.chart.speed')}
 					</h3>
 					<FitnessChart series={speedSeries} xAxis="time" />
-					<p class="text-muted-foreground/70 mt-1 text-center text-[11px]">
+					<p class="text-muted-foreground/70 mt-1 text-center text-xs">
 						{t('fitness.sharing.privacyRadiusHint')}
 					</p>
 				</div>

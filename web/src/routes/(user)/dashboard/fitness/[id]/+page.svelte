@@ -936,7 +936,7 @@
 							</h3>
 						</div>
 						<FitnessChart series={hrPowerSeries} xAxis={xMode} onscrub={handleScrub} />
-						<div class="text-muted-foreground/70 mt-1 text-center text-[11px]">
+						<div class="text-muted-foreground/70 mt-1 text-center text-xs">
 							{t('fitness.chart.hint')}
 						</div>
 					</div>
@@ -949,7 +949,7 @@
 							</h3>
 						</div>
 						<FitnessChart series={speedCadenceSeries} xAxis={xMode} onscrub={handleScrub} />
-						<div class="text-muted-foreground/70 mt-1 text-center text-[11px]">
+						<div class="text-muted-foreground/70 mt-1 text-center text-xs">
 							{t('fitness.chart.hint')}
 						</div>
 					</div>

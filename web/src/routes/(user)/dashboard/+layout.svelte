@@ -337,7 +337,7 @@
 			<Sparkles class="h-6 w-6" />
 			{#if !aiFabHintDismissed}
 				<span
-					class="bg-primary ring-background absolute -top-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold text-white ring-2"
+					class="bg-primary ring-background absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs font-bold text-white ring-2"
 				>
 					{t('common.badges.new')}
 				</span>

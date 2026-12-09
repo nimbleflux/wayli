@@ -307,7 +307,7 @@
 		<Bell class="h-5 w-5" />
 		{#if totalBadge > 0}
 			<span
-				class="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold"
+				class="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-xs leading-none font-bold"
 			>
 				{totalBadge > 99 ? '99+' : totalBadge}
 			</span>
@@ -335,7 +335,7 @@
 				<button
 					onclick={() => (open = false)}
 					class="text-muted-foreground hover:text-foreground rounded-md p-1"
-					aria-label="Close"
+					aria-label={t('common.actions.close')}
 				>
 					<X class="h-5 w-5" />
 				</button>

@@ -2,7 +2,7 @@
 
 Wayli is a privacy-first, self-hostable location tracking and trip analysis app. This policy describes what data the Wayli Android app and web app access and collect, and what happens to it.
 
-_Last updated: September 24, 2026_
+_Last updated: December 9, 2026_
 
 ## What the app collects
 
@@ -24,6 +24,8 @@ A small number of auxiliary services are involved by default or by configuration
 | **Wayli hosted map matching** (`valhalla.wayli.app`) | Raw GPS traces, to snap them to roads and confirm transport modes. | Only when you enable track snapping / transport-mode confirmation. Can be pointed at a self-hosted [Valhalla](https://github.com/valhalla/valhalla) instead. |
 | **OpenFreeMap** (`tiles.openfreemap.org`) | Map tile and style requests, which reveal your IP address and the map region you view. | Whenever a map is displayed in the app or the web app. |
 | **The AI provider configured on your instance** (optional feature) | Short summaries of your place visits (place name, city, visit counts, time-of-day patterns) are embedded for semantic search by the AI assistant. Documents are tagged with your user id, and retrieval is scoped to your account. | Only if your instance enables the AI assistant and configures an embedding provider. |
+| **The AI model that answers the assistant** (optional feature) | Your questions to the AI assistant, and the data retrieved to answer them: your trips, places you visited, travel statistics, journal entries and — when you plan a trip — that trip's details and current plan. The assistant's answers are only proposals: nothing is changed until you accept it. | Only if you use the AI assistant. With a model hosted on your own instance (e.g., Ollama) this data stays on the instance. |
+| **The web search provider configured on your instance** (e.g., Tavily; optional feature) | Search queries written by the model from your question, which can include places or dates you mentioned, and the addresses of the web pages fetched to answer it. | Only if your instance enables web search for the assistant and a question needs current information. |
 
 **Self-hosting note:** the developer-operated services above are defaults, not requirements — a self-hosted instance can point geocoding and map matching at its own infrastructure and disable the AI features entirely.
 

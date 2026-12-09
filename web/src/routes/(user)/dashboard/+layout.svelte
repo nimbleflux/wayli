@@ -121,12 +121,12 @@
 		}
 	}
 
-	// ponytail: route-aware AI context. The chatbot only defines explicit page
-	// contexts for `default` and `plan`; other labels still drive the drawer's
-	// badge + suggestions and the per-message context header. The plan page sets
-	// its own richer context (trip_id, cities, …) so we never override it here —
-	// we only seed a page label for non-plan routes so the assistant knows what
-	// surface the user is on (statistics / trips / journal / …).
+	// ponytail: route-aware AI context. Each label returned here has a page
+	// context in fluxbase/chatbots/wayli-assistant.ts (statistics / trips /
+	// want-to-visit), so the assistant knows what surface the user is on; a new
+	// label needs a profile there, or it runs without page instructions. The
+	// plan page sets its own richer context (trip_id, cities, …) so we never
+	// override it here.
 	function pageLabelFromPath(pathname: string): AiPage {
 		if (pathname.endsWith('/location-data') || pathname.endsWith('/statistics'))
 			return 'statistics';

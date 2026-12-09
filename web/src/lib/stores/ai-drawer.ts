@@ -13,12 +13,14 @@
 import { writable, type Writable } from 'svelte/store';
 
 /**
- * Pages the assistant is aware of. The chatbot only defines explicit
- * `@fluxbase:page-contexts` for `default` and `plan`; any other value falls
- * back to the default (data-analysis) supervisor profile, so it is safe to
- * pass route-derived page labels the chatbot doesn't (yet) know about — they
- * still drive the drawer's badge text, suggestions, and the context header
- * sent with each message.
+ * Pages the assistant is aware of. Every label needs a matching
+ * `@fluxbase:page-contexts` entry in `fluxbase/chatbots/wayli-assistant.ts`.
+ * A label the chatbot has no profile for is not an error, but it does not fall
+ * back to the default profile either: the page's instructions and table list
+ * are simply absent and only the chatbot-wide settings apply. The label still
+ * drives the drawer's badge text, suggestions, and the context header sent
+ * with each message. `journal` is kept for the type only; that route redirects
+ * to the trips page.
  */
 export type AiPage =
 	'default' | 'plan' | 'statistics' | 'trips' | 'journal' | 'want-to-visit' | (string & {});

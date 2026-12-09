@@ -395,6 +395,7 @@ fluxbase:
   #   aiEncryptionKey: "ai-encryption-key"
   #   openaiApiKey: "openai-api-key"
   #   azureApiKey: "azure-api-key"
+  #   tavilyApiKey: "tavily-api-key"
 
   # ## Service Keys Configuration
   # serviceKey:
@@ -569,6 +570,11 @@ fluxbase:
   #     sync_allowed_ip_ranges: []
 
   #   ## AI/Chatbot configuration
+  #   ## Web search (the assistant's web agent) needs a Tavily key for the whole
+  #   ## instance: set ai.tavily_api_key here, or name the key of
+  #   ## fluxbase.existingSecret in fluxbase.existingSecretKeyRef.tavilyApiKey
+  #   ## (default key name: tavily-api-key). A key saved in the admin UI belongs
+  #   ## to the tenant it was saved in and serves that tenant's sessions only.
   #   ai:
   #     enabled: true
   #     chatbots_dir: "/app/chatbots"
@@ -595,6 +601,9 @@ fluxbase:
   #     azure_embedding_deployment_name: ""
   #     ollama_endpoint: ""
   #     ollama_model: ""
+  #     tavily_api_key: ""
+  #     tavily_default_depth: ""
+  #     tavily_base_url: ""
   #     embedding_enabled: false
   #     embedding_provider: ""
   #     embedding_model: ""

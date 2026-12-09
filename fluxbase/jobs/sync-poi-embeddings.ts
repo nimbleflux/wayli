@@ -5,7 +5,7 @@
  * (visit counts, time-of-day/weekday patterns, avg duration) and adds them to
  * the KB so the assistant can answer "where do I usually get morning coffee?"
  * or rank recommendations by the user's taste. This is the missing piece that
- * makes the chatbot's RAG/vector_search actually return useful results.
+ * makes the assistant's knowledge-base retrieval actually return useful results.
  *
  * Triggered after place-visit detection completes (per-user context). The
  * scheduled variant (scheduled-sync-poi-embeddings.ts) iterates all users.

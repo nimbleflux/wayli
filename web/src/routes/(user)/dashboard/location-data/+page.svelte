@@ -18,7 +18,8 @@
 		X,
 		Flame,
 		Sparkles,
-		Camera
+		Camera,
+		Palette
 	} from 'lucide-svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { toast } from 'svelte-sonner';
@@ -146,6 +147,8 @@
 	// points), built from the same rawDataPoints the circle-marker map uses.
 	let heatLayer: any = null;
 	let showHeatmap = $state(false);
+	// The legend is always open from md up; on smaller screens it starts closed.
+	let legendOpen = $state(false);
 
 	// Immich photo layer (#13): clustered photo markers, display-only.
 	let photoLayer: any = null;
@@ -445,6 +448,16 @@
 	}
 
 	// Handle date range changes
+	// Four cards that all read zero say little. The notice says it once and
+	// offers a wider period; the effect on the filter dates reloads the page.
+	function showLastDays(days: number) {
+		const end = new SvelteDate();
+		const start = new SvelteDate();
+		start.setDate(end.getDate() - (days - 1));
+		appState.filtersStartDate = start;
+		appState.filtersEndDate = end;
+	}
+
 	async function handleDateRangeChange() {
 		// Prevent concurrent calls
 		if (isHandlingDateChange || isLoading) {
@@ -2098,76 +2111,106 @@
 		</nav>
 	{/if}
 	<!-- Map -->
-	<div class="bg-muted relative isolate z-0 h-96 w-full rounded-lg md:h-[600px]">
+	<div class="bg-muted map-shell relative isolate z-0 h-96 w-full rounded-lg md:h-[600px]">
 		<div
 			bind:this={mapContainer}
 			class="h-full w-full rounded-lg"
 			style="pointer-events: auto; touch-action: manipulation;"
 		></div>
 
-		<!-- Heatmap toggle -->
-		<button
-			type="button"
-			onclick={toggleHeatmap}
-			class="absolute top-4 right-4 z-[1001] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {showHeatmap
-				? 'border-primary bg-primary text-primary-foreground'
-				: 'border-border bg-card text-foreground hover:bg-muted'}"
-			title={t('statistics.heatmapToggle') || 'Show where you spend time'}
-		>
-			<Flame class="h-4 w-4" />
-			{t('statistics.heatmap') || 'Heatmap'}
-		</button>
-
-		<!-- Snap-to-roads toggle -->
-		<button
-			type="button"
-			onclick={toggleSnapToRoads}
-			disabled={!roadSnapAvailable || isSnapping}
-			class="absolute top-16 right-4 z-[1001] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {snapToRoads
-				? 'border-primary bg-primary text-primary-foreground'
-				: 'border-border bg-card text-foreground hover:bg-muted'} disabled:cursor-not-allowed disabled:opacity-50"
-			title={!roadSnapAvailable
-				? t('statistics.roadMatchDisabledTitle') ||
-					'Road matching is disabled on this server (see server admin settings)'
-				: t('statistics.roadMatchToggle') || 'Match the visible track to roads via Valhalla'}
-		>
-			{#if isSnapping}
-				<Loader2 class="h-4 w-4 animate-spin" />
-			{:else}
-				<Route class="h-4 w-4" />
-			{/if}
-			{isSnapping
-				? t('statistics.roadMatching') || 'Matching…'
-				: t('statistics.roadMatch') || 'Snap to roads'}
-		</button>
-
-		<!-- Immich photos toggle -->
-		{#if immichAvailableForMap}
+		<!-- Map toggles, stacked as one group -->
+		<div class="absolute top-4 right-4 z-[1001] flex flex-col items-end gap-2">
+			<!-- Heatmap toggle -->
 			<button
 				type="button"
-				onclick={togglePhotos}
-				disabled={photosLoading}
-				class="absolute top-28 right-4 z-[1001] inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {showPhotos
+				onclick={toggleHeatmap}
+				class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {showHeatmap
+					? 'border-primary bg-primary text-primary-foreground'
+					: 'border-border bg-card text-foreground hover:bg-muted'}"
+				title={t('statistics.heatmapToggle') || 'Show where you spend time'}
+			>
+				<Flame class="h-4 w-4" />
+				{t('statistics.heatmap') || 'Heatmap'}
+			</button>
+
+			<!-- Snap-to-roads toggle -->
+			<button
+				type="button"
+				onclick={toggleSnapToRoads}
+				disabled={!roadSnapAvailable || isSnapping}
+				class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {snapToRoads
 					? 'border-primary bg-primary text-primary-foreground'
 					: 'border-border bg-card text-foreground hover:bg-muted'} disabled:cursor-not-allowed disabled:opacity-50"
-				title={t('statistics.immichPhotosToggle') || 'Show geotagged photos from Immich'}
+				title={!roadSnapAvailable
+					? t('statistics.roadMatchDisabledTitle') ||
+						'Road matching is disabled on this server (see server admin settings)'
+					: t('statistics.roadMatchToggle') || 'Match the visible track to roads via Valhalla'}
 			>
-				{#if photosLoading}
+				{#if isSnapping}
 					<Loader2 class="h-4 w-4 animate-spin" />
 				{:else}
-					<Camera class="h-4 w-4" />
+					<Route class="h-4 w-4" />
 				{/if}
-				{t('statistics.immichPhotos') || 'Photos'}
+				{isSnapping
+					? t('statistics.roadMatching') || 'Matching…'
+					: t('statistics.roadMatch') || 'Snap to roads'}
+			</button>
+
+			<!-- Immich photos toggle -->
+			{#if immichAvailableForMap}
+				<button
+					type="button"
+					onclick={togglePhotos}
+					disabled={photosLoading}
+					class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors {showPhotos
+						? 'border-primary bg-primary text-primary-foreground'
+						: 'border-border bg-card text-foreground hover:bg-muted'} disabled:cursor-not-allowed disabled:opacity-50"
+					title={t('statistics.immichPhotosToggle') || 'Show geotagged photos from Immich'}
+				>
+					{#if photosLoading}
+						<Loader2 class="h-4 w-4 animate-spin" />
+					{:else}
+						<Camera class="h-4 w-4" />
+					{/if}
+					{t('statistics.immichPhotos') || 'Photos'}
+				</button>
+			{/if}
+		</div>
+
+		<!-- Opens the legend on small screens. Hidden while a selection panel
+		     occupies the same corner. -->
+		{#if !legendOpen && selectedSegmentIdxs.size === 0}
+			<button
+				type="button"
+				onclick={() => (legendOpen = true)}
+				class="border-border bg-card text-foreground hover:bg-muted absolute bottom-4 left-4 z-[1001] inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-sm transition-colors md:hidden"
+				aria-expanded="false"
+				aria-controls="map-legend"
+			>
+				<Palette class="h-4 w-4" />
+				{t('statistics.modeColors')}
 			</button>
 		{/if}
 
-		<!-- Map Legend -->
+		<!-- Map Legend. Open from md up; on smaller screens it opens from the
+		     button above, since it covered most of the map. -->
 		<div
-			class="bg-card absolute bottom-4 left-4 z-[1001] max-h-[calc(100%-2rem)] max-w-[calc(100%-2rem)] overflow-y-auto rounded-lg p-3 shadow-lg"
+			id="map-legend"
+			class="bg-card absolute bottom-4 left-4 z-[1001] max-h-[calc(100%-2rem)] max-w-[calc(100%-2rem)] overflow-y-auto rounded-lg p-3 shadow-lg {legendOpen
+				? ''
+				: 'hidden'} md:block"
 		>
-			<h4 class="text-muted-foreground mb-2 text-sm font-semibold">
-				{t('statistics.modeColors')}
-			</h4>
+			<div class="mb-2 flex items-center justify-between gap-4">
+				<h4 class="text-muted-foreground text-sm font-semibold">{t('statistics.modeColors')}</h4>
+				<button
+					type="button"
+					onclick={() => (legendOpen = false)}
+					class="text-muted-foreground hover:text-foreground -m-1 inline-flex h-7 w-7 items-center justify-center rounded-md p-1 md:hidden"
+					aria-label={t('common.actions.close')}
+				>
+					<X class="h-4 w-4" />
+				</button>
+			</div>
 			<div class="space-y-1">
 				{#each [...TRANSPORT_MODE_PICKER_ORDER, 'unknown'] as mode (mode)}
 					{@const ModeIcon = transportModeIcon(mode)}
@@ -2235,7 +2278,7 @@
 						</span>
 						{#if panelIsSingle && panelPoint?.detection_reason === 'user_override'}
 							<span
-								class="border-border bg-muted text-muted-foreground shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-medium"
+								class="border-border bg-muted text-muted-foreground shrink-0 rounded border px-1.5 py-0.5 text-xs font-medium"
 							>
 								{t('statistics.manualBadge') || 'Manual'}
 							</span>
@@ -2289,7 +2332,7 @@
 				<!-- Point details (single selection) -->
 				{#if panelIsSingle && panelPoint}
 					<div
-						class="text-muted-foreground mt-2.5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-[11px] leading-tight"
+						class="text-muted-foreground mt-2.5 grid grid-cols-3 gap-x-3 gap-y-1.5 text-xs leading-tight"
 					>
 						<div class="min-w-0">
 							<span class="block font-medium">{t('statistics.mode')}</span>
@@ -2330,7 +2373,7 @@
 					</div>
 				{/if}
 
-				<p class="text-muted-foreground mt-2.5 text-[11px] leading-tight">
+				<p class="text-muted-foreground mt-2.5 text-xs leading-tight">
 					{t('statistics.editModeHelp')}
 				</p>
 			</div>
@@ -2413,11 +2456,34 @@
 			{/each}
 		</div>
 	{:else if !statisticsData || Object.keys(statisticsData).length === 0}
-		<div class="text-muted-foreground mb-8 py-8 text-center font-semibold">
-			No statistics available for this period.
+		<div class="text-muted-foreground mb-8 py-8 text-center">
+			{t('statistics.noDataMessage')}
 		</div>
 	{:else}
 		<!-- Actual Statistics Content -->
+		{#if ((statisticsService as any)?.rawDataPoints?.length ?? 0) === 0}
+			<div
+				class="border-border bg-card mb-4 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+			>
+				<p class="text-muted-foreground text-sm">{t('statistics.noDataMessage')}</p>
+				<div class="flex flex-wrap gap-2">
+					<button
+						type="button"
+						onclick={() => showLastDays(30)}
+						class="border-border text-foreground hover:bg-muted inline-flex min-h-[36px] items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
+					>
+						{t('datePicker.last30Days')}
+					</button>
+					<button
+						type="button"
+						onclick={() => showLastDays(90)}
+						class="border-border text-foreground hover:bg-muted inline-flex min-h-[36px] items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
+					>
+						{t('datePicker.last90Days')}
+					</button>
+				</div>
+			</div>
+		{/if}
 		<div class="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
 			{#each getStatistics() as stat, index (`stat-${index}-${stat.id || 'unknown'}`)}
 				{@const IconComponent = stat.icon}
@@ -2596,3 +2662,27 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	/* The map library's zoom control, drawn in the app's own shapes. */
+	.map-shell :global(.leaflet-control-zoom) {
+		border: 1px solid var(--border);
+		border-radius: 0.5rem;
+		overflow: hidden;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+	}
+
+	.map-shell :global(.leaflet-control-zoom a) {
+		width: 2rem;
+		height: 2rem;
+		line-height: 2rem;
+		font-size: 1.125rem;
+		color: var(--foreground);
+		background: var(--card);
+		border-bottom-color: var(--border);
+	}
+
+	.map-shell :global(.leaflet-control-zoom a:hover) {
+		background: var(--muted);
+	}
+</style>

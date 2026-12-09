@@ -150,7 +150,89 @@
       "new": "NIEUW"
     },
     "traveler": "reiziger",
-    "travelers": "reizigers"
+    "travelers": "reizigers",
+    "fileCount": "{count} bestanden",
+    "toggle": "Schakelaar",
+    "unexpectedError": "Er is een onverwachte fout opgetreden. Probeer het opnieuw.",
+    "entriesCount": "{count} inzendingen",
+    "untitled": "Zonder titel",
+    "coordinates": "Coördinaten: {lat}, {lng}",
+    "error": "Fout:",
+    "errorDetails": "Foutdetails",
+    "errorBoundaryMessage": "Het spijt ons, maar er is iets misgegaan. Probeer het opnieuw of neem contact op met de ondersteuning als het probleem zich blijft voordoen.",
+    "actionsLabel": "Acties",
+    "searching": "Zoeken...",
+    "backToDashboard": "Terug naar dashboard",
+    "requestsPerHour": "aanvragen per uur",
+    "saveAll": "Alles opslaan",
+    "ui": {
+      "mobileOverlay": "Mobiele overlay",
+      "addPhotosToThisBlock": "Voeg foto's toe aan dit blok",
+      "setAsCover": "Instellen als omslag",
+      "setAsCoverPhoto": "Instellen als omslagfoto",
+      "storyPlaceholder": "Schrijf dit deel van het verhaal in markdown...",
+      "removeBlock": "Blok verwijderen",
+      "moveBlockDown": "Blok naar beneden verplaatsen",
+      "moveBlockUp": "Verplaats het blok naar boven",
+      "nextPhoto": "Volgende foto",
+      "previousPhoto": "Vorige foto",
+      "postComment": "Reactie plaatsen",
+      "comment": "Opmerking...",
+      "deleteComment": "Reactie verwijderen",
+      "resetErrorState": "Reset de foutstatus",
+      "retryLoading": "Probeer opnieuw te laden",
+      "addPhotoInText": "Voeg foto toe in tekst",
+      "link": "Link",
+      "heading": "Kop",
+      "italic": "Cursief",
+      "bold": "Vet",
+      "closeNotifications": "Meldingen sluiten",
+      "deletePhoto": "Foto verwijderen",
+      "photoDragToReorder": "Foto. Sleep om de volgorde te wijzigen.",
+      "closeModal": "Dialoogvenster sluiten",
+      "copySecret": "Kopieer het geheim",
+      "qrCodeAlt": "2FA QR-code",
+      "closeMenu": "Menu sluiten",
+      "closeSharePanel": "Deelpaneel sluiten",
+      "transportModeShareByDistance": "Aandeel vervoerswijze naar afstand",
+      "speedDistribution": "Snelheidsverdeling",
+      "timeOfDayDistribution": "Tijdstipverdeling",
+      "activityCalendarDistancePerDay": "Activiteitenkalender (afstand per dag)",
+      "refreshActivityData": "Activiteitsgegevens vernieuwen",
+      "viewOnMap": "Bekijk op kaart",
+      "viewStatistics": "Bekijk statistieken",
+      "viewPointsOfInterest": "Bekijk bezienswaardigheden",
+      "tileView": "Tegelweergave",
+      "listView": "Lijstweergave",
+      "userAvatar": "Gebruikersavatar",
+      "clearAddress": "Adres wissen",
+      "closeDialog": "Dialoogvenster sluiten",
+      "clearDates": "Datums wissen",
+      "languageOptions": "Taalopties",
+      "selectLanguage": "Selecteer taal",
+      "backdrop": "Achtergrond",
+      "usernameExample": "bijv. bart",
+      "closePanel": "Paneel sluiten",
+      "openDetails": "Details openen",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "Geselecteerde punten uitdunnen (slechts een percentage behouden)",
+      "clickDragToSelectHint": "Klik en sleep om te selecteren. Houd Shift ingedrukt om vakjes te selecteren zonder van modus te wisselen.",
+      "copyShareLink": "Kopieer de deellink",
+      "xAxis": "X-as",
+      "breadcrumb": "Kruimelpad",
+      "fullReRunReAnalyzeAllHistory": "Volledige herhaling (heranalyseer de hele geschiedenis)",
+      "removeImage": "Afbeelding verwijderen",
+      "cover": "Omslag",
+      "clickToCyclePrivateFriendsPublic": "Klik om te wisselen: privé → vrienden → openbaar",
+      "viewLocationDataForThisTrip": "Bekijk locatiegegevens voor deze reis",
+      "recalculateDistanceForAllTrips": "Bereken de afstand voor alle reizen opnieuw",
+      "publicJournal": "Openbaar dagboek",
+      "searchForAPlaceOrPasteABookingURL": "Zoek een plaats of plak een boekings-URL...",
+      "markerColorSelection": "Markerkleurselectie",
+      "placeTypeSelection": "Keuze van plaatstype",
+      "groupBy": "Groepeer op",
+      "sortBy": "Sorteer op",
+      "timelineType": "Tijdlijntype"
+    }
   },
   "country": {
     "NL": "Nederland",
@@ -284,7 +366,8 @@
     "createAccountToday": "Maak een account aan en begin vandaag met het documenteren van je reizen.",
     "createAccount": "Account Aanmaken",
     "autoTrips": "Automatische ritten",
-    "selfHosted": "Zelf gehost"
+    "selfHosted": "Zelf gehost",
+    "pageTitle": "Wayli · Reisverhalen"
   },
   "auth": {
     "signIn": "Inloggen",
@@ -424,11 +507,19 @@
     "sendingResetLink": "Verzenden...",
     "twoFactorDisabled": "Tweefactorauthenticatie is uitgeschakeld",
     "twoFactorEnabled": "Tweefactorauthenticatie succesvol ingeschakeld!",
-    "twoFactorVerified": "Succesvol geverifieerd! U wordt aangemeld..."
+    "twoFactorVerified": "Succesvol geverifieerd! U wordt aangemeld...",
+    "createNewAccount": "Maak een nieuw account aan",
+    "signInWithEmail": "Meld u aan met e-mail",
+    "chooseStartMethod": "Kies hoe u aan de slag wilt gaan",
+    "welcomeToWayli": "Welkom bij Wayli",
+    "redirectingHome": "Omleiden naar de startpagina...",
+    "signOutPleaseWait": "Een ogenblik geduld terwijl we u afmelden.",
+    "signingOut": "Afmelden..."
   },
   "signup": {
     "firstUserWelcome": "Welkom! Je stelt Wayli voor de eerste keer in.",
-    "firstUserAdminInfo": "Als eerste gebruiker krijg je automatisch beheerdersrechten, waarmee je serverinstellingen kunt beheren en andere gebruikers kunt uitnodigen."
+    "firstUserAdminInfo": "Als eerste gebruiker krijg je automatisch beheerdersrechten, waarmee je serverinstellingen kunt beheren en andere gebruikers kunt uitnodigen.",
+    "minPasswordLength": "Minimaal {count} tekens"
   },
   "onboarding": {
     "welcome": "Welkom bij Wayli!",
@@ -559,7 +650,22 @@
     "immichPhotos": "Foto's",
     "immichPhotosToggle": "Toon geotagged foto's van Immich",
     "immichOpenInImmich": "Geopend in Immich",
-    "running": "Hardlopen"
+    "running": "Hardlopen",
+    "durationAndPoints": "{duration} · {points} pnt",
+    "vsFirstHalf": "{percent}% versus eerste helft",
+    "largeDatasetCount": "U heeft {count} gegevenspunten in het geselecteerde datumbereik.",
+    "noActivityYet": "Nog geen activiteitsgegevens. Voer de vernieuwing uit om de kalender samen te stellen.",
+    "loadError": "Fout bij het laden van statistieken",
+    "visits": "Bezoeken",
+    "station": "Station",
+    "importData": "Gegevens importeren",
+    "exclusions": "Uitsluitingen",
+    "home": "Thuis",
+    "yourTravelDataAtAGlance": "Uw reisgegevens in één oogopslag",
+    "proceedAnyway": "Toch doorgaan",
+    "largeDatasetAdvice": "Overweeg een kleiner datumbereik te selecteren voor betere prestaties, of ga verder als u alle gegevens wilt verwerken.",
+    "largeDatasetSlow": "Het verwerken van zoveel gegevens kan enkele minuten duren en kan uw browser vertragen.",
+    "largeDatasetWarning": "Waarschuwing voor grote datasets"
   },
   "connections": {
     "title": "Verbindingen",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "Lokaal gegecachte foto’s worden getoond omdat je Immich-server niet bereikbaar is.",
       "pickerCached": "Gecacht — Immich onbereikbaar"
-    }
+    },
+    "subtitle": "Sluit externe apparaten en services aan"
   },
   "importExport": {
     "title": "Importeren/Exporteren",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "Reis verwijderen",
     "ariaRefreshMetadata": "Reismetadata verversen",
     "generateImagesDescription": "Afbeeldingen maken van gedetecteerde ritten",
-    "suggestTrips": "Ritten automatisch detecteren"
+    "suggestTrips": "Ritten automatisch detecteren",
+    "countries": "Landen",
+    "duration": "Duur",
+    "distance": "Afstand",
+    "tripName": "Reisnaam"
   },
   "tripDetection": {
     "autoGenerated": "Reis gedetecteerd uit locatiepatronen: {locationCount} locatie{plural} bezocht",
@@ -893,7 +1004,9 @@
       "Oktober",
       "November",
       "December"
-    ]
+    ],
+    "to": "Naar",
+    "from": "Van"
   },
   "exportJobs": {
     "title": "Export geschiedenis",
@@ -913,7 +1026,8 @@
     "remaining": "resterend",
     "to": "tot",
     "size": "Grootte",
-    "completed": "Voltooid"
+    "completed": "Voltooid",
+    "eta": "ETA: {eta}"
   },
   "jobProgress": {
     "import": "Importeren",
@@ -952,7 +1066,17 @@
     "uploading": "Uploaden",
     "creatingJob": "Taak aanmaken...",
     "uploadComplete": "Upload voltooid",
-    "uploadFailed": "Upload mislukt"
+    "uploadFailed": "Upload mislukt",
+    "jobFailed": "Taak mislukt. Controleer de logboeken voor details.",
+    "scrollToBottom": "Scroll naar beneden",
+    "noLogsAvailable": "Geen logboeken beschikbaar",
+    "logsOnlyWhileRunning": "Logboeken worden alleen vastgelegd terwijl de taak wordt uitgevoerd.",
+    "noHistoricalLogs": "Voor deze taak zijn geen historische logboeken geregistreerd.",
+    "loadingLogs": "Logboeken laden...",
+    "executionLogs": "Uitvoeringslogboeken",
+    "jobWasCancelled": "Taak is geannuleerd.",
+    "jobCompletedSuccessfully": "Taak met succes voltooid.",
+    "progress": "Voortgang"
   },
   "notifications": {
     "title": "Meldingen",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "Stap 1 van 3: QR-code scannen",
+    "step2EnterCode": "Stap 2 van 3: Voer de verificatiecode in",
+    "step3BackupCodes": "Stap 3 van 3: Bewaar uw back-upcodes",
+    "verifyEnable": "Verifiëren en inschakelen",
+    "copied": "Gekopieerd!",
+    "useSuggestedUsername": "Gebruik \"{suggested}\" (van uw naam)",
+    "enterYourPassword": "Voer uw wachtwoord in",
+    "disable2FAConsequence": "Als u 2FA uitschakelt, wordt uw account minder veilig. U heeft alleen uw wachtwoord nodig om in te loggen.",
+    "warning": "Waarschuwing",
+    "confirmPasswordTitle": "Bevestig uw wachtwoord om door te gaan",
+    "important": "Belangrijk:",
+    "saveYourBackupCodes": "Bewaar uw back-upcodes:",
+    "accountSecured": "Uw account is nu veiliger.",
+    "twoFactorEnabledSuccess": "Tweefactorauthenticatie ingeschakeld!",
+    "enterCodeToFinishSetup": "Voer de 6-cijferige code van uw authenticator-app in om de installatie te voltooien:",
+    "orEnterThisCodeManually": "Of voer deze code handmatig in:",
+    "orAnyTOTPCompatibleApp": "Of een TOTP-compatibele app",
+    "scanQRHint": "Scan deze QR-code met uw authenticator-app:",
+    "generatingQRCode": "QR-code genereren...",
+    "useBackupCodeInstead": "Gebruik in plaats daarvan een back-upcode",
+    "useAuthenticatorAppInstead": "Gebruik in plaats daarvan de authenticator-app",
+    "enterBackupCode": "Voer een van uw back-upcodes van 8 tekens in",
+    "authenticatorCode": "Authenticatorcode",
+    "backupCode": "Back-upcode",
+    "enterYourVerificationCode": "Voer uw verificatiecode in",
+    "pexelsTierHint": "Gratis niveau van Pexels: 200/uur. Betaalde abonnementen bieden hogere limieten.",
+    "defaultRateLimit": "200 aanvragen/uur",
+    "usingDefault": "Standaard:",
+    "setCustomRateLimit": "Stel een aangepaste rate limit in",
+    "personalRateLimit": "Persoonlijke rate limit",
+    "transportDetectionHint": "Verbeter de detectie van transportmodi met kaartmatching (stuurt bewegingssegmenten naar de routeringsserver)",
+    "transportDetection": "Transportdetectie",
+    "enableInAppNotifications": "Schakel in-app-meldingen in",
+    "notifications": "Meldingen",
+    "browserDefault": "Browserstandaard",
+    "timezone": "Tijdzone",
+    "imperialMiFt": "Imperiaal (mi, ft)",
+    "metricKmM": "Metrisch (km, m)",
+    "distanceUnits": "Afstandseenheden",
+    "uploadCover": "Omslag uploaden",
+    "noCoverPhoto": "Geen omslagfoto",
+    "coverPhoto": "Omslagfoto",
+    "usernameInvalidFormat": "Ongeldig formaat (kleine letters, cijfers, koppeltekens, 3-30 tekens)",
+    "thisUsernameIsAlreadyTaken": "Deze gebruikersnaam is al in gebruik",
+    "available": "Beschikbaar",
+    "checkingAvailability": "Beschikbaarheid controleren...",
+    "usernameRules": "Kleine letters, cijfers en koppeltekens.3–30 tekens.",
+    "username": "Gebruikersnaam",
+    "publicProfileHint": "Stel een openbare gebruikersnaam in om uw reisdagboek met de wereld te delen.",
+    "publicProfile": "Openbaar profiel",
+    "avatarFileHint": "JPG, PNG.Maximaal 2 MB.",
+    "uploadPicture": "Foto uploaden",
+    "subtitle": "Beheer uw profiel en voorkeuren"
   },
   "serverAdmin": {
     "title": "Server beheerder instellingen",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "Voeg omleidings-URI toe",
     "oauthRedirectUrisHint": "Toegestane OAuth-callback-URL's. De eerste URI is de standaard en elke URI moet ook bij de provider worden geregistreerd. Voeg deep links voor apps toe, zoals wayli://oauth/callback voor mobiel inloggen.",
     "oauthRedirectUrisLabel": "Omleidings-URI's",
-    "oauthRedirectUrisRequired": "Er is minimaal één omleidings-URI vereist"
+    "oauthRedirectUrisRequired": "Er is minimaal één omleidings-URI vereist",
+    "userManagementDescription": "Beheer gebruikers en hun rechten. Totaal aantal gebruikers: {count}",
+    "showingFiltered": "(Toon {count} gefilterde resultaten)",
+    "tripRoutesDescription": "Maak de ritten van gebruikers die de bètaversie van Road-Snapped Routes hebben ingeschakeld in hun accountinstellingen naar het wegennetwerk via Valhalla (alleen-lezen op locatiegegevens; privacyzones geknipt).",
+    "generateTripRoutes": "Reisroutes genereren",
+    "fullReRunDescription": "Volledige herhaling: analyseer de hele geschiedenis opnieuw (tot 3 jaar), waarbij watermerken worden genegeerd",
+    "communityHubDescription": "Indien ingeschakeld, toont de landingspagina openbare verhalen van alle gebruikers. Indien uitgeschakeld, wordt omgeleid naar de blog van de geconfigureerde gebruiker (of wordt een inlogpagina weergegeven).",
+    "enableCommunityHub": "Communityhub inschakelen",
+    "communityHubIntro": "Configureer de landingspagina voor deze instantie.",
+    "communityHub": "Communityhub",
+    "visitorsWillBeRedirectedTo": "Bezoekers worden doorverwezen naar",
+    "defaultLanding": "Standaard landingspagina (geen omleiding)",
+    "showUserBlog": "Toon de blog van deze gebruiker",
+    "landingNoUsernames": "Er zijn nog geen gebruikers die een openbare gebruikersnaam hebben ingesteld. Gebruikers kunnen er een instellen in hun accountinstellingen onder 'Openbaar profiel'.",
+    "landingSelectUser": "Selecteer een gebruiker wiens openbare reisdagboek wordt weergegeven wanneer bezoekers op de site terechtkomen.",
+    "landingPage": "Landingspagina",
+    "immichDefaultEndpointDescription": "Standaard Immich-instantie-URL die wordt aangeboden aan gebruikers op de pagina Verbindingen (gebruikers kunnen hun eigen URL invoeren).De integratie is verborgen voor alle gebruikers als deze is uitgeschakeld.",
+    "defaultImmichEndpoint": "Standaard Immich-eindpunt",
+    "immichPhotoIntegration": "Immich-foto-integratie",
+    "valhallaEndpointDescription": "Routeringsservice-URL voor detectie van transport op basis van kaarten (gebruikt wanneer een gebruiker dit in zijn voorkeuren inschakelt)",
+    "valhallaRoutingEndpoint": "Valhalla Routing-eindpunt",
+    "peliasEndpointDescription": "URL van de geocoderingsservice voor het opzoeken van adressen en omgekeerde geocodering",
+    "peliasGeocodingEndpoint": "Pelias Geocoding-eindpunt",
+    "pexelsRateLimitDefault": "Standaard: 200 (gratis niveaulimiet van Pexels)",
+    "requestsPerHour": "Aanvragen per uur",
+    "rateLimitingDisabled": "Rate limiting is uitgeschakeld (onbeperkt). Vereist goedkeuring van de Pexels API.",
+    "rateLimitingEnabled": "Rate limiting is ingeschakeld. Configureer hieronder de limiet.",
+    "enablePexelsAPIRateLimit": "Schakel de Pexels API-rate limit in",
+    "subtitle": "Serverconfiguratie en -beheer",
+    "confirmPassword": "Bevestig wachtwoord *",
+    "password": "Wachtwoord *",
+    "emailAddress": "E-mailadres *",
+    "lastName": "Achternaam *",
+    "firstName": "Voornaam *"
   },
   "wantToVisit": {
     "addNewPlace": "Nieuwe plaats toevoegen",
@@ -1539,7 +1749,22 @@
       "building": "Stad",
       "flag": "Land",
       "all": "Alle"
-    }
+    },
+    "hideMap": "Kaart verbergen",
+    "showMap": "Toon kaart",
+    "favoritedCount": "{count} favoriet",
+    "shortlistCount": "Shortlist ({count})",
+    "loadMoreRemaining": "Laad meer plaatsen ({count} resterend)",
+    "placeCount": {
+      "one": "{count} plaats",
+      "other": "{count} plaatsen"
+    },
+    "byType": "Op type",
+    "byCountry": "Per land",
+    "byCity": "Per stad",
+    "noGrouping": "Geen groepering",
+    "rating": "Beoordeling",
+    "recent": "Recent"
   },
   "realtime": {
     "connected": "Live updates actief",
@@ -1681,7 +1906,9 @@
     "transportMode": "Transportwijze",
     "undoFailed": "Ongedaan maken is niet gelukt",
     "updateFailed": "Kan punt niet updaten",
-    "willDeletePoints": "Zal {delete} punten verwijderen ({keep} van {total} behouden)"
+    "willDeletePoints": "Zal {delete} punten verwijderen ({keep} van {total} behouden)",
+    "speedLabel": "Snelheid: {speed} km/u",
+    "accuracyLabel": "Nauwkeurigheid: ±{accuracy}m"
   },
   "plan": {
     "add": "Toevoegen",
@@ -1744,14 +1971,22 @@
     "toAddress": "Naar",
     "itemDeleted": "'{title}' verwijderd",
     "itemNotFound": "Item niet gevonden. Probeer het plan te vernieuwen",
-    "itemUpdated": "Bijgewerkt \"{title}\""
+    "itemUpdated": "Bijgewerkt \"{title}\"",
+    "defaultTitle": "Reisplan · Wayli",
+    "movingItemHint": "Verplaatsen: {title} — tik op een dag om deze te verplaatsen",
+    "loadingPreview": "Voorbeeld laden..."
   },
   "profile": {
     "home": "Thuis",
     "myTravel": "Mijn reis",
     "noTrips": "Nog geen reizen.",
     "traveled": "gereisd",
-    "travelerNotFound": "Reiziger niet gevonden."
+    "travelerNotFound": "Reiziger niet gevonden.",
+    "filterAll": "Alle ({count})",
+    "filterTrips": "Reizen ({count})",
+    "filterActivities": "Activiteiten ({count})",
+    "allTrips": "Alle reizen",
+    "tripsWithJournal": "Reizen met dagboek ({count})"
   },
   "publicTrip": {
     "backToProfile": "← Terug naar profiel",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "Rit niet gevonden of niet openbaar.",
     "tripPlanCosts": "Reisplan & kosten",
     "until": "tot {date}",
-    "viewPhoto": "Bekijk foto"
+    "viewPhoto": "Bekijk foto",
+    "anonymous": "Anoniem"
   },
   "travel": {
     "onTripBanner": "Je bent op reis: {title}",
@@ -1849,7 +2085,32 @@
     "publish": "Publiceren",
     "cancel": "Annuleren",
     "public": "Openbaar",
-    "searchJournalPlaceholder": "Zoek in journaalitems…"
+    "searchJournalPlaceholder": "Zoek in journaalitems…",
+    "suggestedTripsCount": {
+      "one": "{count} voorgestelde reis",
+      "other": "{count} voorgestelde reizen"
+    },
+    "suggestedCount": "{count} voorgesteld",
+    "pointsCount": "{count} pnt",
+    "tripCount": {
+      "one": "{count} reis",
+      "other": "{count} reizen"
+    },
+    "addFromImmich": "Voeg toe van Immich",
+    "addText": "Voeg tekst toe",
+    "emptyEntryHint": "Leeg item - voeg een tekstblok of enkele foto's toe om te beginnen.",
+    "nothingToPreviewYet": "Er is nog niets om te bekijken.",
+    "preview": "Voorbeeld",
+    "comments": "Opmerkingen",
+    "gps": "GPS",
+    "costs": "Kosten",
+    "toShareTrips": "om reizen te delen.",
+    "addFriends": "Voeg vrienden toe",
+    "noFriendsYet": "Nog geen vrienden.",
+    "addFriend": "Vriend toevoegen...",
+    "friendsWithAccess": "Vrienden met toegang",
+    "sharingPermissions": "Delen en machtigingen",
+    "draft": "CONCEPT"
   },
   "community": {
     "by": "door",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "Zoeken op gebruikersnaam...",
     "subtitle": "Beheer uw verbindingen en deel reizen",
     "title": "Vrienden",
-    "yourFriends": "Je vrienden ({count})"
+    "yourFriends": "Je vrienden ({count})",
+    "pendingRequestsCount": "Openstaande verzoeken ({count})",
+    "yourFriendsCount": "Je vrienden ({count})",
+    "pageTitle": "Vrienden · Wayli"
   },
   "travelersPage": {
     "title": "Reizigers",
@@ -2096,6 +2360,7 @@
       "linkCopied": "Deellink gekopieerd",
       "linkCopiedPrivate": "Link gekopieerd — de activiteit is privé, alleen jij kunt hem openen",
       "copyFailed": "Kon de link niet kopiëren"
-    }
+    },
+    "loadMoreActivities": "Laad meer activiteiten"
   }
 }

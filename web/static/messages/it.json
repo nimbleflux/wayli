@@ -150,7 +150,89 @@
       "new": "NUOVO"
     },
     "traveler": "viaggiatore",
-    "travelers": "viaggiatori"
+    "travelers": "viaggiatori",
+    "fileCount": "{count} file",
+    "toggle": "Attiva/disattiva",
+    "unexpectedError": "Si è verificato un errore imprevisto. Per favore riprova.",
+    "entriesCount": "{count} voci",
+    "untitled": "Senza titolo",
+    "coordinates": "Coordinate: {lat}, {lng}",
+    "error": "Errore:",
+    "errorDetails": "Dettagli errore",
+    "errorBoundaryMessage": "Siamo spiacenti, ma qualcosa è andato storto. Riprova o contatta l'assistenza se il problema persiste.",
+    "actionsLabel": "Azioni",
+    "searching": "Ricerca...",
+    "backToDashboard": "Torna al cruscotto",
+    "requestsPerHour": "richieste all'ora",
+    "saveAll": "Salva tutto",
+    "ui": {
+      "mobileOverlay": "Sovrapposizione mobile",
+      "addPhotosToThisBlock": "Aggiungi foto a questo blocco",
+      "setAsCover": "Imposta come copertina",
+      "setAsCoverPhoto": "Imposta come foto di copertina",
+      "storyPlaceholder": "Scrivi questa parte della storia in markdown...",
+      "removeBlock": "Rimuovi il blocco",
+      "moveBlockDown": "Sposta il blocco verso il basso",
+      "moveBlockUp": "Sposta il blocco in alto",
+      "nextPhoto": "Foto successiva",
+      "previousPhoto": "Foto precedente",
+      "postComment": "Pubblica un commento",
+      "comment": "Commento...",
+      "deleteComment": "Elimina commento",
+      "resetErrorState": "Reimposta lo stato di errore",
+      "retryLoading": "Riprovare a caricare",
+      "addPhotoInText": "Aggiungi foto nel testo",
+      "link": "Collegamento",
+      "heading": "Intestazione",
+      "italic": "Corsivo",
+      "bold": "Grassetto",
+      "closeNotifications": "Chiudi le notifiche",
+      "deletePhoto": "Elimina foto",
+      "photoDragToReorder": "Foto. Trascina per riordinare.",
+      "closeModal": "Chiudi modale",
+      "copySecret": "Copia segreto",
+      "qrCodeAlt": "Codice QR 2FA",
+      "closeMenu": "Chiudi menù",
+      "closeSharePanel": "Chiudi il pannello di condivisione",
+      "transportModeShareByDistance": "Condivisione della modalità di trasporto in base alla distanza",
+      "speedDistribution": "Distribuzione della velocità",
+      "timeOfDayDistribution": "Distribuzione dell'ora del giorno",
+      "activityCalendarDistancePerDay": "Calendario delle attività (distanza giornaliera)",
+      "refreshActivityData": "Aggiorna i dati dell'attività",
+      "viewOnMap": "Visualizza sulla mappa",
+      "viewStatistics": "Visualizza le statistiche",
+      "viewPointsOfInterest": "Visualizza punti di interesse",
+      "tileView": "Vista a riquadri",
+      "listView": "Visualizzazione elenco",
+      "userAvatar": "Avatar dell'utente",
+      "clearAddress": "Cancella indirizzo",
+      "closeDialog": "Chiudi la finestra di dialogo",
+      "clearDates": "Cancella date",
+      "languageOptions": "Opzioni della lingua",
+      "selectLanguage": "Seleziona la lingua",
+      "backdrop": "Fondale",
+      "usernameExample": "es. bart",
+      "closePanel": "Chiudi pannello",
+      "openDetails": "Apri i dettagli",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "Diluire i punti selezionati (mantenere solo una percentuale)",
+      "clickDragToSelectHint": "Fare clic e trascinare per selezionare. Tieni premuto Maiusc per selezionare la casella senza alternare la modalità.",
+      "copyShareLink": "Copia il collegamento di condivisione",
+      "xAxis": "Asse X",
+      "breadcrumb": "Breadcrumb",
+      "fullReRunReAnalyzeAllHistory": "Riesecuzione completa (analizzare nuovamente tutta la cronologia)",
+      "removeImage": "Rimuovi l'immagine",
+      "cover": "Copertina",
+      "clickToCyclePrivateFriendsPublic": "Fai clic per alternare: privato → amici → pubblico",
+      "viewLocationDataForThisTrip": "Visualizza i dati sulla posizione per questo viaggio",
+      "recalculateDistanceForAllTrips": "Ricalcola la distanza per tutti i viaggi",
+      "publicJournal": "Diario pubblico",
+      "searchForAPlaceOrPasteABookingURL": "Cerca un luogo o incolla un URL di prenotazione...",
+      "markerColorSelection": "Selezione del colore del marcatore",
+      "placeTypeSelection": "Selezione del tipo di luogo",
+      "groupBy": "Raggruppa per",
+      "sortBy": "Ordina per",
+      "timelineType": "Tipo di sequenza temporale"
+    }
   },
   "country": {
     "NL": "Paesi Bassi",
@@ -284,7 +366,8 @@
     "createAccountToday": "Crea un account e inizia a documentare i tuoi viaggi oggi stesso.",
     "createAccount": "Creare un account",
     "autoTrips": "Viaggi automatici",
-    "selfHosted": "Ospitato autonomamente"
+    "selfHosted": "Ospitato autonomamente",
+    "pageTitle": "Wayli · Racconti di viaggio"
   },
   "auth": {
     "signIn": "Registrazione",
@@ -424,11 +507,19 @@
     "sendingResetLink": "Invio...",
     "twoFactorDisabled": "L'autenticazione a due fattori è stata disabilitata",
     "twoFactorEnabled": "Autenticazione a due fattori abilitata con successo!",
-    "twoFactorVerified": "Verificato con successo! Ti sto facendo accedere..."
+    "twoFactorVerified": "Verificato con successo! Ti sto facendo accedere...",
+    "createNewAccount": "Crea nuovo account",
+    "signInWithEmail": "Accedi con l'e-mail",
+    "chooseStartMethod": "Scegli come desideri iniziare",
+    "welcomeToWayli": "Benvenuto a Wayli",
+    "redirectingHome": "Reindirizzamento alla home page...",
+    "signOutPleaseWait": "Ti preghiamo di attendere mentre ti disconnettiamo.",
+    "signingOut": "Uscita..."
   },
   "signup": {
     "firstUserWelcome": "Benvenuto! Stai configurando Wayli per la prima volta.",
-    "firstUserAdminInfo": "Come primo utente, riceverai automaticamente i privilegi di amministratore, che ti consentiranno di gestire le impostazioni del server e invitare altri utenti."
+    "firstUserAdminInfo": "Come primo utente, riceverai automaticamente i privilegi di amministratore, che ti consentiranno di gestire le impostazioni del server e invitare altri utenti.",
+    "minPasswordLength": "Almeno {count} caratteri"
   },
   "onboarding": {
     "welcome": "Benvenuto a Wayli!",
@@ -559,7 +650,22 @@
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
     "immichOpenInImmich": "Open in Immich",
-    "running": "Corsa"
+    "running": "Corsa",
+    "durationAndPoints": "{duration} · {points} punti",
+    "vsFirstHalf": "{percent}% rispetto al primo tempo",
+    "largeDatasetCount": "Sono presenti {count} punti dati nell'intervallo di date selezionato.",
+    "noActivityYet": "Nessun dato sull'attività ancora. Esegui l'aggiornamento per creare il calendario.",
+    "loadError": "Errore durante il caricamento delle statistiche",
+    "visits": "Visite",
+    "station": "Stazione",
+    "importData": "Importa dati",
+    "exclusions": "Esclusioni",
+    "home": "Casa",
+    "yourTravelDataAtAGlance": "I tuoi dati di viaggio in sintesi",
+    "proceedAnyway": "Procedi comunque",
+    "largeDatasetAdvice": "Valuta la possibilità di selezionare un intervallo di date più piccolo per ottenere prestazioni migliori oppure procedi se desideri elaborare tutti i dati.",
+    "largeDatasetSlow": "L'elaborazione di così tanti dati potrebbe richiedere diversi minuti e potrebbe rallentare il browser.",
+    "largeDatasetWarning": "Avviso per set di dati di grandi dimensioni"
   },
   "connections": {
     "title": "Connessioni",
@@ -634,7 +740,8 @@
       "days": "days",
       "pickerCacheHint": "Mostrate le foto in cache locale perché il server Immich non è raggiungibile.",
       "pickerCached": "In cache — Immich irraggiungibile"
-    }
+    },
+    "subtitle": "Connetti dispositivi e servizi esterni"
   },
   "importExport": {
     "title": "Importa/Esporta",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "Elimina viaggio",
     "ariaRefreshMetadata": "Aggiorna i metadati del viaggio",
     "generateImagesDescription": "Creazione di immagini per i viaggi rilevati",
-    "suggestTrips": "Rilevamento automatico dei viaggi"
+    "suggestTrips": "Rilevamento automatico dei viaggi",
+    "countries": "Paesi",
+    "duration": "Durata",
+    "distance": "Distanza",
+    "tripName": "Nome del viaggio"
   },
   "tripDetection": {
     "autoGenerated": "Viaggio rilevato dai modelli di posizione: {locationCount} posizione{plural} visitata",
@@ -893,7 +1004,9 @@
       "ottobre",
       "novembre",
       "Dicembre"
-    ]
+    ],
+    "to": "A",
+    "from": "Da"
   },
   "exportJobs": {
     "title": "Esporta cronologia",
@@ -913,7 +1026,8 @@
     "remaining": "rimanente",
     "to": "A",
     "size": "Misurare",
-    "completed": "Completato"
+    "completed": "Completato",
+    "eta": "ETA: {eta}"
   },
   "jobProgress": {
     "import": "Importare",
@@ -952,7 +1066,17 @@
     "uploading": "Caricamento in corso",
     "creatingJob": "Creazione lavoro...",
     "uploadComplete": "Caricamento completato",
-    "uploadFailed": "Caricamento non riuscito"
+    "uploadFailed": "Caricamento non riuscito",
+    "jobFailed": "Il lavoro non è riuscito. Controlla i log per i dettagli.",
+    "scrollToBottom": "Scorri fino in fondo",
+    "noLogsAvailable": "Nessun registro disponibile",
+    "logsOnlyWhileRunning": "I log vengono acquisiti solo durante l'esecuzione del processo.",
+    "noHistoricalLogs": "Non è stato registrato alcun registro storico per questo lavoro.",
+    "loadingLogs": "Caricamento registri...",
+    "executionLogs": "Registri di esecuzione",
+    "jobWasCancelled": "Il lavoro è stato annullato.",
+    "jobCompletedSuccessfully": "Lavoro completato con successo.",
+    "progress": "Progressi"
   },
   "notifications": {
     "title": "Notifiche",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "Passaggio 1 di 3: scansiona il codice QR",
+    "step2EnterCode": "Passaggio 2 di 3: inserisci il codice di verifica",
+    "step3BackupCodes": "Passaggio 3 di 3: salva i codici di backup",
+    "verifyEnable": "Verifica e abilita",
+    "copied": "Copiato!",
+    "useSuggestedUsername": "Utilizza \"{suggested}\" (dal tuo nome)",
+    "enterYourPassword": "Inserisci la tua password",
+    "disable2FAConsequence": "Disabilitare 2FA renderà il tuo account meno sicuro. Avrai bisogno solo della tua password per accedere.",
+    "warning": "Avvertimento",
+    "confirmPasswordTitle": "Conferma la tua password per continuare",
+    "important": "Importante:",
+    "saveYourBackupCodes": "Salva i tuoi codici di backup:",
+    "accountSecured": "Il tuo account ora è più sicuro.",
+    "twoFactorEnabledSuccess": "Autenticazione a due fattori abilitata!",
+    "enterCodeToFinishSetup": "Inserisci il codice a 6 cifre dell'app di autenticazione per completare la configurazione:",
+    "orEnterThisCodeManually": "Oppure inserisci questo codice manualmente:",
+    "orAnyTOTPCompatibleApp": "O qualsiasi app compatibile con TOTP",
+    "scanQRHint": "Scansiona questo codice QR con la tua app di autenticazione:",
+    "generatingQRCode": "Generazione del codice QR...",
+    "useBackupCodeInstead": "Utilizza invece il codice di backup",
+    "useAuthenticatorAppInstead": "Utilizza invece l'app di autenticazione",
+    "enterBackupCode": "Inserisci uno dei tuoi codici di backup di 8 caratteri",
+    "authenticatorCode": "Codice Autenticatore",
+    "backupCode": "Codice di backup",
+    "enterYourVerificationCode": "Inserisci il tuo codice di verifica",
+    "pexelsTierHint": "Livello gratuito di Pexels: 200/ora. I piani a pagamento offrono limiti più elevati.",
+    "defaultRateLimit": "200 richieste/ora",
+    "usingDefault": "Usando l'impostazione predefinita:",
+    "setCustomRateLimit": "Imposta un limite di richieste personalizzato",
+    "personalRateLimit": "Limite di richieste personale",
+    "transportDetectionHint": "Migliora il rilevamento della modalità di trasporto con la corrispondenza della mappa (invia segmenti di movimento al server di routing)",
+    "transportDetection": "Rilevamento dei trasporti",
+    "enableInAppNotifications": "Abilita le notifiche in-app",
+    "notifications": "Notifiche",
+    "browserDefault": "Impostazione predefinita del browser",
+    "timezone": "Fuso orario",
+    "imperialMiFt": "Imperiale (mi, ft)",
+    "metricKmM": "Metrico (km, m)",
+    "distanceUnits": "Unità di distanza",
+    "uploadCover": "Carica la copertina",
+    "noCoverPhoto": "Nessuna foto di copertina",
+    "coverPhoto": "Foto di copertina",
+    "usernameInvalidFormat": "Formato non valido (lettere minuscole, numeri, trattini, 3-30 caratteri)",
+    "thisUsernameIsAlreadyTaken": "Questo nome utente è già utilizzato",
+    "available": "Disponibile",
+    "checkingAvailability": "Verifica disponibilità...",
+    "usernameRules": "Lettere minuscole, numeri e trattini.3-30 caratteri.",
+    "username": "Nome utente",
+    "publicProfileHint": "Imposta un nome utente pubblico per condividere il tuo diario di viaggio con il mondo.",
+    "publicProfile": "Profilo pubblico",
+    "avatarFileHint": "JPG, PNG.Massimo 2 MB.",
+    "uploadPicture": "Carica foto",
+    "subtitle": "Gestisci il tuo profilo e le tue preferenze"
   },
   "serverAdmin": {
     "title": "Impostazioni di amministrazione del server",
@@ -1480,7 +1657,40 @@
     "oauthRedirectUrisAdd": "Aggiungi URI di reindirizzamento",
     "oauthRedirectUrisHint": "URL di richiamata OAuth consentiti. Il primo URI è quello predefinito e ciascuno deve anche essere registrato presso il provider. Includi collegamenti diretti all'app come wayli://oauth/callback per l'accesso mobile.",
     "oauthRedirectUrisLabel": "Reindirizzare gli URI",
-    "oauthRedirectUrisRequired": "È richiesto almeno un URI di reindirizzamento"
+    "oauthRedirectUrisRequired": "È richiesto almeno un URI di reindirizzamento",
+    "userManagementDescription": "Gestisci gli utenti e le loro autorizzazioni. Utenti totali: {count}",
+    "showingFiltered": "(Visualizzazione di {count} risultati filtrati)",
+    "tripRoutesDescription": "Cattura i viaggi degli utenti che hanno abilitato la versione beta di Road-Snapped Routes nelle impostazioni del proprio account verso la rete stradale tramite Valhalla (sola lettura sui dati sulla posizione; zone di privacy ritagliate).",
+    "generateTripRoutes": "Genera percorsi di viaggio",
+    "fullReRunDescription": "Riesecuzione completa: rianalizza tutta la cronologia (fino a 3 anni), ignorando le filigrane",
+    "communityHubDescription": "Se abilitata, la pagina di destinazione mostra le storie pubbliche di tutti gli utenti. Quando disabilitato, reindirizza al blog dell'utente configurato (o mostra una pagina di accesso).",
+    "enableCommunityHub": "Abilita il centro comunitario",
+    "communityHubIntro": "Configura la pagina di destinazione per questa istanza.",
+    "communityHub": "Centro comunitario",
+    "visitorsWillBeRedirectedTo": "I visitatori verranno reindirizzati a",
+    "defaultLanding": "Pagina di destinazione predefinita (nessun reindirizzamento)",
+    "showUserBlog": "Mostra il blog di questo utente",
+    "landingNoUsernames": "Nessun utente ha ancora impostato un nome utente pubblico. Gli utenti possono impostarne uno nelle Impostazioni account in \"Profilo pubblico\".",
+    "landingSelectUser": "Seleziona un utente il cui diario di viaggio pubblico viene mostrato quando i visitatori arrivano sul sito.",
+    "landingPage": "Pagina di destinazione",
+    "immichDefaultEndpointDescription": "URL dell'istanza Immich predefinito offerto agli utenti nella pagina Connessioni (gli utenti possono inserire il proprio).L'integrazione è nascosta a tutti gli utenti mentre è disabilitata.",
+    "defaultImmichEndpoint": "Endpoint Immich predefinito",
+    "immichPhotoIntegration": "Integrazione fotografica Immich",
+    "valhallaEndpointDescription": "URL del servizio di routing per il rilevamento del trasporto corrispondente alla mappa (utilizzato quando un utente lo abilita nelle proprie preferenze)",
+    "valhallaRoutingEndpoint": "Endpoint di instradamento Valhalla",
+    "peliasEndpointDescription": "URL del servizio di geocodifica per ricerche di indirizzi e geocodifica inversa",
+    "peliasGeocodingEndpoint": "Endpoint di geocodifica Pelias",
+    "pexelsRateLimitDefault": "Impostazione predefinita: 200 (limite del livello gratuito di Pexels)",
+    "requestsPerHour": "Richieste orarie",
+    "rateLimitingDisabled": "La limitazione delle richieste è disabilitata (illimitata). Richiede l'approvazione dell'API Pexels.",
+    "rateLimitingEnabled": "La limitazione delle richieste è abilitata. Configura il limite di seguito.",
+    "enablePexelsAPIRateLimit": "Abilita il limite di richieste dell'API Pexels",
+    "subtitle": "Configurazione e amministrazione del server",
+    "confirmPassword": "Conferma password *",
+    "password": "Parola d'ordine *",
+    "emailAddress": "Indirizzo e-mail *",
+    "lastName": "Cognome *",
+    "firstName": "Nome *"
   },
   "wantToVisit": {
     "addNewPlace": "Aggiungi nuovo posto",
@@ -1539,7 +1749,22 @@
       "building": "Città",
       "flag": "Paese",
       "all": "Tutto"
-    }
+    },
+    "hideMap": "Nascondi mappa",
+    "showMap": "Mostra mappa",
+    "favoritedCount": "{count} preferiti",
+    "shortlistCount": "Lista selezionata ({count})",
+    "loadMoreRemaining": "Carica più luoghi ({count} rimanenti)",
+    "placeCount": {
+      "one": "{count} posto",
+      "other": "{count} luoghi"
+    },
+    "byType": "Per tipo",
+    "byCountry": "Per paese",
+    "byCity": "Per città",
+    "noGrouping": "Nessun raggruppamento",
+    "rating": "Valutazione",
+    "recent": "Recente"
   },
   "realtime": {
     "connected": "Aggiornamenti live attivi",
@@ -1681,7 +1906,9 @@
     "transportMode": "Modalità di trasporto",
     "undoFailed": "Impossibile annullare",
     "updateFailed": "Impossibile aggiornare il punto",
-    "willDeletePoints": "Eliminerà {delete} punti (manterrà {keep} di {total})"
+    "willDeletePoints": "Eliminerà {delete} punti (manterrà {keep} di {total})",
+    "speedLabel": "Velocità: {speed} km/h",
+    "accuracyLabel": "Precisione: ±{accuracy}m"
   },
   "plan": {
     "add": "Aggiungere",
@@ -1744,14 +1971,22 @@
     "toAddress": "A",
     "itemDeleted": "Eliminato \"{title}\"",
     "itemNotFound": "Articolo non trovato: prova ad aggiornare il piano",
-    "itemUpdated": "\"{title}\" aggiornato"
+    "itemUpdated": "\"{title}\" aggiornato",
+    "defaultTitle": "Piano di viaggio · Wayli",
+    "movingItemHint": "Spostamento: {title}: tocca un giorno per spostarlo",
+    "loadingPreview": "Caricamento anteprima..."
   },
   "profile": {
     "home": "Casa",
     "myTravel": "Il mio viaggio",
     "noTrips": "Nessun viaggio ancora.",
     "traveled": "viaggiato",
-    "travelerNotFound": "Viaggiatore non trovato."
+    "travelerNotFound": "Viaggiatore non trovato.",
+    "filterAll": "Tutti ({count})",
+    "filterTrips": "Viaggi ({count})",
+    "filterActivities": "Attività ({count})",
+    "allTrips": "Tutti i viaggi",
+    "tripsWithJournal": "Viaggi con diario ({count})"
   },
   "publicTrip": {
     "backToProfile": "← Torna al profilo",
@@ -1764,7 +1999,8 @@
     "tripNotFound": "Viaggio non trovato o non pubblico.",
     "tripPlanCosts": "Piano di viaggio e costi",
     "until": "fino al {date}",
-    "viewPhoto": "Visualizza foto"
+    "viewPhoto": "Visualizza foto",
+    "anonymous": "Anonimo"
   },
   "travel": {
     "onTripBanner": "Sei in viaggio: {title}",
@@ -1849,7 +2085,32 @@
     "publish": "Pubblica",
     "cancel": "Annulla",
     "public": "Pubblico",
-    "searchJournalPlaceholder": "Cerca nel diario…"
+    "searchJournalPlaceholder": "Cerca nel diario…",
+    "suggestedTripsCount": {
+      "one": "{count} viaggio suggerito",
+      "other": "{count} viaggi suggeriti"
+    },
+    "suggestedCount": "{count} suggerito",
+    "pointsCount": "{count} punti",
+    "tripCount": {
+      "one": "{count} viaggio",
+      "other": "{count} viaggi"
+    },
+    "addFromImmich": "Aggiungi da Immich",
+    "addText": "Aggiungi testo",
+    "emptyEntryHint": "Voce vuota: aggiungi un blocco di testo o alcune foto per iniziare.",
+    "nothingToPreviewYet": "Niente da vedere in anteprima ancora.",
+    "preview": "Anteprima",
+    "comments": "Commenti",
+    "gps": "GPS",
+    "costs": "Costi",
+    "toShareTrips": "per condividere viaggi.",
+    "addFriends": "Aggiungi amici",
+    "noFriendsYet": "Nessun amico ancora.",
+    "addFriend": "Aggiungi amico...",
+    "friendsWithAccess": "Amici con accesso",
+    "sharingPermissions": "Condivisione e autorizzazioni",
+    "draft": "BOZZA"
   },
   "community": {
     "by": "di",
@@ -1891,7 +2152,10 @@
     "searchPlaceholder": "Cerca per nome utente...",
     "subtitle": "Gestisci le tue connessioni e condividi viaggi",
     "title": "Amici",
-    "yourFriends": "I tuoi amici ({count})"
+    "yourFriends": "I tuoi amici ({count})",
+    "pendingRequestsCount": "Richieste in sospeso ({count})",
+    "yourFriendsCount": "I tuoi amici ({count})",
+    "pageTitle": "Amici · Wayli"
   },
   "travelersPage": {
     "title": "Viaggiatori",
@@ -2096,6 +2360,7 @@
       "linkCopied": "Link copiato",
       "linkCopiedPrivate": "Link copiato: l'attività è privata, solo tu puoi aprirla",
       "copyFailed": "Impossibile copiare il link"
-    }
+    },
+    "loadMoreActivities": "Carica più attività"
   }
 }

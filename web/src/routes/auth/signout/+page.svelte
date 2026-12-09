@@ -5,6 +5,7 @@
 
 	import { userStore, sessionStore } from '$lib/stores/auth';
 	import { fluxbase } from '$lib/fluxbase';
+import { t } from '$lib/i18n';
 
 	onMount(async () => {
 		console.log('[Signout] Client-side signout page mounted - clearing stores');
@@ -55,6 +56,10 @@
 		}
 	});
 </script>
+
+<svelte:head>
+	<title>{t('auth.signOut')} · Wayli</title>
+</svelte:head>
 
 <div
 	class="dark:from-background dark:via-card dark:to-background flex min-h-screen items-center justify-center bg-gradient-to-br from-gray-50 via-white to-gray-100"

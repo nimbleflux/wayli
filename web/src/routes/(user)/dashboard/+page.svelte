@@ -15,6 +15,10 @@
 	});
 </script>
 
+<svelte:head>
+	<title>{t('statistics.redirectingToTrips')} · Wayli</title>
+</svelte:head>
+
 <!-- This content will briefly show before redirect -->
 <div class="flex min-h-[400px] items-center justify-center">
 	<div class="text-center">

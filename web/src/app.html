@@ -12,7 +12,8 @@
 				fluxbaseAnonKey: '{{FLUXBASE_ANON_KEY}}'
 			};
 			// Apply the saved theme before first paint to avoid a dark-mode flash (FOUC).
-			// The .dark class drives the CSS token overrides in app.css.
+			// The .dark class drives the CSS token overrides in app.css. The browser
+			// UI (address bar on mobile) follows through theme-color.
 			(function () {
 				try {
 					var stored = localStorage.getItem('theme');
@@ -20,6 +21,8 @@
 						window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 					var dark = stored ? stored === 'dark' : prefersDark;
 					document.documentElement.classList.toggle('dark', dark);
+					var themeColor = document.querySelector('meta[name="theme-color"]');
+					if (themeColor) themeColor.setAttribute('content', dark ? '#0b1120' : '#233869');
 				} catch (e) {
 					/* localStorage unavailable; default to light. */
 				}

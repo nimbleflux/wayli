@@ -97,7 +97,22 @@
 		text-rendering: optimizeLegibility;
 	}
 
-	/* Inputs use the themed ring on focus instead of a hardcoded color. */
+	/* The browser's outline is off for form fields: the ones that style their
+	   own focus (a ring, a border, an outline) bring a class for it. Every
+	   other control shows the themed outline instead, so keyboard focus is
+	   never invisible. Living in the base layer, this yields to any utility
+	   that sets an outline. */
+	:where(button, a, summary, [role='button']):focus-visible,
+	:where(input, select, textarea):not(
+			[class*='focus:ring'],
+			[class*='focus:outline'],
+			[class*='focus-visible'],
+			[class*='outline-']
+		):focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
 	input:focus,
 	select:focus,
 	textarea:focus {

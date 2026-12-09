@@ -33,6 +33,12 @@ export function setTheme(newTheme: 'light' | 'dark') {
 			document.documentElement.classList.remove('dark');
 		}
 
+		// The browser UI (address bar on mobile) follows through theme-color,
+		// as it does before first paint in app.html.
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute('content', newTheme === 'dark' ? '#0b1120' : '#233869');
+
 		// Store in localStorage for persistence
 		localStorage.setItem('theme', newTheme);
 	}

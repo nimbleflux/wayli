@@ -25,23 +25,23 @@ export const state = $state({
 export function setTheme(newTheme: 'light' | 'dark') {
 	state.theme = newTheme;
 
-		// Apply theme to document
-		if (typeof document !== 'undefined') {
-			if (newTheme === 'dark') {
-				document.documentElement.classList.add('dark');
-			} else {
-				document.documentElement.classList.remove('dark');
-			}
-
-			// The browser UI (address bar on mobile) follows through theme-color,
-			// as it does before first paint in app.html.
-			document
-				.querySelector('meta[name="theme-color"]')
-				?.setAttribute('content', newTheme === 'dark' ? '#0b1120' : '#233869');
-
-			// Store in localStorage for persistence
-			localStorage.setItem('theme', newTheme);
+	// Apply theme to document
+	if (typeof document !== 'undefined') {
+		if (newTheme === 'dark') {
+			document.documentElement.classList.add('dark');
+		} else {
+			document.documentElement.classList.remove('dark');
 		}
+
+		// The browser UI (address bar on mobile) follows through theme-color,
+		// as it does before first paint in app.html.
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute('content', newTheme === 'dark' ? '#0b1120' : '#233869');
+
+		// Store in localStorage for persistence
+		localStorage.setItem('theme', newTheme);
+	}
 }
 
 export function initializeTheme() {

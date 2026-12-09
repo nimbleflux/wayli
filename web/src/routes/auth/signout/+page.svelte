@@ -5,7 +5,7 @@
 
 	import { userStore, sessionStore } from '$lib/stores/auth';
 	import { fluxbase } from '$lib/fluxbase';
-import { t } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 
 	onMount(async () => {
 		console.log('[Signout] Client-side signout page mounted - clearing stores');

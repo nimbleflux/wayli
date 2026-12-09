@@ -6,7 +6,7 @@
 	import { userStore } from '$lib/stores/auth';
 	import { fluxbase } from '$lib/fluxbase';
 	import { loadPublicSettings, getSetting } from '$lib/stores/settings.svelte';
-import { t } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';

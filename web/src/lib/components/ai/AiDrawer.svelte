@@ -29,6 +29,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import {
 		extractSuggestions as aiExtractSuggestions,
+		extractTurnSuggestions as aiExtractTurnSuggestions,
 		looksLikeUnparsedProposal as aiLooksLikeUnparsedProposal,
 		serializeCurrentPlan as aiSerializeCurrentPlan,
 		isSuggestionAlreadyInPlan as aiIsSuggestionAlreadyInPlan
@@ -60,6 +61,10 @@
 		streamingStep?: string;
 		// Query results returned by tools during this turn (from onQueryResult).
 		queryResults?: QueryResultData[];
+		// Each specialist's own answer when the turn ran more than one (the
+		// final message is then a rewrite of theirs). Populated after the turn
+		// and on reload, assistant turns only.
+		agentOutputs?: Record<string, string>;
 	};
 
 	let messages = $state<ChatTurn[]>([]);
@@ -279,6 +284,10 @@
 					if (extras?.dailyQuota) {
 						dailyQuota = extras.dailyQuota;
 					}
+					// The stored turn may hold proposals the final message lacks.
+					if (lastIdx >= 0 && messages[lastIdx]?.role === 'assistant') {
+						void loadAgentOutputs(lastIdx);
+					}
 				},
 				onError: (error: any, code?: string) => {
 					console.error('Chat error:', error, code);
@@ -431,6 +440,8 @@
 								totalTokens: m.usage.total_tokens
 							};
 						}
+						// The specialists' own answers travel with the stored turn.
+						if (m.metadata?.agent_outputs) turn.agentOutputs = m.metadata.agent_outputs;
 						return turn;
 					})
 					.filter((m) => m.content);
@@ -596,6 +607,37 @@
 		return aiExtractSuggestions(content, extractFromBullets);
 	}
 
+	// Suggestions for one turn: the final message, or when it carries none, the
+	// specialists' own answers stored with it (see extractTurnSuggestions).
+	function turnSuggestions(msg: ChatTurn): ParsedSuggestion[] {
+		return aiExtractTurnSuggestions(msg.content, msg.agentOutputs, extractFromBullets);
+	}
+
+	// When two or more specialists answered, the final message is a rewrite of
+	// theirs and the JSON block may be gone from it. Their answers are stored
+	// with the turn, so fetch them for a turn whose final message has no
+	// proposal. Skipped when no page can accept a proposal anyway.
+	async function loadAgentOutputs(turnIdx: number) {
+		if (!chatService || !canAcceptSuggestions) return;
+		const own = aiExtractSuggestions(messages[turnIdx]?.content ?? '');
+		if (own.some((s) => s.target !== 'navigate')) return;
+		const conversationId = chatService.getConversationId();
+		if (!conversationId) return;
+		try {
+			const convo = await chatService.getConversation(conversationId);
+			// The assistant message of the turn that just finished is the last one.
+			const list = convo?.messages ?? [];
+			let outputs: Record<string, string> | undefined;
+			for (let i = list.length - 1; i >= 0 && !outputs; i--) {
+				outputs = list[i].role === 'assistant' ? list[i].metadata?.agent_outputs : undefined;
+			}
+			if (!outputs) return;
+			messages = messages.map((m, idx) => (idx === turnIdx ? { ...m, agentOutputs: outputs } : m));
+		} catch (err) {
+			console.warn("Failed to load the specialists' answers for this turn:", err);
+		}
+	}
+
 	// Whether a turn *looks* like it proposed plan items but failed to parse
 	// (a fence present, or bolded bullets) — used to show a visible error.
 	function looksLikeUnparsedProposal(content: string, parsed: ParsedSuggestion[]): boolean {
@@ -727,7 +769,13 @@
 	}
 
 	function stripJsonBlocks(content: string): string {
-		return content.replace(/```json\s*\n?(\[[\s\S]*?\])\s*\n?```/g, '').trim();
+		return (
+			content
+				.replace(/```json\s*\n?\[[\s\S]*?\]\s*\n?```/g, '')
+				// A block cut off before its closing fence must not show either.
+				.replace(/```json\s*\n?\[[\s\S]*$/, '')
+				.trim()
+		);
 	}
 
 	// Phase 1.2: serialize the current plan items into a compact context block
@@ -1315,7 +1363,7 @@
 							</div>
 						</div>
 					{:else}
-						{@const rawSuggestions = extractSuggestions(msg.content)}
+						{@const rawSuggestions = turnSuggestions(msg)}
 						{@const suggestions = rawSuggestions.filter(
 							(s) => s.target === 'navigate' || aiDrawer.getHandlerForSuggestion(s) !== undefined
 						)}

@@ -37,6 +37,11 @@ export interface AIUserMessage {
 		completion_tokens: number;
 		total_tokens?: number;
 	};
+	// Supervisor turns only: the routing plan and each specialist's own answer.
+	metadata?: {
+		agent_outputs?: Record<string, string>;
+		[key: string]: unknown;
+	};
 }
 
 export interface AIUserConversationDetail extends AIUserConversationSummary {

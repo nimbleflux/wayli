@@ -1,8 +1,23 @@
 import { render, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import DateRangePicker from '$lib/components/ui/date-range-picker.svelte';
 import BindHarness from './DateRangePickerBindHarness.svelte';
+
+// The picker ignores clicks on days after today (the library marks them
+// `future`), and these tests click the 5th and the 10th of the current month.
+// On the real clock they fail whenever the suite runs before the 10th.
+const TODAY = new Date(2026, 5, 15);
+
+beforeEach(() => {
+	// Only Date is faked: the tests flush renders with real setTimeout(0).
+	vi.useFakeTimers({ toFake: ['Date'] });
+	vi.setSystemTime(TODAY);
+});
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 // #244: the calendar dropdown used to render position:absolute below the
 // trigger, so inside modals (overflow-y-auto panels) it was clipped. It must

@@ -9,7 +9,9 @@ import {
 	safeJsonArrayParse,
 	extractNavLinks,
 	extractSuggestions,
+	extractTurnSuggestions,
 	looksLikeUnparsedProposal,
+	repairTruncatedArray,
 	serializeCurrentPlan,
 	isSuggestionAlreadyInPlan
 } from './ai-suggestions';
@@ -17,6 +19,9 @@ import {
 // Module-level fallback for the bullet-parser test path. Declared here (not in
 // the describe block) so oxlint's consistent-function-scoping rule is satisfied.
 const bulletFallback = (c: string) => [{ day: 1, title: c.slice(0, 3) }];
+// A fenced block holding one item, and one plan item as the model writes it.
+const block = (item: string) => `\`\`\`json\n[${item}]\n\`\`\``;
+const planItem = (day: number, title: string) => `{"day":${day},"title":"${title}"}`;
 
 describe('safeJsonArrayParse', () => {
 	it('parses a well-formed JSON array', () => {
@@ -149,6 +154,104 @@ describe('extractSuggestions', () => {
 		expect(out[0].target).toBe('trip');
 		expect(out[0].start_date).toBe('2024-10-10');
 		expect(out[0].end_date).toBe('2024-10-14');
+	});
+
+	// The plan contract puts the block at the end of the answer.
+	it('takes the LAST fenced block', () => {
+		const content =
+			'```json\n[{"day":1,"title":"First draft"}]\n```\n\nRevised:\n\n```json\n[{"day":2,"title":"Revised"}]\n```';
+		const out = extractSuggestions(content);
+		expect(out).toHaveLength(1);
+		expect(out[0].title).toBe('Revised');
+	});
+
+	// The model ran out of tokens while writing the block.
+	it('keeps the complete items of a block that was cut off', () => {
+		const content =
+			'Plan:\n\n```json\n[{"day":1,"title":"A"},{"day":1,"title":"B"},{"day":2,"title":"C"';
+		const out = extractSuggestions(content);
+		expect(out.map((s) => s.title)).toEqual(['A', 'B']);
+	});
+
+	it('drops the items a page cannot act on and keeps the rest', () => {
+		const content =
+			'```json\n[{"day":1,"title":"A"},{"title":"No day"},{"day":"x","title":"Bad day"},{"day":2},{"action":"delete"},{"action":"update","item_id":"i1","changes":{"time":"10:00"}}]\n```';
+		const out = extractSuggestions(content);
+		expect(out.map((s) => s.title)).toEqual(['A', '']);
+		expect(out[1].action).toBe('update');
+	});
+
+	it('normalises day and cost given as strings', () => {
+		const content = '```json\n[{"day":"2","title":"A","cost":"12"}]\n```';
+		const out = extractSuggestions(content);
+		expect(out[0].day).toBe(2);
+		expect(out[0].cost).toBe(12);
+	});
+
+	// A specialist may echo a tool result in a fence; result rows are not proposals.
+	it('yields nothing from an echoed tool result', () => {
+		const content =
+			'```json\n[{"id":"u1","day_number":2,"title":"Existing item","start_time":"10:00"}]\n```';
+		expect(extractSuggestions(content)).toEqual([]);
+	});
+});
+
+describe('repairTruncatedArray', () => {
+	it('keeps the complete objects and drops the one being written', () => {
+		const raw = '[{"day":1,"title":"A"},{"day":2,"title":"B"},{"day":3,"ti';
+		expect(repairTruncatedArray(raw)).toBe('[{"day":1,"title":"A"},{"day":2,"title":"B"}]');
+	});
+
+	it('is not fooled by braces and escaped quotes inside strings', () => {
+		const raw =
+			'[{"day":1,"title":"Braces } and { \\"quotes\\" here","cost":1},{"day":2,"title":"Cut';
+		expect(repairTruncatedArray(raw)).toBe(
+			'[{"day":1,"title":"Braces } and { \\"quotes\\" here","cost":1}]'
+		);
+	});
+
+	it('returns null when no object is complete', () => {
+		expect(repairTruncatedArray('[{"day":1,"tit')).toBeNull();
+		expect(repairTruncatedArray('')).toBeNull();
+	});
+});
+
+describe('extractTurnSuggestions', () => {
+	it('keeps the proposals of the final message', () => {
+		const final = `Plan:\n\n${block(planItem(1, 'A'))}`;
+		const outputs = { kb: block(planItem(1, 'Specialist item')) };
+		expect(extractTurnSuggestions(final, outputs).map((s) => s.title)).toEqual(['A']);
+	});
+
+	// Two specialists answered, so the final message is a rewrite without the block.
+	it("reads the specialists' answers when the final message has no block", () => {
+		const final = 'Here is a plan for your weekend. [trip:abc|My trip]';
+		const outputs = {
+			kb: `You like quiet cafés.\n\n${block(planItem(1, 'Café X'))}`,
+			web: block(planItem(2, 'Market Y'))
+		};
+		const out = extractTurnSuggestions(final, outputs, bulletFallback);
+		expect(out.map((s) => [s.target, s.title])).toEqual([
+			['navigate', 'My trip'],
+			['plan_item', 'Café X'],
+			['plan_item', 'Market Y']
+		]);
+	});
+
+	it('lists an item two specialists both proposed only once', () => {
+		const outputs = { kb: block(planItem(1, 'Same')), web: block(planItem(1, 'Same')) };
+		expect(extractTurnSuggestions('A plan.', outputs)).toHaveLength(1);
+	});
+
+	it("does not turn a specialist's bullet list into chips", () => {
+		const outputs = { kb: '### Day 1\n- **Café X** — quiet, good coffee' };
+		const out = extractTurnSuggestions('Here is a plan.', outputs, bulletFallback);
+		// Only the final message goes through the bullet parser.
+		expect(out).toEqual([{ day: 1, title: 'Her' }]);
+	});
+
+	it('returns the final message alone when no specialist output is stored', () => {
+		expect(extractTurnSuggestions('no json here', undefined, bulletFallback)).toHaveLength(1);
 	});
 });
 

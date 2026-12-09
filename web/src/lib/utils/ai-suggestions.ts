@@ -37,6 +37,121 @@ export function safeJsonArrayParse(raw: string): ParsedSuggestion[] | null {
 }
 
 /**
+ * Rebuild an array from the complete objects of a block that was cut off
+ * before its end (the model ran out of tokens mid-block). Returns null when
+ * the block holds no complete object.
+ */
+export function repairTruncatedArray(raw: string): string | null {
+	const objects: string[] = [];
+	let depth = 0;
+	let inString = false;
+	let escaped = false;
+	let start = -1;
+	for (let i = 0; i < raw.length; i++) {
+		const ch = raw[i];
+		if (inString) {
+			if (escaped) escaped = false;
+			else if (ch === '\\') escaped = true;
+			else if (ch === '"') inString = false;
+			continue;
+		}
+		if (ch === '"') inString = true;
+		else if (ch === '{') {
+			if (depth === 0) start = i;
+			depth++;
+		} else if (ch === '}' && depth > 0) {
+			depth--;
+			if (depth === 0) objects.push(raw.slice(start, i + 1));
+		}
+	}
+	return objects.length > 0 ? `[${objects.join(',')}]` : null;
+}
+
+function toInteger(value: unknown): number | null {
+	const n =
+		typeof value === 'number'
+			? value
+			: typeof value === 'string' && value.trim() !== ''
+				? Number(value)
+				: NaN;
+	return Number.isInteger(n) ? n : null;
+}
+
+function toNumber(value: unknown): number | null {
+	const n =
+		typeof value === 'number'
+			? value
+			: typeof value === 'string' && value.trim() !== ''
+				? Number(value)
+				: NaN;
+	return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Keep only the objects a page can act on, and normalise their value types.
+ * A create needs a title (and a day for a plan item); an update, delete,
+ * approve or reject needs an item id. A model echoing a tool result as a JSON
+ * array yields no chips: result rows have neither a day nor an action.
+ */
+function sanitizeSuggestions(items: ParsedSuggestion[]): ParsedSuggestion[] {
+	const out: ParsedSuggestion[] = [];
+	for (const item of items) {
+		if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+		const action = item.action ?? 'create';
+		const target = item.target ?? 'plan_item';
+		const title = typeof item.title === 'string' ? item.title.trim() : '';
+		if (action !== 'create' && !item.item_id) continue;
+		if (action === 'create' && !item.href) {
+			if (title === '') continue;
+			const day = toInteger(item.day);
+			if (target === 'plan_item' && (day === null || day < 1)) continue;
+		}
+		out.push({
+			...item,
+			action,
+			target,
+			title,
+			...(item.day !== undefined ? { day: toInteger(item.day) ?? item.day } : {}),
+			...(item.cost !== undefined ? { cost: toNumber(item.cost) } : {})
+		});
+	}
+	return out;
+}
+
+/**
+ * Parse one block into usable suggestions, or null when it yields none.
+ */
+function parseItemBlock(raw: string): ParsedSuggestion[] | null {
+	let items = safeJsonArrayParse(raw);
+	if (!items) {
+		const repaired = repairTruncatedArray(raw);
+		items = repaired ? safeJsonArrayParse(repaired) : null;
+	}
+	if (!items) return null;
+	const usable = sanitizeSuggestions(items);
+	return usable.length > 0 ? usable : null;
+}
+
+/**
+ * The fenced blocks of an answer, last first. The contract puts the plan
+ * block at the end, so a later block wins over an earlier one. A block that
+ * was never closed comes first: it is the one the model was writing when it
+ * ran out of tokens.
+ */
+function fencedBlocks(content: string): string[] {
+	const closed = /```(?:json)?\s*\n?([\s\S]*?)```/gi;
+	// What is left once every closed block is removed holds the unmatched fence.
+	const rest = content.replace(closed, '');
+	const lastFence = rest.lastIndexOf('```');
+	const unclosed =
+		lastFence === -1 ? null : rest.slice(lastFence).replace(/^```(?:json)?\s*\n?/i, '');
+	// Last first.
+	const blocks: string[] = [];
+	for (const m of content.matchAll(closed)) blocks.unshift(m[1]);
+	return unclosed !== null ? [unclosed, ...blocks] : blocks;
+}
+
+/**
  * Parse typed entity links the model emits, e.g.
  *   [trip:<uuid>|Berlin trip]   [place:<lat>,<lng>|Brandenburg Gate]
  * into navigate suggestions (open via goto in the app).
@@ -61,11 +176,13 @@ export function extractNavLinks(content: string): ParsedSuggestion[] {
 }
 
 /**
- * Extract suggestions from an assistant message. Tries, in order:
- *  1. Any fenced code block (```, with or without a `json` tag).
- *  2. The LAST raw JSON array in the content (models often append it).
+ * Extract the structured suggestions from an assistant message: the ones the
+ * model marked as such. Tries, in order:
+ *  1. Fenced code blocks (```, with or without a `json` tag), the last first.
+ *  2. The raw JSON arrays of the content, the last first.
  *  3. Typed entity-link chips ([trip:…|…]).
- *  4. Markdown bullet parsing (delegated to the caller — plan-mode-only).
+ *
+ * A block that was cut off before its end yields the items it does hold.
  *
  * `fallback` lets the component inject its bullet parser without this module
  * depending on the page context (which is component state).
@@ -74,23 +191,68 @@ export function extractSuggestions(
 	content: string,
 	fallback?: (content: string) => ParsedSuggestion[]
 ): ParsedSuggestion[] {
-	// 1. Any fenced block (json tag optional).
-	const fenced = content.match(/```(?:json)?\s*\n?(\[[\s\S]*?\])\s*\n?```/i);
-	if (fenced) {
-		const parsed = safeJsonArrayParse(fenced[1]);
+	for (const block of fencedBlocks(content)) {
+		const parsed = parseItemBlock(block);
 		if (parsed) return parsed;
 	}
-	// 2. Last raw JSON array in the content.
 	const arrays = content.match(/\[\s*\{[\s\S]*?\}\s*\]/g);
-	if (arrays && arrays.length > 0) {
-		const parsed = safeJsonArrayParse(arrays[arrays.length - 1]);
-		if (parsed) return parsed;
+	if (arrays) {
+		for (let i = arrays.length - 1; i >= 0; i--) {
+			const parsed = parseItemBlock(arrays[i]);
+			if (parsed) return parsed;
+		}
 	}
-	// 3. Typed entity-link chips.
 	const nav = extractNavLinks(content);
 	if (nav.length > 0) return nav;
-	// 4. Caller-provided bullet fallback.
 	return fallback ? fallback(content) : [];
+}
+
+function suggestionKey(s: ParsedSuggestion): string {
+	return [
+		s.target,
+		s.action,
+		s.item_id ?? '',
+		s.day ?? '',
+		(s.title ?? '').trim().toLowerCase()
+	].join('|');
+}
+
+/**
+ * Suggestions for a whole turn. When two or more specialists answered,
+ * Fluxbase rewrites their answers into one final message, and that rewrite
+ * drops the JSON block. Each specialist's own answer is kept with the turn
+ * (`agent_outputs`, keyed by specialist name), so it is read as well.
+ *
+ * The final message wins when it carries a proposal of its own. Otherwise the
+ * proposals come from the specialists' answers, structure only: a bullet list
+ * in a specialist's answer is not a proposal. The bullet parser runs for the
+ * final message alone, and only when nobody produced a block.
+ */
+export function extractTurnSuggestions(
+	content: string,
+	agentOutputs: unknown,
+	fallback?: (content: string) => ParsedSuggestion[]
+): ParsedSuggestion[] {
+	const own = extractSuggestions(content);
+	if (own.some((s) => s.target !== 'navigate')) return own;
+
+	const seen = new Set(own.map(suggestionKey));
+	const merged = [...own];
+	let found = false;
+	if (agentOutputs && typeof agentOutputs === 'object') {
+		for (const output of Object.values(agentOutputs)) {
+			if (typeof output !== 'string') continue;
+			for (const s of extractSuggestions(output)) {
+				if (s.target !== 'navigate') found = true;
+				const key = suggestionKey(s);
+				if (seen.has(key)) continue;
+				seen.add(key);
+				merged.push(s);
+			}
+		}
+	}
+	if (found) return merged;
+	return fallback ? extractSuggestions(content, fallback) : own;
 }
 
 /**

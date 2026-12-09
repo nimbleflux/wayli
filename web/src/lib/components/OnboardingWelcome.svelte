@@ -174,7 +174,7 @@
 			<button
 				onclick={handleClose}
 				class="text-muted-foreground hover:bg-muted hover:text-muted-foreground absolute top-4 right-4 rounded-lg p-2 transition-colors"
-				aria-label={t('common.close')}
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>

@@ -207,7 +207,7 @@
 					type="button"
 					class="text-muted-foreground hover:text-foreground cursor-pointer"
 					onclick={previewClose}
-					aria-label={t('common.close')}
+					aria-label={t('common.actions.close')}
 				>
 					<X class="h-5 w-5" />
 				</button>

@@ -41,9 +41,10 @@ describe('htmlExcerpt', () => {
 	});
 
 	it('cuts inside text that has no spaces', () => {
-		const cjk = '今日は東京都内を歩いて';
-		const result = htmlExcerpt(`<p>${cjk}東京タワーへ行った</p>`, 10);
-		expect(result.html).toBe(`<p>${cjk}</p>`);
+		// Each of these characters is as wide as two, so ten of them fit.
+		const line = '今日は東京都内を歩いて東京タワーへ行った';
+		const result = htmlExcerpt(`<p>${line}</p>`, 20);
+		expect(result.html).toBe(`<p>${Array.from(line).slice(0, 10).join('')}</p>`);
 		expect(htmlExcerpt(`<p>${'x'.repeat(300)}</p>`, 50).html).toBe(`<p>${'x'.repeat(50)}</p>`);
 	});
 

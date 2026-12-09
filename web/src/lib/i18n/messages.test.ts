@@ -41,7 +41,9 @@ describe('translation messages', () => {
 		it(`${file} uses the placeholders the code fills in`, () => {
 			const unknown: string[] = [];
 			for (const [key, text] of Object.entries(load(file))) {
-				const expected = new Set((english[key] ?? '').match(PLACEHOLDER));
+				const expected = new Set(
+					[...(english[key] ?? '').matchAll(PLACEHOLDER)].map(([, name]) => name)
+				);
 				for (const [, name] of text.matchAll(PLACEHOLDER)) {
 					if (!expected.has(name)) unknown.push(`${key}: {${name}}`);
 				}

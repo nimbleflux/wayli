@@ -866,7 +866,6 @@
 
 <svelte:head>
 	<title>{t('dataEditor.pageTitle')}</title>
-	<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </svelte:head>
 
 <div class="flex h-[calc(100vh-4rem)] flex-col">

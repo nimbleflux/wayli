@@ -38,6 +38,7 @@
 	import { fetchLinkPreview, type LinkPreview } from '$lib/services/link-preview.service';
 	import { translate } from '$lib/i18n';
 	import { PLAN_CATEGORY_COLORS } from '$lib/utils/colors';
+	import { dayGridClass } from '$lib/utils/plan-grid';
 	import { aiDrawer, type PlanSuggestion } from '$lib/stores/ai-drawer';
 
 	let t = $derived($translate);
@@ -836,7 +837,7 @@
 						<button
 							type="button"
 							onclick={() => setPlanVisibility(val as 'private' | 'friends' | 'public')}
-							class="rounded-full border px-2.5 py-1 text-[10px] font-medium transition-colors {trip.plan_visible_to ===
+							class="rounded-full border px-2.5 py-1 text-xs font-medium transition-colors {trip.plan_visible_to ===
 							val
 								? 'border-primary bg-primary/10 text-primary'
 								: 'border-border text-muted-foreground hover:text-foreground'}"
@@ -894,7 +895,7 @@
 
 				<!-- Category legend with bars -->
 				<div class="space-y-1.5">
-					<div class="text-muted-foreground mb-1 text-[10px] font-medium uppercase">
+					<div class="text-muted-foreground mb-1 text-xs font-medium uppercase">
 						{t('plan.byCategory')}
 					</div>
 					{#each budgetByCategory as cat (cat.category)}
@@ -923,17 +924,15 @@
 				<!-- Daily cost bars (stacked by category) -->
 				{#if dailyCosts.some((d) => d.cost > 0)}
 					<div class="border-border md:border-l md:pl-4">
-						<div class="text-muted-foreground mb-2 text-[10px] font-medium uppercase">
+						<div class="text-muted-foreground mb-2 text-xs font-medium uppercase">
 							{t('plan.costPerDay', { currency: dailyCosts[0]?.currency ?? 'EUR' })}
 						</div>
 						<div class="flex gap-1.5">
 							<!-- Y-axis -->
 							<div class="flex flex-col justify-between text-right" style="height: 96px;">
-								<span class="text-muted-foreground text-[10px]">{maxDailyCost.toFixed(0)}</span>
-								<span class="text-muted-foreground text-[10px]"
-									>{(maxDailyCost / 2).toFixed(0)}</span
-								>
-								<span class="text-muted-foreground text-[10px]">0</span>
+								<span class="text-muted-foreground text-xs">{maxDailyCost.toFixed(0)}</span>
+								<span class="text-muted-foreground text-xs">{(maxDailyCost / 2).toFixed(0)}</span>
+								<span class="text-muted-foreground text-xs">0</span>
 							</div>
 							<!-- Bars -->
 							<div class="relative flex-1">
@@ -994,7 +993,7 @@
 								<div class="mt-1 flex gap-1">
 									{#each dailyCategoryBreakdown as d (d.day)}
 										<div
-											class="text-muted-foreground flex-1 text-center text-[10px] {selectedCostDay ===
+											class="text-muted-foreground flex-1 text-center text-xs {selectedCostDay ===
 											d.day
 												? 'text-foreground font-bold'
 												: ''}"
@@ -1051,13 +1050,9 @@
 					</button>
 				</div>
 			{/if}
-			<div
-				class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-7"
-			>
+			<div class="grid gap-3 {dayGridClass(days.length)}">
 				{#each days as day (day.number)}
 					<div
-						role="button"
-						tabindex="0"
 						onclick={() => {
 							if (movingItem) {
 								moveToDay(day.number);
@@ -1065,39 +1060,49 @@
 								openDay(day.number);
 							}
 						}}
-						onkeydown={(e) => e.key === 'Enter' && openDay(day.number)}
 						ondragover={onDragOver}
 						ondrop={(e) => onDrop(e, day.number)}
-						class="bg-card border-border flex min-h-44 cursor-pointer flex-col rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-md {day
+						class="bg-card border-border flex min-h-28 cursor-pointer flex-col rounded-xl border p-3 transition-all hover:-translate-y-0.5 hover:shadow-md {day
 							.items.length > 0
-							? 'border-primary/30'
+							? 'border-primary/30 min-h-44'
 							: ''} {movingItem ? 'border-primary ring-primary/40 ring-2' : ''}"
 					>
-						<!-- Header -->
-						<div class="mb-2 flex items-center justify-between">
-							<div>
-								<div class="text-foreground text-sm font-bold">
+						<!-- Header. It is the keyboard route into the day; the card around it
+						     only takes a click, so the items inside are not nested in a button. -->
+						<button
+							type="button"
+							onclick={(e) => {
+								e.stopPropagation();
+								if (movingItem) moveToDay(day.number);
+								else openDay(day.number);
+							}}
+							class="hover:bg-muted -mx-2 -my-1 mb-1 flex items-center justify-between gap-2 rounded-lg px-2 py-1 text-left"
+						>
+							<span>
+								<span class="text-foreground block text-sm font-bold">
 									{t('plan.dayLabel', { day: day.number })}
-								</div>
+								</span>
 								{#if day.date}
-									<div class="text-muted-foreground text-[10px]">{formatDateShort(day.date)}</div>
+									<span class="text-muted-foreground block text-xs"
+										>{formatDateShort(day.date)}</span
+									>
 								{/if}
-							</div>
+							</span>
 							{#if day.items.length > 0}
-								<span
-									class="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-[10px] font-bold"
-								>
+								<span class="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-bold">
 									{day.items.length}
 								</span>
 							{/if}
-						</div>
+						</button>
 						<!-- Items (flex-1 fills space) -->
 						<div class="flex-1 space-y-1">
 							{#each day.items.slice(0, 4) as item (item.id)}
+								<!-- A tint of the category colour with dark text on it: legible,
+								     where white text on the full colour was not. -->
 								<div
-									class="truncate rounded px-1.5 py-0.5 text-[10px] font-medium text-white transition-shadow {movingItem?.id ===
+									class="line-clamp-2 rounded-md bg-[color-mix(in_srgb,var(--item-color)_14%,transparent)] px-2 py-1 text-xs font-medium break-words text-[color-mix(in_srgb,var(--item-color)_55%,black)] transition-shadow dark:bg-[color-mix(in_srgb,var(--item-color)_24%,transparent)] dark:text-[color-mix(in_srgb,var(--item-color)_60%,white)] {movingItem?.id ===
 									item.id
-										? 'ring-2 ring-white'
+										? 'ring-ring ring-2'
 										: ''} {isTouchDevice
 										? 'cursor-pointer'
 										: 'cursor-grab hover:shadow-md active:cursor-grabbing'}"
@@ -1123,24 +1128,25 @@
 											beginMoveItem(item);
 										}
 									}}
-									style="background: {TYPE_CONFIG[item.type]?.color ?? '#6b7280'}"
+									style="--item-color: {TYPE_CONFIG[item.type]?.color ?? '#6b7280'}"
 									title={item.title}
 								>
-									{TYPE_CONFIG[item.type]?.icon}
-									{#if item.start_time}{formatTime(item.start_time)}
+									<span aria-hidden="true">{TYPE_CONFIG[item.type]?.icon}</span>
+									{#if item.start_time}
+										<span class="opacity-80">{formatTime(item.start_time)} </span>
 									{/if}
 									{item.title}
 								</div>
 							{/each}
 							{#if day.items.length > 4}
-								<div class="text-muted-foreground text-[10px]">
+								<div class="text-muted-foreground text-xs">
 									{t('plan.moreCount', { count: day.items.length - 4 })}
 								</div>
 							{/if}
 						</div>
 						<!-- Cost at bottom-right -->
 						{#if dayCost(day.items) > 0}
-							<div class="text-muted-foreground mt-1 text-right text-[10px] font-medium">
+							<div class="text-muted-foreground mt-1 text-right text-xs font-medium">
 								{day.items[0]?.currency ?? ''}
 								{dayCost(day.items).toFixed(0)}
 							</div>
@@ -1401,7 +1407,7 @@
 										<select
 											bind:value={item.type}
 											onchange={() => saveItem(item)}
-											class="border-border rounded border bg-transparent px-1 py-0.5 text-[10px]"
+											class="border-border rounded border bg-transparent px-1 py-0.5 text-xs"
 										>
 											{#each Object.entries(TYPE_CONFIG) as [key, cfg] (key)}
 												<option value={key}>{t('plan.type.' + key)}</option>
@@ -1412,7 +1418,7 @@
 											value={item.day_number}
 											onchange={(e) =>
 												moveItem(item, parseInt((e.target as HTMLSelectElement).value))}
-											class="border-border rounded border bg-transparent px-1 py-0.5 text-[10px]"
+											class="border-border rounded border bg-transparent px-1 py-0.5 text-xs"
 										>
 											{#each Array.from({ length: numDays }, (_, i) => i + 1) as d (d)}
 												<option value={d}>{t('plan.dayLabel', { day: d })}</option>
@@ -1423,13 +1429,13 @@
 									<!-- Expandable edit panel -->
 									<details class="mt-2">
 										<summary
-											class="text-muted-foreground hover:text-foreground cursor-pointer text-[10px]"
+											class="text-muted-foreground hover:text-foreground cursor-pointer text-xs"
 										>
 											{t('plan.editDetails')}
 										</summary>
 										<div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
 											<label class="flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.startTime')}</span>
+												<span class="text-muted-foreground text-xs">{t('plan.startTime')}</span>
 												<input
 													type="time"
 													bind:value={item.start_time}
@@ -1438,7 +1444,7 @@
 												/>
 											</label>
 											<label class="flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.endTime')}</span>
+												<span class="text-muted-foreground text-xs">{t('plan.endTime')}</span>
 												<input
 													type="time"
 													bind:value={item.end_time}
@@ -1447,7 +1453,7 @@
 												/>
 											</label>
 											<label class="flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.cost')}</span>
+												<span class="text-muted-foreground text-xs">{t('plan.cost')}</span>
 												<input
 													type="number"
 													bind:value={item.cost_estimate}
@@ -1458,7 +1464,7 @@
 												/>
 											</label>
 											<label class="flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.currency')}</span>
+												<span class="text-muted-foreground text-xs">{t('plan.currency')}</span>
 												<input
 													type="text"
 													bind:value={item.currency}
@@ -1468,8 +1474,7 @@
 												/>
 											</label>
 											<label class="flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.bookingUrl')}</span
-												>
+												<span class="text-muted-foreground text-xs">{t('plan.bookingUrl')}</span>
 												<input
 													type="url"
 													bind:value={item.booking_url}
@@ -1479,9 +1484,7 @@
 													class="border-border min-h-[40px] rounded border bg-transparent px-2 py-1.5 text-xs"
 												/>
 												{#if item.booking_url && loadingPreview === item.booking_url}
-													<div
-														class="text-muted-foreground flex items-center gap-1 py-1 text-[10px]"
-													>
+													<div class="text-muted-foreground flex items-center gap-1 py-1 text-xs">
 														<Loader2 class="h-3 w-3 animate-spin" /> Loading preview...
 													</div>
 												{:else if item.booking_url && linkPreviews.get(item.booking_url)}
@@ -1501,16 +1504,16 @@
 															/>
 														{/if}
 														<div class="min-w-0 flex-1">
-															<div class="text-foreground truncate text-[10px] font-medium">
+															<div class="text-foreground truncate text-xs font-medium">
 																{pv.title || pv.site_name || 'Link'}
 															</div>
 															{#if pv.description}
-																<div class="text-muted-foreground truncate text-[9px]">
+																<div class="text-muted-foreground truncate text-xs">
 																	{pv.description}
 																</div>
 															{/if}
 															{#if pv.rating}
-																<div class="flex items-center gap-0.5 text-[9px] text-amber-500">
+																<div class="flex items-center gap-0.5 text-xs text-amber-500">
 																	<Star class="h-2.5 w-2.5 fill-current" />
 																	{pv.rating}
 																</div>
@@ -1521,7 +1524,7 @@
 												{/if}
 											</label>
 											<label class="col-span-2 flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]"
+												<span class="text-muted-foreground text-xs"
 													>{item.type === 'transport'
 														? t('plan.fromAddress')
 														: t('plan.address')}</span
@@ -1540,9 +1543,7 @@
 											</label>
 											{#if item.type === 'transport'}
 												<label class="col-span-2 flex flex-col gap-0.5">
-													<span class="text-muted-foreground text-[10px]"
-														>{t('plan.toAddress')}</span
-													>
+													<span class="text-muted-foreground text-xs">{t('plan.toAddress')}</span>
 													<PlaceAutocomplete
 														value={item.metadata?.end_address ?? ''}
 														onSelect={({ label }) => {
@@ -1556,7 +1557,7 @@
 												</label>
 											{/if}
 											<label class="col-span-2 flex flex-col gap-0.5">
-												<span class="text-muted-foreground text-[10px]">{t('plan.notes')}</span>
+												<span class="text-muted-foreground text-xs">{t('plan.notes')}</span>
 												<textarea
 													bind:value={item.notes}
 													onchange={() => saveItem(item)}

@@ -314,7 +314,7 @@
 								</div>
 
 								{#if activity.manufacturer}
-									<p class="text-muted-foreground/70 mt-3 text-[11px] tracking-wide uppercase">
+									<p class="text-muted-foreground/70 mt-3 text-xs tracking-wide uppercase">
 										{activity.manufacturer}{activity.product ? ` · ${activity.product}` : ''}
 									</p>
 								{/if}

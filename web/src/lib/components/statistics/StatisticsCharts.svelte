@@ -603,7 +603,7 @@
 								<span class="text-muted-foreground capitalize">{seg.mode}</span>
 								<span class="text-foreground ml-auto font-medium">{fmtDistance(seg.distance)}</span>
 							</div>
-							<div class="text-muted-foreground/70 pl-4.5 text-[10px]">
+							<div class="text-muted-foreground/70 pl-4.5 text-xs">
 								{fmtDuration(seg.time)} · {seg.points} pts
 							</div>
 						</div>

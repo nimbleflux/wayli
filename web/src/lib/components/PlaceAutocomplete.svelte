@@ -132,7 +132,7 @@
 							{feat.properties?.name ?? feat.properties?.label ?? 'Unnamed'}
 						</div>
 						{#if feat.properties?.label && feat.properties?.name && feat.properties.label !== feat.properties.name}
-							<div class="text-muted-foreground truncate text-[10px]">
+							<div class="text-muted-foreground truncate text-xs">
 								{feat.properties.label}
 							</div>
 						{/if}

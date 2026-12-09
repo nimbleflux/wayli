@@ -392,7 +392,7 @@
 				type="button"
 				onclick={onclose}
 				class="text-muted-foreground hover:text-foreground rounded-md p-1"
-				aria-label="Close"
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -422,7 +422,7 @@
 		</div>
 
 		<!-- Preview honesty caption: sampled points, exact set derived at apply -->
-		<div class="border-border text-muted-foreground shrink-0 border-b px-4 py-1.5 text-[11px]">
+		<div class="border-border text-muted-foreground shrink-0 border-b px-4 py-1.5 text-xs">
 			{t('duplicates.previewHint')}
 		</div>
 
@@ -485,7 +485,7 @@
 												{sideLabel(side)}
 												{#if side === cluster[cluster.recommended_keep]}
 													<span
-														class="bg-primary/10 text-primary ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+														class="bg-primary/10 text-primary ml-1.5 rounded-full px-1.5 py-0.5 text-xs font-semibold"
 													>
 														{t('duplicates.recommended')}
 													</span>

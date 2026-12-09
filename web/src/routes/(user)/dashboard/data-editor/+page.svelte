@@ -1067,7 +1067,7 @@
 						type="button"
 						onclick={() => (showMobilePanel = false)}
 						class="text-muted-foreground hover:text-foreground -mr-2 rounded-md p-2"
-						aria-label="Close"
+						aria-label={t('common.actions.close')}
 					>
 						<X class="h-5 w-5" />
 					</button>
@@ -1148,7 +1148,7 @@
 								<div class="text-foreground truncate text-xs font-medium">
 									{report.source?.file_name ?? t('duplicates.bannerTitleScan')}
 								</div>
-								<div class="text-muted-foreground text-[10px]">
+								<div class="text-muted-foreground text-xs">
 									{t('duplicates.bannerDescription')
 										.replace(
 											'{sections}',
@@ -1185,12 +1185,12 @@
 						<X class="h-4 w-4" />
 					</button>
 				</div>
-				<div class="text-muted-foreground mb-3 text-[10px]">
+				<div class="text-muted-foreground mb-3 text-xs">
 					{new Date(editingPoint.recorded_at).toLocaleString()}
 				</div>
 				<div class="space-y-2">
 					<label class="block">
-						<span class="text-muted-foreground mb-0.5 block text-[10px]"
+						<span class="text-muted-foreground mb-0.5 block text-xs"
 							>{t('dataEditor.latitude')}</span
 						>
 						<input
@@ -1201,7 +1201,7 @@
 						/>
 					</label>
 					<label class="block">
-						<span class="text-muted-foreground mb-0.5 block text-[10px]"
+						<span class="text-muted-foreground mb-0.5 block text-xs"
 							>{t('dataEditor.longitude')}</span
 						>
 						<input
@@ -1212,12 +1212,12 @@
 						/>
 					</label>
 					{#if editingPoint.speed}
-						<div class="text-muted-foreground text-[10px]">
+						<div class="text-muted-foreground text-xs">
 							Speed: {editingPoint.speed.toFixed(1)} km/h
 						</div>
 					{/if}
 					{#if editingPoint.accuracy}
-						<div class="text-muted-foreground text-[10px]">
+						<div class="text-muted-foreground text-xs">
 							Accuracy: ±{editingPoint.accuracy.toFixed(0)}m
 						</div>
 					{/if}
@@ -1379,7 +1379,7 @@
 										bind:value={scanParams[field.key as keyof DuplicateParams]}
 										class="border-border focus:ring-primary w-24 rounded-lg border bg-transparent px-2 py-1.5 text-sm focus:ring-2 focus:outline-none"
 									/>
-									<span class="text-muted-foreground text-[10px]">
+									<span class="text-muted-foreground text-xs">
 										{field.limit.min}–{field.limit.max}
 									</span>
 								</div>

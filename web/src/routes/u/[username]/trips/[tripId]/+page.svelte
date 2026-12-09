@@ -499,7 +499,7 @@
 								<div
 									class="bg-primary/10 text-primary flex h-12 w-12 flex-col items-center justify-center rounded-2xl"
 								>
-									<span class="text-[10px] leading-none font-bold uppercase">
+									<span class="text-xs leading-none font-bold uppercase">
 										{new Date(entry.entry_date).toLocaleDateString(undefined, { month: 'short' })}
 									</span>
 									<span class="text-lg leading-tight font-extrabold">
@@ -566,7 +566,7 @@
 
 							<!-- Pexels attribution -->
 							{#if trip.metadata?.image_attribution?.photographer}
-								<p class="absolute right-4 bottom-3 z-10 text-[10px] text-white/40">
+								<p class="absolute right-4 bottom-3 z-10 text-xs text-white/40">
 									{t('common.photoBy')}
 									<a
 										href={trip.metadata.image_attribution.photographer_url}
@@ -763,7 +763,8 @@
 		<button
 			type="button"
 			class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
-			aria-label="Close"><X class="h-6 w-6" /></button
+			aria-label={t('common.actions.close')}><X class="h-6 w-6" /></button
+		>
 		>
 		{#if media.length > 1}
 			<button

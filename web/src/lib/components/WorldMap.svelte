@@ -215,8 +215,10 @@
 		cleanupThemeWatcher = watchMapTheme(map, createBasemapLayer);
 
 		try {
-			const resp = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
-			const topoData: Topology = await resp.json();
+			// The outlines ship with the app, in a chunk of their own that loads
+			// here: no third-party request, and the map works offline.
+			const { default: outlines } = await import('world-atlas/countries-110m.json');
+			const topoData = outlines as unknown as Topology;
 
 			// Overlay ONLY visited countries on top of the tile basemap.
 			// No land-mass polygon, no per-country fills — the tiles provide

@@ -1052,6 +1052,10 @@
 			{/if}
 			<div class="grid gap-3 {dayGridClass(days.length)}">
 				{#each days as day (day.number)}
+					<!-- The card takes a click and a drop for pointer users. Keyboard and
+					     screen-reader users have the same two actions on the header button
+					     below, so the card itself is not made a second, nested control. -->
+					<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 					<div
 						onclick={() => {
 							if (movingItem) {

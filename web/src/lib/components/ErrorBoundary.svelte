@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { AlertCircle, RefreshCw, RotateCcw } from 'lucide-svelte';
 	import type { Snippet } from 'svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type Props = {
 		children: Snippet;
@@ -36,8 +39,7 @@
 				<div class="flex-1">
 					<h3 class="text-foreground mb-2 text-base font-semibold">{errorMessage}</h3>
 					<p class="text-muted-foreground mb-4 text-sm leading-relaxed">
-						We're sorry, but something went wrong. Please try again or contact support if the
-						problem persists.
+						{t('common.errorBoundaryMessage')}
 					</p>
 
 					{#if showDetails && error}
@@ -45,12 +47,12 @@
 							<summary
 								class="text-foreground marker:text-muted-foreground mb-2 cursor-pointer font-semibold"
 							>
-								Error Details
+								{t('common.errorDetails')}
 							</summary>
 							<div
 								class="bg-muted border-border overflow-x-auto rounded-md border p-3 font-mono text-xs"
 							>
-								<strong>Error:</strong>
+								<strong>{t('common.error')}</strong>
 								{error.message}
 								{#if error.stack}
 									<pre class="mt-2 break-words whitespace-pre-wrap">{error.stack}</pre>
@@ -63,21 +65,21 @@
 						<button
 							type="button"
 							onclick={retry}
-							aria-label="Retry loading"
+							aria-label={t('common.ui.retryLoading')}
 							class="bg-destructive hover:bg-destructive/90 text-destructive-foreground inline-flex items-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium transition-colors"
 						>
 							<RefreshCw class="h-4 w-4" />
-							Try Again
+							{t('common.actions.tryAgain')}
 						</button>
 
 						<button
 							type="button"
 							onclick={reset}
-							aria-label="Reset error state"
+							aria-label={t('common.ui.resetErrorState')}
 							class="text-destructive hover:bg-destructive/10 border-destructive/40 inline-flex items-center gap-2 rounded-md border bg-transparent px-4 py-2 text-sm font-medium transition-colors"
 						>
 							<RotateCcw class="h-4 w-4" />
-							Reset
+							{t('common.actions.reset')}
 						</button>
 					</div>
 				</div>

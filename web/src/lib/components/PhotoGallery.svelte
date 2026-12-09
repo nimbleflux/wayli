@@ -13,6 +13,9 @@
 	} from '$lib/services/trip-media.service';
 	import { compressImage } from '$lib/utils/image-compress';
 	import { ImagePlus, Trash2, X, Loader2, Star, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type Props = {
 		tripId: string;
@@ -238,9 +241,9 @@
 			class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors disabled:opacity-50"
 		>
 			{#if isUploading}
-				<Loader2 class="h-3 w-3 animate-spin" /> Uploading...
+				<Loader2 class="h-3 w-3 animate-spin" /> {t('common.actions.uploading')}
 			{:else}
-				<ImagePlus class="h-3 w-3" /> Add photos
+				<ImagePlus class="h-3 w-3" /> {t('travel.immichTripHintAdd')}
 			{/if}
 		</button>
 	{:else}
@@ -254,7 +257,7 @@
 					draggable="true"
 					role="button"
 					tabindex="0"
-					aria-label="Photo. Drag to reorder."
+					aria-label={t('common.ui.photoDragToReorder')}
 					ondragstart={(e) => handleDragStart(e, item)}
 					ondragover={(e) => handleDragOver(e, item)}
 					ondragleave={handleDragLeave}
@@ -270,7 +273,7 @@
 						type="button"
 						onclick={() => (lightbox = item)}
 						class="h-full w-full cursor-pointer"
-						aria-label="View photo"
+						aria-label={t('publicTrip.viewPhoto')}
 					>
 						<img
 							src={urlFor(item)}
@@ -283,15 +286,15 @@
 						type="button"
 						onclick={() => handleDelete(item)}
 						class="bg-destructive absolute top-1 right-1 rounded-full p-1 text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
-						aria-label="Delete photo"><Trash2 class="h-3 w-3" /></button
+						aria-label={t('common.ui.deletePhoto')}><Trash2 class="h-3 w-3" /></button
 					>
 					{#if onCoverChange && entryId && coverMediaId !== item.id}
 						<button
 							type="button"
 							onclick={() => onCoverChange(item.id, item.thumbnail_path ?? item.storage_path)}
 							class="absolute bottom-1 left-1 rounded-full bg-black/50 p-1 text-amber-300 opacity-0 shadow-lg backdrop-blur-sm transition-opacity group-hover:opacity-100"
-							aria-label="Set as cover photo"
-							title="Set as cover"><Star class="h-3 w-3" /></button
+							aria-label={t('common.ui.setAsCoverPhoto')}
+							title={t('common.ui.setAsCover')}><Star class="h-3 w-3" /></button
 						>
 					{/if}
 				</div>
@@ -302,7 +305,7 @@
 				onclick={() => fileInput.click()}
 				disabled={isUploading}
 				class="border-border text-muted-foreground hover:text-foreground hover:bg-muted flex aspect-square items-center justify-center rounded-md border border-dashed transition-colors disabled:opacity-50"
-				aria-label="Add photos"
+				aria-label={t('travel.immichTripHintAdd')}
 			>
 				{#if isUploading}
 					<Loader2 class="h-4 w-4 animate-spin" />
@@ -328,7 +331,7 @@
 		<button
 			type="button"
 			class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
-			aria-label="Close"><X class="h-6 w-6" /></button
+			aria-label={t('common.actions.close')}><X class="h-6 w-6" /></button
 		>
 		{#if media.length > 1}
 			<button
@@ -338,7 +341,7 @@
 					e.stopPropagation();
 					navigateLightbox(-1);
 				}}
-				aria-label="Previous photo"
+				aria-label={t('common.ui.previousPhoto')}
 			>
 				<ChevronLeft class="h-6 w-6" />
 			</button>
@@ -349,7 +352,7 @@
 					e.stopPropagation();
 					navigateLightbox(1);
 				}}
-				aria-label="Next photo"
+				aria-label={t('common.ui.nextPhoto')}
 			>
 				<ChevronRight class="h-6 w-6" />
 			</button>

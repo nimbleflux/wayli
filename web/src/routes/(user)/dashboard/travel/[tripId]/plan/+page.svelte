@@ -751,7 +751,7 @@
 </script>
 
 <svelte:head>
-	<title>{trip ? `${trip.title} · Plan · Wayli` : 'Trip Plan · Wayli'}</title>
+	<title>{trip ? t('plan.pageTitle', { title: trip.title }) : t('plan.defaultTitle')}</title>
 </svelte:head>
 
 {#if isLoading}
@@ -762,7 +762,10 @@
 	<!-- Header -->
 	<div class="mb-6 space-y-4">
 		<!-- Breadcrumb -->
-		<nav class="text-muted-foreground mb-4 flex items-center gap-1 text-sm" aria-label="Breadcrumb">
+		<nav
+			class="text-muted-foreground mb-4 flex items-center gap-1 text-sm"
+			aria-label={t('common.ui.breadcrumb')}
+		>
 			<a href="/dashboard/travel" class="hover:text-foreground">{t('common.navigation.travel')}</a>
 			<ChevronRight class="h-3.5 w-3.5 opacity-50" />
 			<a href="/dashboard/travel?trip={tripId}" class="text-primary hover:underline">{trip.title}</a
@@ -1039,7 +1042,7 @@
 					class="bg-primary/10 text-primary mb-3 flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-xs font-medium"
 				>
 					<span>
-						Moving: <strong>{movingItem.title}</strong> — tap a day to move it
+						{t('plan.movingItemHint', { title: movingItem.title })}
 					</span>
 					<button
 						type="button"
@@ -1222,7 +1225,7 @@
 								// Let input update, then search — oninput will also fire
 								// but handleSearch has a guard to prevent double execution
 							}}
-							placeholder="Search for a place or paste a booking URL..."
+							placeholder={t('common.ui.searchForAPlaceOrPasteABookingURL')}
 							class="border-border focus:ring-primary w-full rounded-lg border bg-transparent py-2 pr-4 pl-10 text-sm focus:ring-2 focus:outline-none"
 						/>
 						{#if isSearching || isFetchingPreview}
@@ -1489,7 +1492,8 @@
 												/>
 												{#if item.booking_url && loadingPreview === item.booking_url}
 													<div class="text-muted-foreground flex items-center gap-1 py-1 text-xs">
-														<Loader2 class="h-3 w-3 animate-spin" /> Loading preview...
+														<Loader2 class="h-3 w-3 animate-spin" />
+														{t('plan.loadingPreview')}
 													</div>
 												{:else if item.booking_url && linkPreviews.get(item.booking_url)}
 													{@const pv = linkPreviews.get(item.booking_url)!}

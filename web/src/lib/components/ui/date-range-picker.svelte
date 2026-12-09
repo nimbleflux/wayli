@@ -4,6 +4,9 @@
 	import { onMount, tick } from 'svelte';
 
 	import { formatLocalDate } from '$lib/utils/utils';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	let {
 		startDate = $bindable(),
@@ -250,7 +253,7 @@
 					<button
 						type="button"
 						class="clear-button-native"
-						aria-label="Clear dates"
+						aria-label={t('common.ui.clearDates')}
 						onclick={onClearDates}
 					>
 						<i class="os-icon-x"></i>
@@ -259,7 +262,7 @@
 			</div>
 			<div class="native-fields">
 				<label class="native-field-group">
-					<span class="date-label">From</span>
+					<span class="date-label">{t('datePicker.from')}</span>
 					<input
 						type="date"
 						value={formatDateForInput(rangeAwaitingEnd ? pendingStart : startDate)}
@@ -268,7 +271,7 @@
 					/>
 				</label>
 				<label class="native-field-group">
-					<span class="date-label">To</span>
+					<span class="date-label">{t('datePicker.to')}</span>
 					<input
 						type="date"
 						value={formatDateForInput(endDate)}
@@ -304,7 +307,7 @@
 				{#if showClear && (startDate || rangeAwaitingEnd)}
 					<span
 						class="clear-button"
-						aria-label="Clear dates"
+						aria-label={t('common.ui.clearDates')}
 						onclick={handleClearClick}
 						onkeydown={handleClearKeydown}
 						role="button"

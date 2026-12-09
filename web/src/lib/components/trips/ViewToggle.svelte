@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { LayoutGrid, List } from 'lucide-svelte';
+	import { t } from '$lib/i18n';
 
 	export let view: 'tile' | 'list';
 </script>
@@ -12,7 +13,7 @@
 			? 'bg-gray-100'
 			: 'hover:bg-muted'}"
 		onclick={() => (view = 'list')}
-		aria-label="List view"
+		aria-label={t('common.ui.listView')}
 	>
 		<List class="h-4 w-4 text-gray-600" />
 	</button>
@@ -21,7 +22,7 @@
 			? 'bg-gray-100'
 			: 'hover:bg-muted'}"
 		onclick={() => (view = 'tile')}
-		aria-label="Tile view"
+		aria-label={t('common.ui.tileView')}
 	>
 		<LayoutGrid class="h-4 w-4 text-gray-600" />
 	</button>

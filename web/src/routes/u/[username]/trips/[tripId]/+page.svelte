@@ -402,7 +402,7 @@
 				class="bg-background/80 text-foreground ring-border inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium shadow-lg ring-1 backdrop-blur-md transition-all hover:scale-105"
 			>
 				<ArrowLeft class="h-3.5 w-3.5" />
-				Explore
+				{t('common.navigation.explore')}
 			</a>
 		{/if}
 		{#if currentUserId}
@@ -774,7 +774,7 @@
 					e.stopPropagation();
 					navigateLightbox(-1);
 				}}
-				aria-label="Previous photo"><ChevronLeft class="h-6 w-6" /></button
+				aria-label={t('common.ui.previousPhoto')}><ChevronLeft class="h-6 w-6" /></button
 			>
 			<button
 				type="button"
@@ -783,7 +783,7 @@
 					e.stopPropagation();
 					navigateLightbox(1);
 				}}
-				aria-label="Next photo"><ChevronRight class="h-6 w-6" /></button
+				aria-label={t('common.ui.nextPhoto')}><ChevronRight class="h-6 w-6" /></button
 			>
 		{/if}
 		<img

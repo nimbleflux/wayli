@@ -10,6 +10,7 @@
 
 <script lang="ts">
 	import { fade } from 'svelte/transition';
+	import { t } from '$lib/i18n';
 
 	export let open = false;
 	export let onClose: (() => void) | undefined = undefined;
@@ -20,7 +21,7 @@
 		<button
 			type="button"
 			class="fixed inset-0 cursor-default bg-black/50"
-			aria-label="Close dialog"
+			aria-label={t('common.ui.closeDialog')}
 			tabindex="-1"
 			onclick={() => onClose?.()}
 		></button>

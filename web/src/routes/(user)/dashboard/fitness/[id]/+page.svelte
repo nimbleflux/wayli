@@ -738,8 +738,8 @@
 								type="button"
 								class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-white/15 text-white transition-colors hover:bg-white/25"
 								onclick={copyShareLink}
-								aria-label="Copy share link"
-								title="Copy share link"
+								aria-label={t('common.ui.copyShareLink')}
+								title={t('common.ui.copyShareLink')}
 							>
 								<Link2 class="h-4 w-4" />
 							</button>
@@ -898,7 +898,11 @@
 			<!-- Charts -->
 			{#if hrPowerSeries[0].points.length > 0 || hrPowerSeries[1].points.length > 0 || speedCadenceSeries[0].points.length > 0 || speedCadenceSeries[1].points.length > 0}
 				<div class="mb-3 flex items-center justify-end">
-					<div class="bg-muted inline-flex rounded-lg p-0.5" role="group" aria-label="X axis">
+					<div
+						class="bg-muted inline-flex rounded-lg p-0.5"
+						role="group"
+						aria-label={t('common.ui.xAxis')}
+					>
 						<button
 							type="button"
 							class="cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition-colors {xMode ===

@@ -7,6 +7,9 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import type { EntryBlock } from '$lib/types/journal.types';
 	import { X, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type ViewMedia = { url: string; fullUrl?: string; caption?: string | null };
 
@@ -76,7 +79,7 @@
 							type="button"
 							onclick={() => openLightbox(mediaId)}
 							class="aspect-square overflow-hidden rounded-md"
-							aria-label="View photo"
+							aria-label={t('publicTrip.viewPhoto')}
 						>
 							<img
 								src={media.url}
@@ -106,7 +109,7 @@
 		<button
 			type="button"
 			class="absolute top-4 right-4 z-10 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
-			aria-label="Close"><X class="h-6 w-6" /></button
+			aria-label={t('common.actions.close')}><X class="h-6 w-6" /></button
 		>
 		{#if flatPhotos.length > 1}
 			<button
@@ -116,7 +119,7 @@
 					e.stopPropagation();
 					navigateLightbox(-1);
 				}}
-				aria-label="Previous photo"
+				aria-label={t('common.ui.previousPhoto')}
 			>
 				<ChevronLeft class="h-6 w-6" />
 			</button>
@@ -127,7 +130,7 @@
 					e.stopPropagation();
 					navigateLightbox(1);
 				}}
-				aria-label="Next photo"
+				aria-label={t('common.ui.nextPhoto')}
 			>
 				<ChevronRight class="h-6 w-6" />
 			</button>

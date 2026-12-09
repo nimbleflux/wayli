@@ -350,7 +350,7 @@
 				onclick={onRefreshCalendar}
 				disabled={calendarRefreshing}
 				class="text-muted-foreground hover:text-foreground hover:bg-muted ml-auto inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors disabled:opacity-50"
-				title="Refresh activity data"
+				title={t('common.ui.refreshActivityData')}
 			>
 				<RefreshCw class="h-3.5 w-3.5 {calendarRefreshing ? 'animate-spin' : ''}" />
 				{calendarRefreshing ? 'Refreshing…' : 'Refresh'}
@@ -364,7 +364,7 @@
 		</div>
 	{:else if historyFor.length === 0}
 		<div class="text-muted-foreground flex h-32 flex-col items-center justify-center gap-3 text-sm">
-			<p>No activity data yet. Run the refresh to build the calendar.</p>
+			<p>{t('statistics.noActivityYet')}</p>
 			{#if onRefreshCalendar}
 				<button
 					type="button"
@@ -383,7 +383,7 @@
 				width={CAL_W}
 				height={CAL_H + 28}
 				role="img"
-				aria-label="Activity calendar (distance per day)"
+				aria-label={t('common.ui.activityCalendarDistancePerDay')}
 			>
 				<!-- Month axis -->
 				{#each monthLabels as ml (ml.label + String(ml.x))}
@@ -453,7 +453,7 @@
 					height="190"
 					viewBox="0 0 190 190"
 					role="img"
-					aria-label="Time of day distribution"
+					aria-label={t('common.ui.timeOfDayDistribution')}
 				>
 					{#each hours as h (h.hour)}
 						<path
@@ -510,7 +510,7 @@
 				height="140"
 				viewBox="0 0 320 140"
 				role="img"
-				aria-label="Speed distribution"
+				aria-label={t('common.ui.speedDistribution')}
 			>
 				{#each speedBuckets as b, i (b.label)}
 					{@const h = (b.count / maxSpeedCount) * 110}
@@ -568,7 +568,7 @@
 					height="120"
 					viewBox="0 0 120 120"
 					role="img"
-					aria-label="Transport mode share by distance"
+					aria-label={t('common.ui.transportModeShareByDistance')}
 				>
 					{#if segments.length === 0}
 						<circle cx="60" cy="60" r="50" fill="rgba(120,120,120,0.1)" />
@@ -604,7 +604,10 @@
 								<span class="text-foreground ml-auto font-medium">{fmtDistance(seg.distance)}</span>
 							</div>
 							<div class="text-muted-foreground/70 pl-4.5 text-xs">
-								{fmtDuration(seg.time)} · {seg.points} pts
+								{t('statistics.durationAndPoints', {
+									duration: fmtDuration(seg.time),
+									points: seg.points
+								})}
 							</div>
 						</div>
 					{/each}

@@ -63,7 +63,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<!-- Modal Box -->
 		<div
@@ -78,7 +78,7 @@
 			<button
 				onclick={handleClose}
 				class="text-muted-foreground hover:bg-muted hover:text-muted-foreground absolute top-4 right-4 rounded-full p-2"
-				aria-label="Close"
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>
@@ -91,8 +91,8 @@
 					<ShieldOff class="h-6 w-6 text-red-600 dark:text-red-400" />
 				</div>
 				<div>
-					<h2 class="text-foreground text-2xl font-bold">Disable Two-Factor Authentication</h2>
-					<p class="text-muted-foreground text-sm">Confirm your password to continue</p>
+					<h2 class="text-foreground text-2xl font-bold">{t('accountSettings.disable2FATitle')}</h2>
+					<p class="text-muted-foreground text-sm">{t('accountSettings.confirmPasswordTitle')}</p>
 				</div>
 			</div>
 
@@ -102,10 +102,11 @@
 			>
 				<AlertCircle class="mt-0.5 h-4 w-4 flex-shrink-0 text-yellow-600 dark:text-yellow-400" />
 				<div class="text-sm">
-					<p class="font-semibold text-yellow-900 dark:text-yellow-100">Warning</p>
+					<p class="font-semibold text-yellow-900 dark:text-yellow-100">
+						{t('accountSettings.warning')}
+					</p>
 					<p class="mt-1 text-yellow-700 dark:text-yellow-300">
-						Disabling 2FA will make your account less secure. You'll only need your password to sign
-						in.
+						{t('accountSettings.disable2FAConsequence')}
 					</p>
 				</div>
 			</div>
@@ -125,7 +126,7 @@
 					for="disable-2fa-password"
 					class="text-muted-foreground mb-2 block text-sm font-medium"
 				>
-					Enter your password
+					{t('accountSettings.enterYourPassword')}
 				</label>
 				<input
 					id="disable-2fa-password"
@@ -147,14 +148,14 @@
 					onclick={handleClose}
 					class="dark:border-border dark:text-muted-foreground bg-card hover:bg-muted flex-1 rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 shadow transition-all duration-200"
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					onclick={handleDisable}
 					disabled={isLoading || !password}
 					class="flex-1 rounded-lg bg-red-600 px-6 py-3 font-semibold text-white shadow transition-all duration-200 hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
 				>
-					{isLoading ? 'Disabling...' : 'Disable 2FA'}
+					{isLoading ? t('common.status.disabling') : t('accountSettings.disable2FA')}
 				</button>
 			</div>
 		</div>

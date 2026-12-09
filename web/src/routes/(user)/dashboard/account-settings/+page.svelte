@@ -1588,8 +1588,8 @@
 		<div class="flex items-center gap-3">
 			<User class="text-primary h-6 w-6" />
 			<div>
-				<h1 class="text-foreground text-xl font-bold">Account Settings</h1>
-				<p class="text-muted-foreground text-sm">Manage your profile and preferences</p>
+				<h1 class="text-foreground text-xl font-bold">{t('common.navigation.accountSettings')}</h1>
+				<p class="text-muted-foreground text-sm">{t('accountSettings.subtitle')}</p>
 			</div>
 		</div>
 		<button
@@ -1600,10 +1600,10 @@
 		>
 			{#if isSavingAll}
 				<Loader2 class="h-4 w-4 animate-spin" />
-				Saving…
+				{t('common.actions.saving')}
 			{:else}
 				<Save class="h-4 w-4" />
-				Save all
+				{t('common.saveAll')}
 			{/if}
 		</button>
 	</div>
@@ -1663,7 +1663,7 @@
 							onclick={() => avatarFileInput?.click()}
 							class="border-border text-foreground hover:bg-muted rounded-lg border px-4 py-2 text-sm font-medium transition-colors"
 						>
-							Upload picture
+							{t('accountSettings.uploadPicture')}
 						</button>
 						{#if profileAvatarUrl}
 							<button
@@ -1673,10 +1673,10 @@
 								}}
 								class="text-muted-foreground hover:text-destructive ml-2 text-sm transition-colors"
 							>
-								Remove
+								{t('common.actions.remove')}
 							</button>
 						{/if}
-						<p class="text-muted-foreground mt-1 text-xs">JPG, PNG. Max 2MB.</p>
+						<p class="text-muted-foreground mt-1 text-xs">{t('accountSettings.avatarFileHint')}</p>
 					</div>
 				</div>
 
@@ -1780,9 +1780,10 @@
 							class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 						>
 							<div class="text-sm text-green-800 dark:text-green-200">
-								📍 Coordinates: {selectedHomeAddress.coordinates.lat.toFixed(6)}, {selectedHomeAddress.coordinates.lng.toFixed(
-									6
-								)}
+								📍 {t('common.coordinates', {
+									lat: selectedHomeAddress.coordinates.lat.toFixed(6),
+									lng: selectedHomeAddress.coordinates.lng.toFixed(6)
+								})}
 							</div>
 							<div class="mt-1 text-xs text-green-600 dark:text-green-300">
 								{selectedHomeAddress.display_name}
@@ -1843,9 +1844,10 @@
 								class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 							>
 								<div class="text-sm text-green-800 dark:text-green-200">
-									📍 Coordinates: {manualHomeCoordinates.coordinates.lat.toFixed(6)}, {manualHomeCoordinates.coordinates.lng.toFixed(
-										6
-									)}
+									📍 {t('common.coordinates', {
+										lat: manualHomeCoordinates.coordinates.lat.toFixed(6),
+										lng: manualHomeCoordinates.coordinates.lng.toFixed(6)
+									})}
 								</div>
 							</div>
 						{/if}
@@ -1975,27 +1977,29 @@
 			<div class="mb-6">
 				<div class="flex items-center gap-2">
 					<Globe class="text-muted-foreground h-5 w-5" />
-					<h2 class="text-foreground text-xl font-semibold">Public Profile</h2>
+					<h2 class="text-foreground text-xl font-semibold">
+						{t('accountSettings.publicProfile')}
+					</h2>
 				</div>
 				<p class="text-muted-foreground mt-1 text-sm">
-					Set a public username to share your travel journal with the world.
+					{t('accountSettings.publicProfileHint')}
 				</p>
 			</div>
 
 			<div>
 				<label for="username" class="text-foreground mb-1.5 block text-sm font-medium">
-					Username
+					{t('accountSettings.username')}
 				</label>
 				<input
 					id="username"
 					type="text"
 					bind:value={usernameInput}
 					oninput={onUsernameInput}
-					placeholder="e.g. bart"
+					placeholder={t('common.ui.usernameExample')}
 					class="focus:ring-primary border-border w-full rounded-md border bg-transparent px-3 py-2 text-sm focus:ring-2 focus:outline-none"
 				/>
 				<p class="text-muted-foreground mt-1 text-xs">
-					Lowercase letters, numbers, and hyphens. 3–30 characters.
+					{t('accountSettings.usernameRules')}
 				</p>
 				{#if !usernameInput.trim() && firstNameInput.trim()}
 					{@const suggested = firstNameInput
@@ -2012,25 +2016,29 @@
 							}}
 							class="text-primary mt-2 text-xs hover:underline"
 						>
-							Use "{suggested}" (from your name)
+							{t('accountSettings.useSuggestedUsername', { suggested })}
 						</button>
 					{/if}
 				{/if}
 				{#if usernameStatus === 'checking'}
 					<p class="text-muted-foreground mt-2 flex items-center gap-1 text-xs">
-						<Loader2 class="h-3 w-3 animate-spin" /> Checking availability...
+						<Loader2 class="h-3 w-3 animate-spin" />
+						{t('accountSettings.checkingAvailability')}
 					</p>
 				{:else if usernameStatus === 'available'}
 					<p class="mt-2 flex items-center gap-1 text-xs text-green-600 dark:text-green-400">
-						<Check class="h-3 w-3" /> Available
+						<Check class="h-3 w-3" />
+						{t('accountSettings.available')}
 					</p>
 				{:else if usernameStatus === 'taken'}
 					<p class="mt-2 flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
-						<X class="h-3 w-3" /> This username is already taken
+						<X class="h-3 w-3" />
+						{t('accountSettings.thisUsernameIsAlreadyTaken')}
 					</p>
 				{:else if usernameStatus === 'invalid'}
 					<p class="mt-2 flex items-center gap-1 text-xs text-red-600 dark:text-red-400">
-						<X class="h-3 w-3" /> Invalid format (lowercase, numbers, hyphens, 3–30 chars)
+						<X class="h-3 w-3" />
+						{t('accountSettings.usernameInvalidFormat')}
 					</p>
 				{/if}
 				{#if usernamePreview}
@@ -2063,7 +2071,9 @@
 
 			<!-- Cover photo -->
 			<div class="mt-6">
-				<span class="text-foreground mb-1.5 block text-sm font-medium"> Cover photo </span>
+				<span class="text-foreground mb-1.5 block text-sm font-medium">
+					{t('accountSettings.coverPhoto')}
+				</span>
 				<div class="border-border bg-muted overflow-hidden rounded-lg border">
 					{#if profileCoverUrl}
 						<PannableCover
@@ -2087,7 +2097,7 @@
 						/>
 					{:else}
 						<div class="text-muted-foreground flex h-32 items-center justify-center text-sm">
-							No cover photo
+							{t('accountSettings.noCoverPhoto')}
 						</div>
 					{/if}
 				</div>
@@ -2104,7 +2114,7 @@
 						onclick={() => coverFileInput?.click()}
 						class="border-border text-foreground hover:bg-muted rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors"
 					>
-						Upload cover
+						{t('accountSettings.uploadCover')}
 					</button>
 					{#if profileCoverUrl}
 						<button
@@ -2114,7 +2124,7 @@
 							}}
 							class="text-muted-foreground hover:text-destructive text-xs transition-colors"
 						>
-							Remove
+							{t('common.actions.remove')}
 						</button>
 					{/if}
 				</div>
@@ -2244,24 +2254,28 @@
 
 				<!-- Units -->
 				<div>
-					<span class="text-foreground mb-1.5 block text-sm font-medium">Distance units</span>
+					<span class="text-foreground mb-1.5 block text-sm font-medium"
+						>{t('accountSettings.distanceUnits')}</span
+					>
 					<select
 						bind:value={preferredUnit}
 						class="border-border focus:ring-primary rounded-md border bg-transparent px-3 py-2 text-sm focus:ring-2 focus:outline-none"
 					>
-						<option value="metric">Metric (km, m)</option>
-						<option value="imperial">Imperial (mi, ft)</option>
+						<option value="metric">{t('accountSettings.metricKmM')}</option>
+						<option value="imperial">{t('accountSettings.imperialMiFt')}</option>
 					</select>
 				</div>
 
 				<!-- Timezone -->
 				<div>
-					<span class="text-foreground mb-1.5 block text-sm font-medium">Timezone</span>
+					<span class="text-foreground mb-1.5 block text-sm font-medium"
+						>{t('accountSettings.timezone')}</span
+					>
 					<select
 						bind:value={preferredTimezone}
 						class="border-border focus:ring-primary rounded-md border bg-transparent px-3 py-2 text-sm focus:ring-2 focus:outline-none"
 					>
-						<option value="">Browser default</option>
+						<option value="">{t('accountSettings.browserDefault')}</option>
 						<option value="UTC">UTC</option>
 						<option value="Europe/Amsterdam">Europe/Amsterdam</option>
 						<option value="Europe/London">Europe/London</option>
@@ -2279,24 +2293,33 @@
 
 				<!-- Notifications -->
 				<div>
-					<span class="text-foreground mb-1.5 block text-sm font-medium">Notifications</span>
+					<span class="text-foreground mb-1.5 block text-sm font-medium"
+						>{t('accountSettings.notifications')}</span
+					>
 					<div class="flex items-start justify-between gap-4">
-						<span class="text-muted-foreground text-sm">Enable in-app notifications</span>
-						<Switch bind:checked={notificationsEnabled} label="Enable in-app notifications" />
+						<span class="text-muted-foreground text-sm"
+							>{t('accountSettings.enableInAppNotifications')}</span
+						>
+						<Switch
+							bind:checked={notificationsEnabled}
+							label={t('accountSettings.enableInAppNotifications')}
+						/>
 					</div>
 				</div>
 
 				<!-- Transport detection (Valhalla map matching) -->
 				<div>
 					<span class="text-foreground mb-1.5 block text-sm font-medium">
-						Transport Detection
+						{t('accountSettings.transportDetection')}
 					</span>
 					<div class="flex items-start justify-between gap-4">
 						<span class="text-muted-foreground text-sm">
-							Improve transport mode detection with map matching (sends movement segments to the
-							routing server)
+							{t('accountSettings.transportDetectionHint')}
 						</span>
-						<Switch bind:checked={valhallaEnabled} label="Transport Detection" />
+						<Switch
+							bind:checked={valhallaEnabled}
+							label={t('accountSettings.transportDetection')}
+						/>
 					</div>
 					<div class="mt-4 border-t pt-3">
 						<span class="text-sm font-medium">{t('accountSettings.disabledModesTitle')}</span>
@@ -2575,16 +2598,24 @@
 				<!-- Personal Rate Limit Configuration (show if personal key is configured or being entered) -->
 				{#if pexelsApiKeyConfigured || pexelsApiKeyInput.trim().length > 0}
 					<div class="border-border mt-4 space-y-2 border-t pt-4">
-						<h4 class="text-foreground text-sm font-medium">Personal Rate Limit</h4>
+						<h4 class="text-foreground text-sm font-medium">
+							{t('accountSettings.personalRateLimit')}
+						</h4>
 
 						<div class="flex items-center justify-between gap-4">
-							<span class="text-muted-foreground text-sm">Set custom rate limit</span>
-							<Switch bind:checked={pexelsRateLimitEnabled} label="Set custom rate limit" />
+							<span class="text-muted-foreground text-sm"
+								>{t('accountSettings.setCustomRateLimit')}</span
+							>
+							<Switch
+								bind:checked={pexelsRateLimitEnabled}
+								label={t('accountSettings.setCustomRateLimit')}
+							/>
 						</div>
 
 						{#if !pexelsRateLimitEnabled}
 							<p class="text-muted-foreground text-xs">
-								Using default: <span class="font-medium">200 requests/hour</span>
+								{t('accountSettings.usingDefault')}
+								<span class="font-medium">{t('accountSettings.defaultRateLimit')}</span>
 							</p>
 						{/if}
 
@@ -2599,10 +2630,10 @@
 										placeholder="200"
 										class="focus:border-primary focus:ring-primary dark:border-border dark:bg-muted dark:text-foreground w-24 rounded-md border border-gray-300 bg-white px-2 py-1 text-sm text-gray-900 focus:ring-1 focus:outline-none"
 									/>
-									<span class="text-muted-foreground text-sm">requests per hour</span>
+									<span class="text-muted-foreground text-sm">{t('common.requestsPerHour')}</span>
 								</div>
 								<p class="text-muted-foreground text-xs">
-									Pexels free tier: 200/hour. Paid plans offer higher limits.
+									{t('accountSettings.pexelsTierHint')}
 								</p>
 							</div>
 						{/if}
@@ -2876,7 +2907,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<!-- Modal Box -->
 		<div
@@ -2977,9 +3008,10 @@
 							class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 						>
 							<div class="text-sm text-green-800 dark:text-green-200">
-								📍 Coordinates: {selectedExclusionAddress.coordinates.lat.toFixed(6)}, {selectedExclusionAddress.coordinates.lng.toFixed(
-									6
-								)}
+								📍 {t('common.coordinates', {
+									lat: selectedExclusionAddress.coordinates.lat.toFixed(6),
+									lng: selectedExclusionAddress.coordinates.lng.toFixed(6)
+								})}
 							</div>
 							<div class="mt-1 text-xs text-green-600 dark:text-green-300">
 								{selectedExclusionAddress.display_name}
@@ -3020,7 +3052,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<!-- Modal Box -->
 		<div
@@ -3121,9 +3153,10 @@
 							class="mt-2 rounded-md border border-green-200 bg-green-50 p-2 dark:border-green-800 dark:bg-green-900/20"
 						>
 							<div class="text-sm text-green-800 dark:text-green-200">
-								📍 Coordinates: {selectedEditExclusionAddress.coordinates.lat.toFixed(6)}, {selectedEditExclusionAddress.coordinates.lng.toFixed(
-									6
-								)}
+								📍 {t('common.coordinates', {
+									lat: selectedEditExclusionAddress.coordinates.lat.toFixed(6),
+									lng: selectedEditExclusionAddress.coordinates.lng.toFixed(6)
+								})}
 							</div>
 							<div class="mt-1 text-xs text-green-600 dark:text-green-300">
 								{selectedEditExclusionAddress.display_name}

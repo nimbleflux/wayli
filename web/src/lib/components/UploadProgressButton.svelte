@@ -62,7 +62,7 @@
 					{#if activeUploads.length === 1}
 						{activeUploads[0].fileName}
 					{:else}
-						{activeUploads.length} files
+						{t('common.fileCount', { count: activeUploads.length })}
 					{/if}
 				</span>
 				<span class="text-muted-foreground shrink-0 text-xs font-medium tabular-nums">

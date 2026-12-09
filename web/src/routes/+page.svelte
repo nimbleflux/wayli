@@ -348,7 +348,7 @@
 </script>
 
 <svelte:head>
-	<title>Wayli · Travel Stories</title>
+	<title>{t('landing.pageTitle')}</title>
 </svelte:head>
 
 {#if pageMode === 'loading'}
@@ -582,7 +582,7 @@
 										})}
 									</div>
 									<h3 class="text-foreground mb-1 font-bold">
-										{entry.title || entry.trip_title || 'Untitled'}
+										{entry.title || entry.trip_title || t('common.untitled')}
 									</h3>
 									{#if entry.body}
 										<p class="text-muted-foreground line-clamp-3 text-sm">

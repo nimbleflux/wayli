@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { Loader2 } from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	// Props
 	let {
@@ -129,7 +132,7 @@
 						class="hover:bg-muted block w-full px-2.5 py-1.5 text-left text-xs"
 					>
 						<div class="text-foreground truncate font-medium">
-							{feat.properties?.name ?? feat.properties?.label ?? 'Unnamed'}
+							{feat.properties?.name ?? feat.properties?.label ?? t('common.unnamed')}
 						</div>
 						{#if feat.properties?.label && feat.properties?.name && feat.properties.label !== feat.properties.name}
 							<div class="text-muted-foreground truncate text-xs">

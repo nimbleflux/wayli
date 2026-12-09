@@ -491,7 +491,7 @@
 					type="button"
 					class="text-muted-foreground hover:bg-muted hover:text-muted-foreground rounded-lg p-2 transition-colors"
 					onclick={handleClose}
-					aria-label="Close modal"
+					aria-label={t('common.ui.closeModal')}
 				>
 					<X class="h-5 w-5" />
 				</button>
@@ -503,7 +503,7 @@
 					<div class="mb-3">
 						{#if !indeterminate}
 							<div class="mb-1 flex items-center justify-between text-sm">
-								<span class="text-muted-foreground">Progress</span>
+								<span class="text-muted-foreground">{t('jobProgress.progress')}</span>
 								<span class="text-foreground font-medium">{displayJob.progress_percent || 0}%</span>
 							</div>
 						{/if}
@@ -525,7 +525,7 @@
 					{#if eta && !indeterminate}
 						<p class="text-muted-foreground text-sm">{eta}</p>
 					{:else if !indeterminate}
-						<p class="text-muted-foreground text-sm">Determining ETA...</p>
+						<p class="text-muted-foreground text-sm">{t('jobProgress.determiningEta')}</p>
 					{/if}
 					{#if displayJob.progress_message}
 						<p class="text-muted-foreground mt-1 text-sm">
@@ -543,20 +543,22 @@
 						{isCancelling ? t('jobProgress.cancelling') : t('jobProgress.cancelJob')}
 					</button>
 				{:else if displayJob.status === 'completed'}
-					<p class="text-sm text-green-600 dark:text-green-400">Job completed successfully.</p>
+					<p class="text-sm text-green-600 dark:text-green-400">
+						{t('jobProgress.jobCompletedSuccessfully')}
+					</p>
 				{:else if displayJob.status === 'failed'}
 					<p class="text-sm text-red-600 dark:text-red-400">
-						{displayJob.error || 'Job failed. Check logs for details.'}
+						{displayJob.error || t('jobProgress.jobFailed')}
 					</p>
 				{:else if displayJob.status === 'cancelled'}
-					<p class="text-muted-foreground text-sm">Job was cancelled.</p>
+					<p class="text-muted-foreground text-sm">{t('jobProgress.jobWasCancelled')}</p>
 				{/if}
 			</div>
 
 			<!-- Logs Section -->
 			<div class="p-6">
 				<div class="mb-3 flex items-center justify-between">
-					<h3 class="text-foreground text-sm font-medium">Execution Logs</h3>
+					<h3 class="text-foreground text-sm font-medium">{t('jobProgress.executionLogs')}</h3>
 
 					<!-- Log Level Selector -->
 					<div class="level-dropdown relative">
@@ -599,7 +601,7 @@
 				>
 					{#if isLoadingLogs}
 						<div class="text-muted-foreground flex h-full items-center justify-center">
-							Loading logs...
+							{t('jobProgress.loadingLogs')}
 						</div>
 					{:else if logsError}
 						<div
@@ -612,12 +614,10 @@
 							class="text-muted-foreground flex h-full flex-col items-center justify-center gap-1 text-center text-sm"
 						>
 							{#if hasBackfilled}
-								<span>No historical logs were recorded for this job.</span>
-								<span class="text-xs opacity-70"
-									>Logs are only captured while the job is running.</span
-								>
+								<span>{t('jobProgress.noHistoricalLogs')}</span>
+								<span class="text-xs opacity-70">{t('jobProgress.logsOnlyWhileRunning')}</span>
 							{:else}
-								<span>No logs available</span>
+								<span>{t('jobProgress.noLogsAvailable')}</span>
 							{/if}
 						</div>
 					{:else}
@@ -649,7 +649,7 @@
 							}
 						}}
 					>
-						Scroll to bottom
+						{t('jobProgress.scrollToBottom')}
 					</button>
 				{/if}
 			</div>

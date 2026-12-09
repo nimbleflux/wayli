@@ -134,8 +134,8 @@ describe('AddressSearch Component', () => {
 		await fireEvent.input(input, { target: { value: '123 Main St' } });
 		expect(input.value).toBe('123 Main St');
 
-		// Click clear button
-		const clearButton = getByLabelText('Clear address');
+		// Click clear button (the i18n mock answers with the key)
+		const clearButton = getByLabelText('common.ui.clearAddress');
 		await fireEvent.click(clearButton);
 
 		expect(input.value).toBe('');

@@ -1109,9 +1109,12 @@
 					{t('common.navigation.wantToVisit')}
 				</h1>
 				<p class="text-muted-foreground text-sm">
-					{places.length}
-					{places.length === 1 ? 'place' : 'places'}
-					{#if favoritePlaces.length > 0}· {favoritePlaces.length} favorited{/if}
+					{places.length === 1
+						? t('wantToVisit.placeCount.one', { count: places.length })
+						: t('wantToVisit.placeCount.other', { count: places.length })}
+					{#if favoritePlaces.length > 0}· {t('wantToVisit.favoritedCount', {
+							count: favoritePlaces.length
+						})}{/if}
 				</p>
 			</div>
 		</div>
@@ -1122,27 +1125,27 @@
 				class="border-border text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors"
 			>
 				<MapPin class="h-4 w-4" />
-				{mapExpanded ? 'Hide Map' : 'Show Map'}
+				{mapExpanded ? t('wantToVisit.hideMap') : t('wantToVisit.showMap')}
 			</button>
 			<select
 				bind:value={sortBy}
 				class="border-border min-w-[7rem] flex-1 rounded-lg border bg-transparent px-2 py-2 text-sm sm:flex-none"
-				title="Sort by"
+				title={t('common.ui.sortBy')}
 			>
-				<option value="date">Recent</option>
+				<option value="date">{t('wantToVisit.recent')}</option>
 				<option value="title">A–Z</option>
-				<option value="type">Type</option>
-				<option value="rating">Rating</option>
+				<option value="type">{t('wantToVisit.type')}</option>
+				<option value="rating">{t('wantToVisit.rating')}</option>
 			</select>
 			<select
 				bind:value={groupBy}
 				class="border-border min-w-[7rem] flex-1 rounded-lg border bg-transparent px-2 py-2 text-sm sm:flex-none"
-				title="Group by"
+				title={t('common.ui.groupBy')}
 			>
-				<option value="none">No grouping</option>
-				<option value="city">By city</option>
-				<option value="country">By country</option>
-				<option value="type">By type</option>
+				<option value="none">{t('wantToVisit.noGrouping')}</option>
+				<option value="city">{t('wantToVisit.byCity')}</option>
+				<option value="country">{t('wantToVisit.byCountry')}</option>
+				<option value="type">{t('wantToVisit.byType')}</option>
 			</select>
 			<button
 				class="bg-primary hover:bg-primary/90 flex inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-white transition-colors sm:w-auto"
@@ -1362,7 +1365,11 @@
 						<legend class="text-muted-foreground mb-1 block text-sm font-medium"
 							>{t('wantToVisit.type')}</legend
 						>
-						<div class="flex flex-wrap gap-2" role="group" aria-label="Place type selection">
+						<div
+							class="flex flex-wrap gap-2"
+							role="group"
+							aria-label={t('common.ui.placeTypeSelection')}
+						>
 							{#each markerTypes as marker (marker.id)}
 								<button
 									type="button"
@@ -1388,7 +1395,11 @@
 						<legend class="text-muted-foreground mb-1 block text-sm font-medium"
 							>{t('wantToVisit.markerColor')}</legend
 						>
-						<div class="flex flex-wrap gap-1" role="group" aria-label="Marker color selection">
+						<div
+							class="flex flex-wrap gap-1"
+							role="group"
+							aria-label={t('common.ui.markerColorSelection')}
+						>
 							{#each markerColors as color (color)}
 								<button
 									type="button"
@@ -1601,7 +1612,11 @@
 						<legend class="text-muted-foreground mb-1 block text-sm font-medium"
 							>{t('wantToVisit.type')}</legend
 						>
-						<div class="flex flex-wrap gap-2" role="group" aria-label="Place type selection">
+						<div
+							class="flex flex-wrap gap-2"
+							role="group"
+							aria-label={t('common.ui.placeTypeSelection')}
+						>
 							{#each markerTypes as marker (marker.id)}
 								<button
 									type="button"
@@ -1627,7 +1642,11 @@
 						<legend class="text-muted-foreground mb-1 block text-sm font-medium"
 							>{t('wantToVisit.markerColor')}</legend
 						>
-						<div class="flex flex-wrap gap-1" role="group" aria-label="Marker color selection">
+						<div
+							class="flex flex-wrap gap-1"
+							role="group"
+							aria-label={t('common.ui.markerColorSelection')}
+						>
 							{#each markerColors as color (color)}
 								<button
 									type="button"
@@ -1830,7 +1849,7 @@
 					class="text-foreground flex items-center gap-2 text-sm font-bold tracking-wide uppercase"
 				>
 					<Heart class="h-4 w-4 fill-red-500 text-red-500" />
-					Shortlist ({favoritePlaces.length})
+					{t('wantToVisit.shortlistCount', { count: favoritePlaces.length })}
 				</h2>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 					{#each favoritePlaces.slice(0, 8) as place (place.id)}
@@ -1975,7 +1994,9 @@
 					onclick={() => (visiblePlacesCount += PLACES_PER_PAGE)}
 					class="border-border text-foreground hover:bg-muted rounded-lg border px-6 py-2 text-sm font-medium transition-colors"
 				>
-					Load more places ({filteredPlaces.length - visiblePlacesCount} remaining)
+					{t('wantToVisit.loadMoreRemaining', {
+						count: filteredPlaces.length - visiblePlacesCount
+					})}
 				</button>
 			</div>
 		{/if}

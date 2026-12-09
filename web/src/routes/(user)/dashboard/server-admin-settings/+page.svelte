@@ -1828,7 +1828,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<div
 			class="bg-card relative w-full max-w-lg rounded-xl p-8 shadow-2xl"
@@ -1841,13 +1841,15 @@
 			<!-- Modal Header -->
 			<div class="mb-6 flex items-start justify-between">
 				<div>
-					<h2 id="add-user-modal-title" class="text-foreground text-2xl font-bold">Add New User</h2>
-					<p class="text-muted-foreground">Create a new user account.</p>
+					<h2 id="add-user-modal-title" class="text-foreground text-2xl font-bold">
+						{t('serverAdmin.addNewUserModal')}
+					</h2>
+					<p class="text-muted-foreground">{t('serverAdmin.createNewUserDescription')}</p>
 				</div>
 				<button
 					onclick={handleCloseAddUserModal}
 					class="text-muted-foreground hover:bg-muted dark:hover:bg-muted rounded-full p-1 transition-colors"
-					aria-label="Close modal"
+					aria-label={t('common.ui.closeModal')}
 				>
 					<X class="h-6 w-6" />
 				</button>
@@ -1859,7 +1861,8 @@
 					<div>
 						<label
 							for="newUserFirstName"
-							class="text-muted-foreground mb-1 block text-sm font-medium">First Name *</label
+							class="text-muted-foreground mb-1 block text-sm font-medium"
+							>{t('serverAdmin.firstName')}</label
 						>
 						<div class="relative">
 							<UserIcon
@@ -1879,7 +1882,8 @@
 					<div>
 						<label
 							for="newUserLastName"
-							class="text-muted-foreground mb-1 block text-sm font-medium">Last Name *</label
+							class="text-muted-foreground mb-1 block text-sm font-medium"
+							>{t('serverAdmin.lastName')}</label
 						>
 						<div class="relative">
 							<UserIcon
@@ -1899,7 +1903,7 @@
 
 				<div>
 					<label for="newUserEmail" class="text-muted-foreground mb-1 block text-sm font-medium"
-						>Email Address *</label
+						>{t('serverAdmin.emailAddress')}</label
 					>
 					<div class="relative">
 						<Mail class="text-muted-foreground absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
@@ -1918,7 +1922,8 @@
 					<div>
 						<label
 							for="newUserPassword"
-							class="text-muted-foreground mb-1 block text-sm font-medium">Password *</label
+							class="text-muted-foreground mb-1 block text-sm font-medium"
+							>{t('serverAdmin.password')}</label
 						>
 						<div class="relative">
 							<Lock
@@ -1938,7 +1943,8 @@
 					<div>
 						<label
 							for="newUserConfirmPassword"
-							class="text-muted-foreground mb-1 block text-sm font-medium">Confirm Password *</label
+							class="text-muted-foreground mb-1 block text-sm font-medium"
+							>{t('serverAdmin.confirmPassword')}</label
 						>
 						<div class="relative">
 							<Lock
@@ -1957,7 +1963,9 @@
 				</div>
 
 				<div>
-					<span class="text-muted-foreground mb-2 block text-sm font-medium">Role</span>
+					<span class="text-muted-foreground mb-2 block text-sm font-medium"
+						>{t('common.fields.role')}</span
+					>
 					<RoleSelector bind:role={newUserRole} />
 				</div>
 			</div>
@@ -1968,13 +1976,13 @@
 					onclick={handleCloseAddUserModal}
 					class="dark:text-muted-foreground hover:bg-muted rounded-lg px-5 py-2.5 text-sm font-medium text-gray-700"
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					onclick={handleAddUser}
 					class="bg-primary hover:bg-primary/90 rounded-lg px-5 py-2.5 text-sm font-medium text-white"
 				>
-					Add User
+					{t('serverAdmin.addUser')}
 				</button>
 			</div>
 		</div>
@@ -1993,7 +2001,7 @@
 		}}
 		role="button"
 		tabindex="0"
-		aria-label="Close modal"
+		aria-label={t('common.ui.closeModal')}
 	>
 		<div
 			class="bg-card relative w-full max-w-md rounded-lg p-6 shadow-xl"
@@ -2013,10 +2021,10 @@
 				</div>
 				<div>
 					<h3 id="delete-user-modal-title" class="text-foreground text-lg font-medium">
-						Delete User
+						{t('serverAdmin.deleteUserModal')}
 					</h3>
 					<p id="delete-user-modal-description" class="text-muted-foreground text-sm">
-						Are you sure you want to delete this user? This action cannot be undone.
+						{t('serverAdmin.deleteUserConfirmation')}
 					</p>
 				</div>
 			</div>
@@ -2038,14 +2046,14 @@
 					onclick={handleCloseDeleteConfirm}
 					class="dark:text-muted-foreground hover:bg-muted cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-gray-700"
 				>
-					Cancel
+					{t('common.actions.cancel')}
 				</button>
 				<button
 					type="button"
 					onclick={handleConfirmDelete}
 					class="cursor-pointer rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
 				>
-					Delete User
+					{t('serverAdmin.deleteUserModal')}
 				</button>
 			</div>
 		</div>
@@ -2060,7 +2068,7 @@
 				<Settings class="text-primary h-6 w-6" />
 				<div>
 					<h1 class="text-foreground text-xl font-bold">{t('serverAdmin.title')}</h1>
-					<p class="text-muted-foreground text-sm">Server configuration and administration</p>
+					<p class="text-muted-foreground text-sm">{t('serverAdmin.subtitle')}</p>
 				</div>
 			</div>
 			<button
@@ -2071,10 +2079,10 @@
 			>
 				{#if isSavingAll}
 					<Loader2 class="h-4 w-4 animate-spin" />
-					Saving…
+					{t('common.actions.saving')}
 				{:else}
 					<Save class="h-4 w-4" />
-					Save all
+					{t('common.saveAll')}
 				{/if}
 			</button>
 		</div>
@@ -2113,11 +2121,11 @@
 				class="border-border dark:border-border dark:bg-card mb-8 rounded-xl border bg-white p-6"
 			>
 				<div class="mb-4">
-					<h2 class="text-foreground text-xl font-semibold">User Management</h2>
+					<h2 class="text-foreground text-xl font-semibold">{t('serverAdmin.userManagement')}</h2>
 					<p class="text-muted-foreground mt-1 text-sm">
-						Manage users and their permissions. Total users: {pagination.total}
+						{t('serverAdmin.userManagementDescription', { count: pagination.total })}
 						{#if searchQuery}
-							(Showing {users.length} filtered results)
+							{t('serverAdmin.showingFiltered', { count: users.length })}
 						{/if}
 					</p>
 				</div>
@@ -2138,10 +2146,10 @@
 						</div>
 						<!-- Items per page selector -->
 						<select bind:value={itemsPerPage} onchange={handleItemsPerPageChange} class="w-full">
-							<option value={5}>5 per page</option>
-							<option value={10}>10 per page</option>
-							<option value={25}>25 per page</option>
-							<option value={50}>50 per page</option>
+							<option value={5}>{t('common.pagination.perPage5')}</option>
+							<option value={10}>{t('common.pagination.perPage10')}</option>
+							<option value={25}>{t('common.pagination.perPage25')}</option>
+							<option value={50}>{t('common.pagination.perPage50')}</option>
 						</select>
 					</div>
 					<button
@@ -2149,7 +2157,7 @@
 						onclick={() => (showAddUserModal = true)}
 					>
 						<UserPlus class="h-4 w-4" />
-						Add User
+						{t('serverAdmin.addUser')}
 					</button>
 				</div>
 
@@ -2159,11 +2167,13 @@
 					{#if users.length === 0}
 						<div class="py-8 text-center">
 							<UserIcon class="text-muted-foreground mx-auto h-12 w-12" />
-							<h3 class="text-foreground mt-2 text-sm font-medium">No users found</h3>
+							<h3 class="text-foreground mt-2 text-sm font-medium">
+								{t('serverAdmin.noUsersFound')}
+							</h3>
 							<p class="text-muted-foreground mt-1 text-sm">
 								{searchQuery
-									? 'Try adjusting your search terms.'
-									: 'No users have been created yet.'}
+									? t('common.pagination.tryAdjustingSearch')
+									: t('serverAdmin.noUsersYet')}
 							</p>
 						</div>
 					{:else}
@@ -2174,28 +2184,28 @@
 										scope="col"
 										class="text-muted-foreground px-6 py-3 text-left text-xs font-medium tracking-wider uppercase"
 									>
-										User
+										{t('common.roles.user')}
 									</th>
 									<th
 										scope="col"
 										class="text-muted-foreground px-6 py-3 text-left text-xs font-medium tracking-wider uppercase"
 									>
-										Role
+										{t('common.fields.role')}
 									</th>
 									<th
 										scope="col"
 										class="text-muted-foreground px-6 py-3 text-left text-xs font-medium tracking-wider uppercase"
 									>
-										Created
+										{t('common.status.created')}
 									</th>
 									<th
 										scope="col"
 										class="text-muted-foreground px-6 py-3 text-left text-xs font-medium tracking-wider uppercase"
 									>
-										Status
+										{t('common.fields.status')}
 									</th>
 									<th scope="col" class="relative px-6 py-3">
-										<span class="sr-only">Actions</span>
+										<span class="sr-only">{t('common.actionsLabel')}</span>
 									</th>
 								</tr>
 							</thead>
@@ -2220,21 +2230,21 @@
 													? 'bg-green-100 text-green-800 dark:bg-green-900/20 dark:text-green-400'
 													: 'dark:bg-background/20 dark:text-muted-foreground bg-gray-100 text-gray-800'}"
 											>
-												{user.role === 'admin' ? 'Admin' : 'User'}
+												{user.role === 'admin' ? t('common.roles.admin') : t('common.roles.user')}
 											</span>
 										</td>
 										<td class="text-muted-foreground px-6 py-4 text-sm whitespace-nowrap">
 											{formatDate(user.created_at)}
 										</td>
 										<td class="text-muted-foreground px-6 py-4 text-sm whitespace-nowrap">
-											Active
+											{t('common.status.active')}
 										</td>
 										<td class="px-6 py-4 text-right text-sm font-medium whitespace-nowrap">
 											<div class="flex items-center justify-end gap-2">
 												<button
 													class="text-muted-foreground hover:bg-muted hover:text-muted-foreground cursor-pointer rounded p-1"
 													onclick={() => handleEditUser(user)}
-													title="Edit user"
+													title={t('serverAdmin.editUser')}
 												>
 													<Edit class="h-4 w-4" />
 												</button>
@@ -2248,7 +2258,7 @@
 												<button
 													class="text-muted-foreground cursor-pointer rounded p-1 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-900/20 dark:hover:text-red-400"
 													onclick={() => handleDeleteUser(user)}
-													title="Delete user"
+													title={t('serverAdmin.deleteUserModal')}
 												>
 													<Trash2 class="h-4 w-4" />
 												</button>
@@ -2267,10 +2277,11 @@
 								<div class="flex items-center justify-between">
 									<div class="text-muted-foreground flex items-center text-sm">
 										<span>
-											Showing {(pagination.page - 1) * pagination.limit + 1} to {Math.min(
-												pagination.page * pagination.limit,
-												pagination.total
-											)} of {pagination.total} results
+											{t('common.pagination.showingResults', {
+												start: (pagination.page - 1) * pagination.limit + 1,
+												end: Math.min(pagination.page * pagination.limit, pagination.total),
+												total: pagination.total
+											})}
 										</span>
 									</div>
 									<div class="flex items-center space-x-2">
@@ -2280,7 +2291,7 @@
 											disabled={!pagination.hasPrev}
 											class="text-muted-foreground hover:bg-muted relative inline-flex items-center rounded-md px-2 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
 										>
-											<span class="sr-only">Previous</span>
+											<span class="sr-only">{t('common.actions.previous')}</span>
 											<ChevronLeft class="h-5 w-5" />
 										</button>
 
@@ -2303,7 +2314,7 @@
 											disabled={!pagination.hasNext}
 											class="text-muted-foreground hover:bg-muted relative inline-flex items-center rounded-md px-2 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50"
 										>
-											<span class="sr-only">Next</span>
+											<span class="sr-only">{t('common.actions.next')}</span>
 											<ChevronRight class="h-5 w-5" />
 										</button>
 									</div>
@@ -2398,18 +2409,18 @@
 						<div>
 							<div class="flex items-center justify-between">
 								<span class="text-muted-foreground block text-sm font-medium">
-									Enable Pexels API Rate Limit
+									{t('serverAdmin.enablePexelsAPIRateLimit')}
 								</span>
 								<Switch
 									bind:checked={pexelsRateLimitEnabled}
-									label="Enable Pexels API Rate Limit"
+									label={t('serverAdmin.enablePexelsAPIRateLimit')}
 								/>
 							</div>
 							<p class="text-muted-foreground mt-1 text-xs">
 								{#if pexelsRateLimitEnabled}
-									Rate limiting is enabled. Configure the limit below.
+									{t('serverAdmin.rateLimitingEnabled')}
 								{:else}
-									Rate limiting is disabled (unlimited). Requires Pexels API approval.
+									{t('serverAdmin.rateLimitingDisabled')}
 								{/if}
 							</p>
 
@@ -2419,7 +2430,7 @@
 										for="pexelsRateLimit"
 										class="text-muted-foreground block text-sm font-medium"
 									>
-										Requests per hour
+										{t('serverAdmin.requestsPerHour')}
 									</label>
 									<Input
 										type="number"
@@ -2431,7 +2442,7 @@
 										placeholder={t('serverAdmin.rateLimitPlaceholder')}
 									/>
 									<p class="text-muted-foreground mt-1 text-xs">
-										Default: 200 (Pexels free tier limit)
+										{t('serverAdmin.pexelsRateLimitDefault')}
 									</p>
 								</div>
 							{/if}
@@ -2439,7 +2450,7 @@
 
 						<div>
 							<label for="peliasEndpoint" class="text-muted-foreground block text-sm font-medium">
-								Pelias Geocoding Endpoint
+								{t('serverAdmin.peliasGeocodingEndpoint')}
 							</label>
 							<Input
 								type="url"
@@ -2451,13 +2462,13 @@
 								required
 							/>
 							<p class="text-muted-foreground mt-1 text-xs">
-								Geocoding service URL for address lookups and reverse geocoding
+								{t('serverAdmin.peliasEndpointDescription')}
 							</p>
 						</div>
 
 						<div>
 							<label for="valhallaEndpoint" class="text-muted-foreground block text-sm font-medium">
-								Valhalla Routing Endpoint
+								{t('serverAdmin.valhallaRoutingEndpoint')}
 							</label>
 							<Input
 								type="url"
@@ -2468,21 +2479,20 @@
 								pattern="https?://.+"
 							/>
 							<p class="text-muted-foreground mt-1 text-xs">
-								Routing service URL for map-matching transport detection (used when a user enables
-								it in their preferences)
+								{t('serverAdmin.valhallaEndpointDescription')}
 							</p>
 						</div>
 
 						<div class="rounded-md border p-3">
 							<div class="flex items-center justify-between">
 								<label for="immichEnabled" class="block text-sm font-medium">
-									Immich Photo Integration
+									{t('serverAdmin.immichPhotoIntegration')}
 								</label>
 								<Switch bind:checked={immichEnabled} />
 							</div>
 							<div class="mt-3">
 								<label for="immichEndpoint" class="text-muted-foreground block text-sm font-medium">
-									Default Immich Endpoint
+									{t('serverAdmin.defaultImmichEndpoint')}
 								</label>
 								<Input
 									type="url"
@@ -2493,8 +2503,7 @@
 									pattern="https?://.+"
 								/>
 								<p class="text-muted-foreground mt-1 text-xs">
-									Default Immich instance URL offered to users on the Connections page (users can
-									enter their own). The integration is hidden from all users while disabled.
+									{t('serverAdmin.immichDefaultEndpointDescription')}
 								</p>
 							</div>
 						</div>
@@ -3127,9 +3136,9 @@
 					<div class="mb-4 flex items-center gap-3">
 						<BookOpen class="text-primary h-6 w-6" />
 						<div>
-							<h2 class="text-foreground text-xl font-semibold">Landing Page</h2>
+							<h2 class="text-foreground text-xl font-semibold">{t('serverAdmin.landingPage')}</h2>
 							<p class="text-muted-foreground mt-1 text-sm">
-								Select a user whose public travel journal is shown when visitors land on the site.
+								{t('serverAdmin.landingSelectUser')}
 							</p>
 						</div>
 					</div>
@@ -3137,19 +3146,18 @@
 					<div class="space-y-4">
 						{#if usersWithUsernames.length === 0}
 							<p class="bg-muted text-muted-foreground rounded-lg p-3 text-sm">
-								No users have set a public username yet. Users can set one in their Account Settings
-								under "Public Profile".
+								{t('serverAdmin.landingNoUsernames')}
 							</p>
 						{:else}
 							<label class="block">
 								<span class="text-foreground mb-1.5 block text-sm font-medium"
-									>Show this user's blog</span
+									>{t('serverAdmin.showUserBlog')}</span
 								>
 								<select
 									bind:value={landingRedirectUsername}
 									class="border-border focus:ring-primary w-full max-w-md rounded-md border bg-transparent px-3 py-2 text-sm focus:ring-2 focus:outline-none"
 								>
-									<option value="">Default landing page (no redirect)</option>
+									<option value="">{t('serverAdmin.defaultLanding')}</option>
 									{#each usersWithUsernames as user (user.id)}
 										<option value={user.username}>
 											{user.full_name || user.username} (@{user.username})
@@ -3157,7 +3165,8 @@
 									{/each}
 								</select>
 								<p class="text-muted-foreground mt-1 text-xs">
-									Visitors will be redirected to <code class="bg-muted rounded px-1"
+									{t('serverAdmin.visitorsWillBeRedirectedTo')}
+									<code class="bg-muted rounded px-1"
 										>/u/{landingRedirectUsername || 'username'}</code
 									>
 								</p>
@@ -3170,7 +3179,7 @@
 							disabled={isSavingLandingRedirect || usersWithUsernames.length === 0}
 							class="bg-primary hover:bg-primary/90 text-primary-foreground rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
 						>
-							{isSavingLandingRedirect ? 'Saving...' : 'Save'}
+							{isSavingLandingRedirect ? t('common.actions.saving') : t('common.actions.save')}
 						</button>
 					</div>
 				</div>
@@ -3179,22 +3188,23 @@
 				<div class="border-border dark:border-border dark:bg-card rounded-xl border bg-white p-6">
 					<div class="mb-4 flex items-center gap-3">
 						<div>
-							<h2 class="text-foreground text-xl font-semibold">Community Hub</h2>
+							<h2 class="text-foreground text-xl font-semibold">{t('serverAdmin.communityHub')}</h2>
 							<p class="text-muted-foreground mt-1 text-sm">
-								Configure the landing page for this instance.
+								{t('serverAdmin.communityHubIntro')}
 							</p>
 						</div>
 					</div>
 					<div class="space-y-4">
 						<div class="flex items-start justify-between gap-4">
 							<div>
-								<span class="text-foreground text-sm font-medium">Enable community hub</span>
+								<span class="text-foreground text-sm font-medium"
+									>{t('serverAdmin.enableCommunityHub')}</span
+								>
 								<p class="text-muted-foreground text-xs">
-									When enabled, the landing page shows public stories from all users. When disabled,
-									it redirects to the configured user's blog (or shows a sign-in page).
+									{t('serverAdmin.communityHubDescription')}
 								</p>
 							</div>
-							<Switch bind:checked={communityEnabled} label="Enable community hub" />
+							<Switch bind:checked={communityEnabled} label={t('serverAdmin.enableCommunityHub')} />
 						</div>
 						<button
 							type="button"
@@ -3815,11 +3825,11 @@
 										<label class="mt-1.5 flex items-center gap-2">
 											<Switch
 												bind:checked={reprocessTransportModes}
-												label="Full re-run (re-analyze all history)"
+												label={t('common.ui.fullReRunReAnalyzeAllHistory')}
 												size="sm"
 											/>
 											<span class="text-muted-foreground text-xs">
-												Full re-run — re-analyze all history (up to 3 years), ignoring watermarks
+												{t('serverAdmin.fullReRunDescription')}
 											</span>
 										</label>
 									</div>
@@ -3843,11 +3853,11 @@
 										<MapPin class="h-5 w-5" />
 									</div>
 									<div class="min-w-0 flex-1">
-										<span class="text-foreground text-sm font-medium"> Generate Trip Routes </span>
+										<span class="text-foreground text-sm font-medium">
+											{t('serverAdmin.generateTripRoutes')}
+										</span>
 										<p class="text-muted-foreground mt-0.5 text-xs">
-											Snap the trips of users who enabled the Road-Snapped Routes beta in their
-											account settings to the road network via Valhalla (read-only on location data;
-											privacy zones clipped).
+											{t('serverAdmin.tripRoutesDescription')}
 										</p>
 									</div>
 									<button
@@ -4070,8 +4080,10 @@
 	<div class="flex h-64 items-center justify-center">
 		<div class="text-center">
 			<Settings class="text-muted-foreground mx-auto mb-4 h-12 w-12" />
-			<h2 class="text-foreground mb-2 text-xl font-semibold">Access Denied</h2>
-			<p class="text-muted-foreground">You don't have permission to access this page.</p>
+			<h2 class="text-foreground mb-2 text-xl font-semibold">
+				{t('common.permissions.accessDenied')}
+			</h2>
+			<p class="text-muted-foreground">{t('common.permissions.noPermission')}</p>
 		</div>
 	</div>
 {/if}

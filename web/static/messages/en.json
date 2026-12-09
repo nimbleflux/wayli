@@ -150,7 +150,89 @@
     "undo": "Undo",
     "startDate": "Start date",
     "endDate": "End date",
-    "endDateOptional": "End date (optional)"
+    "endDateOptional": "End date (optional)",
+    "fileCount": "{count} files",
+    "toggle": "Toggle",
+    "unexpectedError": "An unexpected error occurred. Please try again.",
+    "entriesCount": "{count} entries",
+    "untitled": "Untitled",
+    "coordinates": "Coordinates: {lat}, {lng}",
+    "error": "Error:",
+    "errorDetails": "Error Details",
+    "errorBoundaryMessage": "We're sorry, but something went wrong. Please try again or contact support if the problem persists.",
+    "actionsLabel": "Actions",
+    "searching": "Searching...",
+    "backToDashboard": "Back to dashboard",
+    "requestsPerHour": "requests per hour",
+    "saveAll": "Save all",
+    "ui": {
+      "mobileOverlay": "Mobile overlay",
+      "addPhotosToThisBlock": "Add photos to this block",
+      "setAsCover": "Set as cover",
+      "setAsCoverPhoto": "Set as cover photo",
+      "storyPlaceholder": "Write this part of the story in markdown...",
+      "removeBlock": "Remove block",
+      "moveBlockDown": "Move block down",
+      "moveBlockUp": "Move block up",
+      "nextPhoto": "Next photo",
+      "previousPhoto": "Previous photo",
+      "postComment": "Post comment",
+      "comment": "Comment...",
+      "deleteComment": "Delete comment",
+      "resetErrorState": "Reset error state",
+      "retryLoading": "Retry loading",
+      "addPhotoInText": "Add photo in text",
+      "link": "Link",
+      "heading": "Heading",
+      "italic": "Italic",
+      "bold": "Bold",
+      "closeNotifications": "Close notifications",
+      "deletePhoto": "Delete photo",
+      "photoDragToReorder": "Photo. Drag to reorder.",
+      "closeModal": "Close modal",
+      "copySecret": "Copy secret",
+      "qrCodeAlt": "2FA QR Code",
+      "closeMenu": "Close menu",
+      "closeSharePanel": "Close share panel",
+      "transportModeShareByDistance": "Transport mode share by distance",
+      "speedDistribution": "Speed distribution",
+      "timeOfDayDistribution": "Time of day distribution",
+      "activityCalendarDistancePerDay": "Activity calendar (distance per day)",
+      "refreshActivityData": "Refresh activity data",
+      "viewOnMap": "View on map",
+      "viewStatistics": "View statistics",
+      "viewPointsOfInterest": "View points of interest",
+      "tileView": "Tile view",
+      "listView": "List view",
+      "userAvatar": "User avatar",
+      "clearAddress": "Clear address",
+      "closeDialog": "Close dialog",
+      "clearDates": "Clear dates",
+      "languageOptions": "Language options",
+      "selectLanguage": "Select language",
+      "backdrop": "Backdrop",
+      "usernameExample": "e.g. bart",
+      "closePanel": "Close panel",
+      "openDetails": "Open details",
+      "thinOutSelectedPointsKeepOnlyAPercentage": "Thin out selected points (keep only a percentage)",
+      "clickDragToSelectHint": "Click-drag to select. Hold Shift to box-select without toggling mode.",
+      "copyShareLink": "Copy share link",
+      "xAxis": "X axis",
+      "breadcrumb": "Breadcrumb",
+      "fullReRunReAnalyzeAllHistory": "Full re-run (re-analyze all history)",
+      "removeImage": "Remove image",
+      "cover": "Cover",
+      "clickToCyclePrivateFriendsPublic": "Click to cycle: private → friends → public",
+      "viewLocationDataForThisTrip": "View location data for this trip",
+      "recalculateDistanceForAllTrips": "Recalculate distance for all trips",
+      "publicJournal": "Public journal",
+      "searchForAPlaceOrPasteABookingURL": "Search for a place or paste a booking URL...",
+      "markerColorSelection": "Marker color selection",
+      "placeTypeSelection": "Place type selection",
+      "groupBy": "Group by",
+      "sortBy": "Sort by",
+      "timelineType": "Timeline type"
+    }
   },
   "country": {
     "NL": "Netherlands",
@@ -284,7 +366,8 @@
     "multiUserDescription": "Perfect for families or small teams. Admin controls included.",
     "readyToStart": "Ready to start tracking your travels?",
     "createAccountToday": "Create an account and begin documenting your journeys today.",
-    "createAccount": "Create Account"
+    "createAccount": "Create Account",
+    "pageTitle": "Wayli · Travel Stories"
   },
   "auth": {
     "signIn": "Sign in",
@@ -424,11 +507,19 @@
     "authenticationFailedMsg": "Authentication failed",
     "noSessionAvailable": "No session available",
     "downloadUrlNotAvailable": "Download URL not available",
-    "downloadFailed": "Failed to download export"
+    "downloadFailed": "Failed to download export",
+    "createNewAccount": "Create new account",
+    "signInWithEmail": "Sign in with email",
+    "chooseStartMethod": "Choose how you'd like to get started",
+    "welcomeToWayli": "Welcome to Wayli",
+    "redirectingHome": "Redirecting to home page...",
+    "signOutPleaseWait": "Please wait while we sign you out.",
+    "signingOut": "Signing out..."
   },
   "signup": {
     "firstUserWelcome": "Welcome! You're setting up Wayli for the first time.",
-    "firstUserAdminInfo": "As the first user, you'll automatically receive administrator privileges, allowing you to manage server settings and invite other users."
+    "firstUserAdminInfo": "As the first user, you'll automatically receive administrator privileges, allowing you to manage server settings and invite other users.",
+    "minPasswordLength": "At least {count} characters"
   },
   "onboarding": {
     "welcome": "Welcome to Wayli!",
@@ -559,7 +650,22 @@
     "fitnessInPeriod": "{count} fitness sessions in view",
     "immichPhotos": "Photos",
     "immichPhotosToggle": "Show geotagged photos from Immich",
-    "immichOpenInImmich": "Open in Immich"
+    "immichOpenInImmich": "Open in Immich",
+    "durationAndPoints": "{duration} · {points} pts",
+    "vsFirstHalf": "{percent}% vs first half",
+    "largeDatasetCount": "You have {count} data points in the selected date range.",
+    "noActivityYet": "No activity data yet. Run the refresh to build the calendar.",
+    "loadError": "Error loading statistics",
+    "visits": "Visits",
+    "station": "Station",
+    "importData": "Import Data",
+    "exclusions": "Exclusions",
+    "home": "Home",
+    "yourTravelDataAtAGlance": "Your travel data at a glance",
+    "proceedAnyway": "Proceed Anyway",
+    "largeDatasetAdvice": "Consider selecting a smaller date range for better performance, or proceed if you want to process all data.",
+    "largeDatasetSlow": "Processing this much data may take several minutes and could slow down your browser.",
+    "largeDatasetWarning": "Large Dataset Warning"
   },
   "connections": {
     "title": "Connections",
@@ -634,7 +740,8 @@
     "iHaveSavedMyKey": "I have saved my key",
     "userNotAuthenticated": "User not authenticated",
     "downloadAndroid": "Get for Android",
-    "downloadIOS": "Get for iOS"
+    "downloadIOS": "Get for iOS",
+    "subtitle": "Connect external devices and services"
   },
   "importExport": {
     "title": "Import/Export",
@@ -825,7 +932,11 @@
     "ariaDeleteTrip": "Delete trip",
     "ariaRefreshMetadata": "Refresh trip metadata",
     "suggestTrips": "Auto-detect Trips",
-    "generateImagesDescription": "Creating images for detected trips"
+    "generateImagesDescription": "Creating images for detected trips",
+    "countries": "Countries",
+    "duration": "Duration",
+    "distance": "Distance",
+    "tripName": "Trip Name"
   },
   "tripDetection": {
     "autoGenerated": "Trip detected from location patterns: {locationCount} location{plural} visited",
@@ -893,7 +1004,9 @@
       "October",
       "November",
       "December"
-    ]
+    ],
+    "to": "To",
+    "from": "From"
   },
   "exportJobs": {
     "title": "Export history",
@@ -913,7 +1026,8 @@
     "remaining": "remaining",
     "to": "to",
     "size": "Size",
-    "completed": "Completed"
+    "completed": "Completed",
+    "eta": "ETA: {eta}"
   },
   "jobProgress": {
     "import": "Import",
@@ -952,7 +1066,17 @@
     "uploading": "Uploading",
     "creatingJob": "Creating job...",
     "uploadComplete": "Upload complete",
-    "uploadFailed": "Upload failed"
+    "uploadFailed": "Upload failed",
+    "jobFailed": "Job failed. Check logs for details.",
+    "scrollToBottom": "Scroll to bottom",
+    "noLogsAvailable": "No logs available",
+    "logsOnlyWhileRunning": "Logs are only captured while the job is running.",
+    "noHistoricalLogs": "No historical logs were recorded for this job.",
+    "loadingLogs": "Loading logs...",
+    "executionLogs": "Execution Logs",
+    "jobWasCancelled": "Job was cancelled.",
+    "jobCompletedSuccessfully": "Job completed successfully.",
+    "progress": "Progress"
   },
   "notifications": {
     "title": "Notifications",
@@ -1146,7 +1270,60 @@
     "deleteAccountSuccess": "Your account has been deleted.",
     "deleteAccountError": "Account deletion failed — try again or contact your server administrator.",
     "deletePasswordLabel": "Confirm with your password (leave empty if you sign in with OAuth):",
-    "deletePasswordPlaceholder": "Current password"
+    "deletePasswordPlaceholder": "Current password",
+    "step1ScanQR": "Step 1 of 3: Scan QR code",
+    "step2EnterCode": "Step 2 of 3: Enter verification code",
+    "step3BackupCodes": "Step 3 of 3: Save your backup codes",
+    "verifyEnable": "Verify & Enable",
+    "copied": "Copied!",
+    "useSuggestedUsername": "Use \"{suggested}\" (from your name)",
+    "enterYourPassword": "Enter your password",
+    "disable2FAConsequence": "Disabling 2FA will make your account less secure. You'll only need your password to sign in.",
+    "warning": "Warning",
+    "confirmPasswordTitle": "Confirm your password to continue",
+    "important": "Important:",
+    "saveYourBackupCodes": "Save your backup codes:",
+    "accountSecured": "Your account is now more secure.",
+    "twoFactorEnabledSuccess": "Two-factor authentication enabled!",
+    "enterCodeToFinishSetup": "Enter the 6-digit code from your authenticator app to complete setup:",
+    "orEnterThisCodeManually": "Or enter this code manually:",
+    "orAnyTOTPCompatibleApp": "Or any TOTP-compatible app",
+    "scanQRHint": "Scan this QR code with your authenticator app:",
+    "generatingQRCode": "Generating QR code...",
+    "useBackupCodeInstead": "Use backup code instead",
+    "useAuthenticatorAppInstead": "Use authenticator app instead",
+    "enterBackupCode": "Enter one of your 8-character backup codes",
+    "authenticatorCode": "Authenticator Code",
+    "backupCode": "Backup Code",
+    "enterYourVerificationCode": "Enter your verification code",
+    "pexelsTierHint": "Pexels free tier: 200/hour. Paid plans offer higher limits.",
+    "defaultRateLimit": "200 requests/hour",
+    "usingDefault": "Using default:",
+    "setCustomRateLimit": "Set custom rate limit",
+    "personalRateLimit": "Personal Rate Limit",
+    "transportDetectionHint": "Improve transport mode detection with map matching (sends movement segments to the routing server)",
+    "transportDetection": "Transport Detection",
+    "enableInAppNotifications": "Enable in-app notifications",
+    "notifications": "Notifications",
+    "browserDefault": "Browser default",
+    "timezone": "Timezone",
+    "imperialMiFt": "Imperial (mi, ft)",
+    "metricKmM": "Metric (km, m)",
+    "distanceUnits": "Distance units",
+    "uploadCover": "Upload cover",
+    "noCoverPhoto": "No cover photo",
+    "coverPhoto": "Cover photo",
+    "usernameInvalidFormat": "Invalid format (lowercase, numbers, hyphens, 3–30 chars)",
+    "thisUsernameIsAlreadyTaken": "This username is already taken",
+    "available": "Available",
+    "checkingAvailability": "Checking availability...",
+    "usernameRules": "Lowercase letters, numbers, and hyphens. 3–30 characters.",
+    "username": "Username",
+    "publicProfileHint": "Set a public username to share your travel journal with the world.",
+    "publicProfile": "Public Profile",
+    "avatarFileHint": "JPG, PNG. Max 2MB.",
+    "uploadPicture": "Upload picture",
+    "subtitle": "Manage your profile and preferences"
   },
   "serverAdmin": {
     "title": "Server admin settings",
@@ -1480,7 +1657,40 @@
     "tavilyClearKey": "Clear API key",
     "tavilyClearing": "Clearing...",
     "tavilyClearFailed": "Failed to clear API key",
-    "tavilySaving": "Saving..."
+    "tavilySaving": "Saving...",
+    "userManagementDescription": "Manage users and their permissions. Total users: {count}",
+    "showingFiltered": "(Showing {count} filtered results)",
+    "tripRoutesDescription": "Snap the trips of users who enabled the Road-Snapped Routes beta in their account settings to the road network via Valhalla (read-only on location data; privacy zones clipped).",
+    "generateTripRoutes": "Generate Trip Routes",
+    "fullReRunDescription": "Full re-run — re-analyze all history (up to 3 years), ignoring watermarks",
+    "communityHubDescription": "When enabled, the landing page shows public stories from all users. When disabled, it redirects to the configured user's blog (or shows a sign-in page).",
+    "enableCommunityHub": "Enable community hub",
+    "communityHubIntro": "Configure the landing page for this instance.",
+    "communityHub": "Community Hub",
+    "visitorsWillBeRedirectedTo": "Visitors will be redirected to",
+    "defaultLanding": "Default landing page (no redirect)",
+    "showUserBlog": "Show this user's blog",
+    "landingNoUsernames": "No users have set a public username yet. Users can set one in their Account Settings under \"Public Profile\".",
+    "landingSelectUser": "Select a user whose public travel journal is shown when visitors land on the site.",
+    "landingPage": "Landing Page",
+    "immichDefaultEndpointDescription": "Default Immich instance URL offered to users on the Connections page (users can enter their own). The integration is hidden from all users while disabled.",
+    "defaultImmichEndpoint": "Default Immich Endpoint",
+    "immichPhotoIntegration": "Immich Photo Integration",
+    "valhallaEndpointDescription": "Routing service URL for map-matching transport detection (used when a user enables it in their preferences)",
+    "valhallaRoutingEndpoint": "Valhalla Routing Endpoint",
+    "peliasEndpointDescription": "Geocoding service URL for address lookups and reverse geocoding",
+    "peliasGeocodingEndpoint": "Pelias Geocoding Endpoint",
+    "pexelsRateLimitDefault": "Default: 200 (Pexels free tier limit)",
+    "requestsPerHour": "Requests per hour",
+    "rateLimitingDisabled": "Rate limiting is disabled (unlimited). Requires Pexels API approval.",
+    "rateLimitingEnabled": "Rate limiting is enabled. Configure the limit below.",
+    "enablePexelsAPIRateLimit": "Enable Pexels API Rate Limit",
+    "subtitle": "Server configuration and administration",
+    "confirmPassword": "Confirm Password *",
+    "password": "Password *",
+    "emailAddress": "Email Address *",
+    "lastName": "Last Name *",
+    "firstName": "First Name *"
   },
   "wantToVisit": {
     "addNewPlace": "Add new place",
@@ -1539,7 +1749,22 @@
       "building": "City",
       "flag": "Country",
       "all": "All"
-    }
+    },
+    "hideMap": "Hide Map",
+    "showMap": "Show Map",
+    "favoritedCount": "{count} favorited",
+    "shortlistCount": "Shortlist ({count})",
+    "loadMoreRemaining": "Load more places ({count} remaining)",
+    "placeCount": {
+      "one": "{count} place",
+      "other": "{count} places"
+    },
+    "byType": "By type",
+    "byCountry": "By country",
+    "byCity": "By city",
+    "noGrouping": "No grouping",
+    "rating": "Rating",
+    "recent": "Recent"
   },
   "realtime": {
     "connected": "Live updates active",
@@ -1681,7 +1906,9 @@
     "updateFailed": "Failed to update point",
     "deleteFailed": "Failed to delete point",
     "deletePointsFailed": "Failed to delete points",
-    "addPointFailed": "Failed to add point"
+    "addPointFailed": "Failed to add point",
+    "speedLabel": "Speed: {speed} km/h",
+    "accuracyLabel": "Accuracy: ±{accuracy}m"
   },
   "travel": {
     "onTripBanner": "You're on a trip: {title}",
@@ -1766,7 +1993,32 @@
     "publish": "Publish",
     "cancel": "Cancel",
     "public": "Public",
-    "searchJournalPlaceholder": "Search journal entries…"
+    "searchJournalPlaceholder": "Search journal entries…",
+    "suggestedTripsCount": {
+      "one": "{count} suggested trip",
+      "other": "{count} suggested trips"
+    },
+    "suggestedCount": "{count} suggested",
+    "pointsCount": "{count} pts",
+    "tripCount": {
+      "one": "{count} trip",
+      "other": "{count} trips"
+    },
+    "addFromImmich": "Add from Immich",
+    "addText": "Add text",
+    "emptyEntryHint": "Empty entry — add a text block or some photos to start.",
+    "nothingToPreviewYet": "Nothing to preview yet.",
+    "preview": "Preview",
+    "comments": "Comments",
+    "gps": "GPS",
+    "costs": "Costs",
+    "toShareTrips": "to share trips.",
+    "addFriends": "Add friends",
+    "noFriendsYet": "No friends yet.",
+    "addFriend": "Add friend...",
+    "friendsWithAccess": "Friends with access",
+    "sharingPermissions": "Sharing & Permissions",
+    "draft": "DRAFT"
   },
   "plan": {
     "pageTitle": "{title} · Plan · Wayli",
@@ -1829,14 +2081,22 @@
     "toAddress": "To",
     "itemNotFound": "Item not found — try refreshing the plan",
     "itemDeleted": "Deleted \"{title}\"",
-    "itemUpdated": "Updated \"{title}\""
+    "itemUpdated": "Updated \"{title}\"",
+    "defaultTitle": "Trip Plan · Wayli",
+    "movingItemHint": "Moving: {title} — tap a day to move it",
+    "loadingPreview": "Loading preview..."
   },
   "profile": {
     "travelerNotFound": "Traveler not found.",
     "home": "Home",
     "myTravel": "My Travel",
     "traveled": "traveled",
-    "noTrips": "No trips yet."
+    "noTrips": "No trips yet.",
+    "filterAll": "All ({count})",
+    "filterTrips": "Trips ({count})",
+    "filterActivities": "Activities ({count})",
+    "allTrips": "All trips",
+    "tripsWithJournal": "Trips with journal ({count})"
   },
   "publicTrip": {
     "tripNotFound": "Trip not found or not public.",
@@ -1849,7 +2109,8 @@
     "route": "Route",
     "points": "{count} points",
     "noGpsData": "No GPS data available for this trip.",
-    "entries": "Entries"
+    "entries": "Entries",
+    "anonymous": "Anonymous"
   },
   "community": {
     "subtitle": "Discover travel stories from our community of explorers",
@@ -1909,7 +2170,10 @@
     "acceptFailed": "Failed to accept request",
     "rejectFailed": "Failed to reject request",
     "addFriendsLink": "Add friends",
-    "noFriendsShare": "No friends yet. {link} to share trips."
+    "noFriendsShare": "No friends yet. {link} to share trips.",
+    "pendingRequestsCount": "Pending requests ({count})",
+    "yourFriendsCount": "Your friends ({count})",
+    "pageTitle": "Friends · Wayli"
   },
   "feed": {
     "title": "Feed",
@@ -2096,6 +2360,7 @@
       "linkCopied": "Share link copied",
       "linkCopiedPrivate": "Link copied — the activity is private, only you can open it",
       "copyFailed": "Could not copy the link"
-    }
+    },
+    "loadMoreActivities": "Load more activities"
   }
 }

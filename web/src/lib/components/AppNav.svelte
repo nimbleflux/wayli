@@ -259,7 +259,7 @@
 				onclick={handleCloseSidebar}
 				role="presentation"
 				aria-roledescription="Mobile overlay"
-				aria-label="Mobile overlay"
+				aria-label={t('common.ui.mobileOverlay')}
 			></div>
 		{/if}
 

@@ -113,7 +113,7 @@
 </script>
 
 <svelte:head>
-	<title>Friends · Wayli</title>
+	<title>{t('friends.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
@@ -121,8 +121,8 @@
 	<div class="flex items-center gap-3">
 		<Users class="text-primary h-6 w-6" />
 		<div>
-			<h1 class="text-foreground text-xl font-bold">Friends</h1>
-			<p class="text-muted-foreground text-sm">Manage your connections and share trips</p>
+			<h1 class="text-foreground text-xl font-bold">{t('common.navigation.friends')}</h1>
+			<p class="text-muted-foreground text-sm">{t('friends.subtitle')}</p>
 		</div>
 	</div>
 
@@ -138,7 +138,7 @@
 				type="text"
 				bind:value={searchQuery}
 				oninput={handleSearch}
-				placeholder="Search by username..."
+				placeholder={t('friends.searchPlaceholder')}
 				class="border-border focus:ring-primary w-full rounded-xl border bg-transparent py-2.5 pr-4 pl-10 text-sm focus:ring-2 focus:outline-none"
 			/>
 			{#if isSearching}
@@ -181,7 +181,7 @@
 							{:else}
 								<UserPlus class="h-3 w-3" />
 							{/if}
-							Add
+							{t('common.actions.add')}
 						</button>
 					</div>
 				{/each}
@@ -192,7 +192,7 @@
 		{#if pendingRequests.length > 0}
 			<div>
 				<h2 class="text-foreground mb-3 text-sm font-bold tracking-wide uppercase">
-					Pending requests ({pendingRequests.length})
+					{t('friends.pendingRequestsCount', { count: pendingRequests.length })}
 				</h2>
 				<div class="space-y-2">
 					{#each pendingRequests as req (req.id)}
@@ -219,7 +219,7 @@
 								class="bg-primary hover:bg-primary/90 text-primary-foreground inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium"
 							>
 								<Check class="h-3 w-3" />
-								Accept
+								{t('friends.accept')}
 							</button>
 							<button
 								type="button"
@@ -237,11 +237,11 @@
 		<!-- Friends list -->
 		<div>
 			<h2 class="text-foreground mb-3 text-sm font-bold tracking-wide uppercase">
-				Your friends ({friends.length})
+				{t('friends.yourFriendsCount', { count: friends.length })}
 			</h2>
 			{#if friends.length === 0}
 				<div class="text-muted-foreground py-8 text-center text-sm">
-					No friends yet. Search for users above to send a friend request.
+					{t('friends.noFriends')}
 				</div>
 			{:else}
 				<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">

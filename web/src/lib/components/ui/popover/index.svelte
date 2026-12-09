@@ -2,6 +2,7 @@
 	import { fade } from 'svelte/transition';
 
 	import { useAriaButton } from '$lib/accessibility/aria-button';
+	import { t } from '$lib/i18n';
 
 	export let open = false;
 	export let align: 'start' | 'center' | 'end' = 'center';
@@ -62,7 +63,7 @@
 			onkeydown={handleBackdropKeydown}
 			transition:fade={{ duration: 100 }}
 			aria-roledescription="Backdrop"
-			aria-label="Backdrop"
+			aria-label={t('common.ui.backdrop')}
 			role="presentation"
 		></div>
 	{/if}

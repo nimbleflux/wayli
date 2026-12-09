@@ -420,7 +420,9 @@
 									</div>
 								{/if}
 								{#if job.status === 'running' && getJobETA()}
-									<div class="text-muted-foreground text-xs">ETA: {getJobETA()}</div>
+									<div class="text-muted-foreground text-xs">
+										{t('exportJobs.eta', { eta: getJobETA() ?? '' })}
+									</div>
 								{/if}
 							</div>
 						</div>

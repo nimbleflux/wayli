@@ -91,7 +91,7 @@
 							class="hover:text-primary dark:hover:text-primary text-foreground flex cursor-pointer items-center gap-1 text-left text-sm font-medium"
 							onclick={() => toggleSort('title')}
 						>
-							Trip Name
+							{t('trips.tripName')}
 							{#if sortField === 'title'}
 								<span class="text-primary dark:text-primary">
 									{#if sortDirection === 'asc'}
@@ -108,7 +108,7 @@
 							class="hover:text-primary dark:hover:text-primary text-foreground flex cursor-pointer items-center gap-1 text-left text-sm font-medium"
 							onclick={() => toggleSort('labels')}
 						>
-							Labels
+							{t('common.fields.labels')}
 							{#if sortField === 'labels'}
 								<span class="text-primary dark:text-primary">
 									{#if sortDirection === 'asc'}
@@ -125,7 +125,7 @@
 							class="hover:text-primary dark:hover:text-primary text-foreground flex cursor-pointer items-center gap-1 text-left text-sm font-medium"
 							onclick={() => toggleSort('distance')}
 						>
-							Distance
+							{t('trips.distance')}
 							{#if sortField === 'distance'}
 								<span class="text-primary dark:text-primary">
 									{#if sortDirection === 'asc'}
@@ -142,7 +142,7 @@
 							class="hover:text-primary dark:hover:text-primary text-foreground flex cursor-pointer items-center gap-1 text-left text-sm font-medium"
 							onclick={() => toggleSort('startDate')}
 						>
-							Start Date
+							{t('common.startDate')}
 							{#if sortField === 'startDate'}
 								<span class="text-primary dark:text-primary">
 									{#if sortDirection === 'asc'}
@@ -159,7 +159,7 @@
 							class="hover:text-primary dark:hover:text-primary text-foreground flex cursor-pointer items-center gap-1 text-left text-sm font-medium"
 							onclick={() => toggleSort('duration')}
 						>
-							Duration
+							{t('trips.duration')}
 							{#if sortField === 'duration'}
 								<span class="text-primary dark:text-primary">
 									{#if sortDirection === 'asc'}
@@ -171,8 +171,8 @@
 							{/if}
 						</button>
 					</th>
-					<th class="text-foreground px-6 py-4 text-sm font-medium">Countries</th>
-					<th class="text-foreground px-6 py-4 text-sm font-medium">Actions</th>
+					<th class="text-foreground px-6 py-4 text-sm font-medium">{t('trips.countries')}</th>
+					<th class="text-foreground px-6 py-4 text-sm font-medium">{t('common.actionsLabel')}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -223,27 +223,33 @@
 						</td>
 						<td class="px-6 py-4">
 							<div class="flex justify-end gap-2">
-								<button class="hover:bg-muted cursor-pointer rounded p-1" aria-label="Edit">
+								<button
+									class="hover:bg-muted cursor-pointer rounded p-1"
+									aria-label={t('common.actions.edit')}
+								>
 									<Edit class="text-muted-foreground h-4 w-4" />
 								</button>
 								<button
 									class="hover:bg-muted cursor-pointer rounded p-1"
-									aria-label="View points of interest"
+									aria-label={t('common.ui.viewPointsOfInterest')}
 								>
 									<MapPin class="text-muted-foreground h-4 w-4" />
 								</button>
 								<button
 									class="hover:bg-muted cursor-pointer rounded p-1"
-									aria-label="View statistics"
+									aria-label={t('common.ui.viewStatistics')}
 								>
 									<BarChart2 class="text-muted-foreground h-4 w-4" />
 								</button>
-								<button class="hover:bg-muted cursor-pointer rounded p-1" aria-label="View on map">
+								<button
+									class="hover:bg-muted cursor-pointer rounded p-1"
+									aria-label={t('common.ui.viewOnMap')}
+								>
 									<Map class="text-muted-foreground h-4 w-4" />
 								</button>
 								<button
 									class="hover:bg-muted cursor-pointer rounded p-1 text-red-500 hover:text-red-600"
-									aria-label="Delete"
+									aria-label={t('common.actions.delete')}
 									onclick={() => onDelete(trip)}
 								>
 									<Trash2 class="h-4 w-4" />

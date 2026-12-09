@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { X } from 'lucide-svelte';
 	import { fade, fly } from 'svelte/transition';
+	import { t } from '$lib/i18n';
 
 	export let open = false;
 	export let title = '';
@@ -81,7 +82,7 @@
 							onkeydown={(e) => {
 								if (e.key === 'Enter') closeModal();
 							}}
-							aria-label="Close modal"
+							aria-label={t('common.ui.closeModal')}
 						>
 							<X class="h-5 w-5" />
 						</button>

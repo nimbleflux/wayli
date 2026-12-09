@@ -1,5 +1,9 @@
 <!-- src/lib/components/ui/Switch.svelte -->
 <script lang="ts">
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
+
 	interface Props {
 		checked: boolean;
 		onchange?: (checked: boolean) => void;
@@ -67,7 +71,7 @@
 		? 'bg-primary'
 		: 'dark:bg-muted bg-gray-200'} {disabled ? 'cursor-not-allowed opacity-50' : ''}"
 >
-	<span class="sr-only">{label || 'Toggle'}</span>
+	<span class="sr-only">{label || t('common.toggle')}</span>
 	<span
 		aria-hidden="true"
 		class="pointer-events-none inline-block {classes.toggle} transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out {checked

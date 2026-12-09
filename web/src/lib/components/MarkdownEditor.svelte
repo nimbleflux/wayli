@@ -10,6 +10,9 @@
 		ImagePlus,
 		Loader2
 	} from 'lucide-svelte';
+	import { translate } from '$lib/i18n';
+
+	let t = $derived($translate);
 
 	type Props = {
 		value?: string;
@@ -70,25 +73,25 @@
 				type="button"
 				onclick={() => insert('**', '**')}
 				class="hover:bg-muted rounded p-1.5 text-sm transition-colors"
-				title="Bold"><Bold class="h-4 w-4" /></button
+				title={t('common.ui.bold')}><Bold class="h-4 w-4" /></button
 			>
 			<button
 				type="button"
 				onclick={() => insert('*', '*')}
 				class="hover:bg-muted rounded p-1.5 text-sm transition-colors"
-				title="Italic"><Italic class="h-4 w-4" /></button
+				title={t('common.ui.italic')}><Italic class="h-4 w-4" /></button
 			>
 			<button
 				type="button"
 				onclick={() => insert('## ')}
 				class="hover:bg-muted rounded p-1.5 text-sm transition-colors"
-				title="Heading"><Heading class="h-4 w-4" /></button
+				title={t('common.ui.heading')}><Heading class="h-4 w-4" /></button
 			>
 			<button
 				type="button"
 				onclick={() => insert('[', '](https://)')}
 				class="hover:bg-muted rounded p-1.5 text-sm transition-colors"
-				title="Link"><LinkIcon class="h-4 w-4" /></button
+				title={t('common.ui.link')}><LinkIcon class="h-4 w-4" /></button
 			>
 			{#if onPickImage}
 				<input
@@ -103,7 +106,7 @@
 					onclick={() => fileInput?.click()}
 					disabled={uploading}
 					class="hover:bg-muted rounded p-1.5 text-sm transition-colors disabled:opacity-50"
-					title="Add photo in text"
+					title={t('common.ui.addPhotoInText')}
 				>
 					{#if uploading}
 						<Loader2 class="h-4 w-4 animate-spin" />
@@ -120,10 +123,10 @@
 		>
 			{#if mode === 'edit'}
 				<Eye class="h-3.5 w-3.5" />
-				Preview
+				{t('travel.preview')}
 			{:else}
 				<Pencil class="h-3.5 w-3.5" />
-				Edit
+				{t('common.actions.edit')}
 			{/if}
 		</button>
 	</div>
@@ -143,7 +146,7 @@
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 				{@html renderMarkdown(value)}
 			{:else}
-				<p class="text-muted-foreground">Nothing to preview yet.</p>
+				<p class="text-muted-foreground">{t('travel.nothingToPreviewYet')}</p>
 			{/if}
 		</div>
 	{/if}

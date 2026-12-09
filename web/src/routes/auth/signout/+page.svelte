@@ -66,8 +66,8 @@
 >
 	<div class="text-center">
 		<Loader2 class="text-primary dark:text-primary mx-auto mb-4 h-8 w-8 animate-spin" />
-		<h2 class="text-foreground mb-2 text-xl font-semibold">Signing out...</h2>
-		<p class="text-muted-foreground">Please wait while we sign you out.</p>
-		<p class="text-muted-foreground mt-2 text-sm">Redirecting to home page...</p>
+		<h2 class="text-foreground mb-2 text-xl font-semibold">{t('auth.signingOut')}</h2>
+		<p class="text-muted-foreground">{t('auth.signOutPleaseWait')}</p>
+		<p class="text-muted-foreground mt-2 text-sm">{t('auth.redirectingHome')}</p>
 	</div>
 </div>

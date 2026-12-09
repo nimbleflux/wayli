@@ -247,8 +247,8 @@
 											type="button"
 											class="text-muted-foreground hover:bg-muted flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium"
 											onclick={(e) => copyShareLink(e, activity)}
-											aria-label="Copy share link"
-											title="Copy share link"
+											aria-label={t('common.ui.copyShareLink')}
+											title={t('common.ui.copyShareLink')}
 										>
 											<Share2 class="h-3.5 w-3.5" />
 										</button>
@@ -336,7 +336,7 @@
 					{#if loadingMore}
 						<Loader2 class="h-4 w-4 animate-spin" />
 					{/if}
-					Load more activities
+					{t('fitness.loadMoreActivities')}
 				</button>
 			</div>
 		{/if}

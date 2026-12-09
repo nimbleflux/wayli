@@ -1869,7 +1869,7 @@
 	<button
 		type="button"
 		class="fixed inset-0 z-[60] bg-black/50"
-		aria-label="Close share panel"
+		aria-label={t('common.ui.closeSharePanel')}
 		onclick={() => (shareOpen = false)}
 		transition:fade={{ duration: 150 }}
 	></button>

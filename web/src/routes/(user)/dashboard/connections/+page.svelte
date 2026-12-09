@@ -268,7 +268,7 @@
 		<Link class="text-primary h-6 w-6" />
 		<div>
 			<h1 class="text-foreground text-xl font-bold">{t('connections.title')}</h1>
-			<p class="text-muted-foreground text-sm">Connect external devices and services</p>
+			<p class="text-muted-foreground text-sm">{t('connections.subtitle')}</p>
 		</div>
 	</div>
 

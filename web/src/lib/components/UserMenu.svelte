@@ -88,7 +88,7 @@
 	{#if isMobile}
 		<button
 			class="fixed inset-0 z-40 bg-black/50 md:hidden"
-			aria-label="Close menu"
+			aria-label={t('common.ui.closeMenu')}
 			onclick={close}
 			transition:fade
 		></button>
@@ -127,7 +127,7 @@
 			<button
 				onclick={close}
 				class="text-muted-foreground hover:text-foreground rounded-md p-1"
-				aria-label="Close"
+				aria-label={t('common.actions.close')}
 			>
 				<X class="h-5 w-5" />
 			</button>

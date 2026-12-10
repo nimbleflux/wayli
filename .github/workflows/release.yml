@@ -129,7 +129,10 @@ jobs:
           # which is wrong per semver and caused release version collisions.
           # Prefer the highest stable tag; fall back to the highest RC only when
           # no stable tag exists.
-          LATEST_STABLE=$(git tag -l 'v*[0-9].[0-9].[0-9]' | grep -v -e '-' | sort -V | tail -n1)
+          # Each part may have more than one digit. `v*[0-9].[0-9].[0-9]` did not
+          # match v2.10.0, so this answered v2.9.1 and the first RC after the
+          # 2.10.0 release was numbered 2.10.0-rc.7.
+          LATEST_STABLE=$(git tag -l 'v*[0-9]*.[0-9]*.[0-9]*' | grep -v -e '-' | sort -V | tail -n1)
           if [ -n "$LATEST_STABLE" ]; then
             LATEST_TAG="$LATEST_STABLE"
           else

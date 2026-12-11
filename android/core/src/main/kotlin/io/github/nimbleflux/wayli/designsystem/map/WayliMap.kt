@@ -40,6 +40,7 @@ import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -149,6 +150,9 @@ fun WayliMap(
     var tapClickListener by remember { mutableStateOf<MapLibreMap.OnMapClickListener?>(null) }
     // Read at event time so the once-registered idle listener never goes stale.
     val currentOnViewportIdle by rememberUpdatedState(onViewportIdle)
+    // Set by the first auto-frame; only a map whose points follow the camera
+    // consults it (see the render effect).
+    val autoFramed = remember { AtomicBoolean(false) }
 
     // Forward the host lifecycle to MapView (the previous version only called
     // onCreate, which leaked the map and could crash when backgrounded).
@@ -327,13 +331,16 @@ fun WayliMap(
             tapClickListener = listener
         }
 
-        // If no explicit center was supplied, frame all the geometry.
-        if (center == null) {
+        // If no explicit center was supplied, frame the geometry — for a map
+        // whose points follow the camera, only the first time (see
+        // [autoFrameDue]). The recenter button frames on demand afterwards.
+        if (autoFrameDue(explicitCenter = center != null, pointsFollowCamera = onViewportIdle != null, framed = autoFramed.get())) {
             val all = points.map { LatLng(it.lat, it.lng) } + tracks.flatMap { it.points }
             if (all.isNotEmpty()) {
                 runCatching {
                     val bounds = LatLngBounds.Builder().includes(all).build()
                     map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 100))
+                    autoFramed.set(true)
                 }
             }
         }
@@ -356,6 +363,19 @@ fun WayliMap(
         map.visibleBoundsOrNull()?.let { bounds -> runCatching { callback(bounds) } }
     }
 }
+
+/**
+ * Whether the render effect should (re)frame the geometry.
+ *
+ * A map whose points follow the camera — viewport loading — frames ONCE.
+ * Its points change because the camera moved, so framing them is a loop:
+ * fitting them pads the view, the wider view loads more points, those fit
+ * wider still. The camera walked back out after every zoom-in, and kept
+ * going on its own. Every other map keeps framing on each data change, as
+ * before: its data changes only when the host loads something else.
+ */
+internal fun autoFrameDue(explicitCenter: Boolean, pointsFollowCamera: Boolean, framed: Boolean): Boolean =
+    !explicitCenter && !(pointsFollowCamera && framed)
 
 /**
  * The map's visible bounds as a [LatLngBounds], projected from the screen

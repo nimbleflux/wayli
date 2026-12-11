@@ -156,7 +156,7 @@ class AssistantChatViewModel @Inject constructor(
         lastSentContent = text
         _messages.update { it + AssistantUiMessage(nextMessageId++, AssistantUiMessage.Role.USER, text) }
         _isTurnActive.value = true
-        viewModelScope.launch { session.send(text) }
+        viewModelScope.launch { session.send(text, pageContext = AssistantContextBus.current.value) }
     }
 
     /** Re-send the last user message (banner retry). No duplicate bubble. */
@@ -164,7 +164,7 @@ class AssistantChatViewModel @Inject constructor(
         val content = lastSentContent ?: return
         _error.value = null
         _isTurnActive.value = true
-        viewModelScope.launch { session.send(content) }
+        viewModelScope.launch { session.send(content, pageContext = AssistantContextBus.current.value) }
     }
 
     fun stop() {

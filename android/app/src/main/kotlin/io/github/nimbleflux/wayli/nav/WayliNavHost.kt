@@ -374,6 +374,13 @@ fun WayliNavHost() {
         Routes.INSTANCE_SETUP,
     ) || currentRoute?.startsWith("two_factor") == true
 
+    // Assistant page context: track the screen the user is on so chat
+    // messages carry the right page_context (#334). The bus holds while the
+    // chat screen itself is current — context stays the origin screen.
+    androidx.compose.runtime.LaunchedEffect(currentRoute) {
+        io.github.nimbleflux.wayli.feature.assistant.AssistantContextBus.update(currentRoute)
+    }
+
     // Re-route when the session ends outside the manual sign-out flow —
     // e.g. revoked/expired server-side. The manual Settings sign-out already
     // navigates; the launchSingleTop guard makes the duplicate event a no-op.

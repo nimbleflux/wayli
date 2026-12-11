@@ -76,6 +76,29 @@ configure_nginx() {
     echo "Nginx configuration complete"
 }
 
+# Run one Fluxbase CLI sync command. Fails when the command exits non-zero OR
+# when it reports per-resource errors: `rpc sync` and `chatbots sync` exit 0
+# after printing "Errors: N" for resources the server rejected, so an exit
+# code alone lets a procedure that failed validation ship unregistered while
+# the sync ends with "completed successfully" (points-in-bounds, v2.11.0-rc.2).
+# Written for POSIX sh because charts/wayli/templates/_helpers.tpl carries the
+# same function for its init container; keep the two identical
+# (tests/unit/startup-sync-guard.test.ts runs both).
+run_sync() {
+    sync_label="$1"
+    shift
+    if ! sync_output=$("$@" 2>&1); then
+        printf '%s\n' "$sync_output"
+        return 1
+    fi
+    printf '%s\n' "$sync_output"
+    if printf '%s\n' "$sync_output" | grep -qE '^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'; then
+        echo "Error: ${sync_label} sync rejected one or more resources (see Errors above)"
+        return 1
+    fi
+    return 0
+}
+
 # Sync all Fluxbase resources (RPC, functions, jobs, chatbots, migrations) using Fluxbase CLI
 sync_all() {
     # Check if sync should be skipped (useful for Kubernetes where init container handles sync)
@@ -123,22 +146,22 @@ sync_all() {
     local failed=0
 
     echo "Syncing RPC procedures..."
-    fluxbase rpc sync --dir /app/fluxbase/rpc --namespace wayli || failed=1
+    run_sync "RPC procedure" fluxbase rpc sync --dir /app/fluxbase/rpc --namespace wayli || failed=1
 
     echo "Syncing functions..."
-    fluxbase functions sync --dir /app/fluxbase/functions --namespace wayli || failed=1
+    run_sync "Edge function" fluxbase functions sync --dir /app/fluxbase/functions --namespace wayli || failed=1
 
     echo "Syncing jobs..."
-    fluxbase jobs sync --dir /app/fluxbase/jobs --namespace wayli || failed=1
+    run_sync "Job" fluxbase jobs sync --dir /app/fluxbase/jobs --namespace wayli || failed=1
 
     echo "Syncing chatbots..."
-    fluxbase chatbots sync --dir /app/fluxbase/chatbots --namespace wayli || failed=1
+    run_sync "Chatbot" fluxbase chatbots sync --dir /app/fluxbase/chatbots --namespace wayli || failed=1
 
     echo "Syncing declarative schema..."
     # Enable required extensions via Fluxbase API (PostGIS not in Fluxbase's bootstrap)
     fluxbase extensions enable postgis 2>/dev/null || true
     fluxbase extensions enable postgis_topology 2>/dev/null || true
-    fluxbase schema sync --dir /app/fluxbase/schema --namespace wayli || failed=1
+    run_sync "Schema" fluxbase schema sync --dir /app/fluxbase/schema --namespace wayli || failed=1
 
     if [ "$failed" -eq 1 ]; then
         echo "Error: One or more sync operations failed"

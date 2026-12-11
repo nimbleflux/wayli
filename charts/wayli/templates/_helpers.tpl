@@ -297,21 +297,38 @@ Init container for syncing Fluxbase resources using CLI
     - -c
     - |
       set -e
+      # Fail a sync that reports per-resource errors: the CLI exits 0 for them.
+      # Identical to run_sync in web/startup.sh; keep the two in step
+      # (tests/unit/startup-sync-guard.test.ts runs both).
+      run_sync() {
+          sync_label="$1"
+          shift
+          if ! sync_output=$("$@" 2>&1); then
+              printf '%s\n' "$sync_output"
+              return 1
+          fi
+          printf '%s\n' "$sync_output"
+          if printf '%s\n' "$sync_output" | grep -qE '^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'; then
+              echo "Error: ${sync_label} sync rejected one or more resources (see Errors above)"
+              return 1
+          fi
+          return 0
+      }
       echo "Syncing Fluxbase resources..."
       echo "Using Fluxbase version $(fluxbase version)"
       echo "Enabling required extensions..."
       fluxbase extensions enable postgis 2>/dev/null || true
       fluxbase extensions enable postgis_topology 2>/dev/null || true
       echo "Syncing declarative schema..."
-      fluxbase schema sync --dir /app/fluxbase/schema --namespace wayli
+      run_sync "Declarative schema" fluxbase schema sync --dir /app/fluxbase/schema --namespace wayli
       echo "Syncing RPC functions..."
-      fluxbase rpc sync --dir /app/fluxbase/rpc --namespace wayli
+      run_sync "RPC procedure" fluxbase rpc sync --dir /app/fluxbase/rpc --namespace wayli
       echo "Syncing edge functions..."
-      fluxbase functions sync --dir /app/fluxbase/functions --namespace wayli
+      run_sync "Edge function" fluxbase functions sync --dir /app/fluxbase/functions --namespace wayli
       echo "Syncing background jobs..."
-      fluxbase jobs sync --dir /app/fluxbase/jobs --namespace wayli
+      run_sync "Job" fluxbase jobs sync --dir /app/fluxbase/jobs --namespace wayli
       echo "Syncing chatbots..."
-      fluxbase chatbots sync --dir /app/fluxbase/chatbots --namespace wayli
+      run_sync "Chatbot" fluxbase chatbots sync --dir /app/fluxbase/chatbots --namespace wayli
       echo "Ensuring knowledge base exists..."
       # Match the name field with optional whitespace around the colon so the
       # check is robust to both compact and pretty-printed JSON, and only create

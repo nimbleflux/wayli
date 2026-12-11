@@ -58,18 +58,39 @@ stride AS (
     SELECT GREATEST(1, CEIL(MAX(total)::numeric / (SELECT cap FROM params)))::integer AS k
     FROM numbered
 )
+-- The stride join sits inside a derived table on purpose. Fluxbase's RPC
+-- validator walks a statement's top-level FROM as plain table references and
+-- does not resolve CTE names there, so reading numbered/stride directly made
+-- it reject this file ("Table not allowed: numbered … stride") and the
+-- procedure was never registered. A derived table is opaque to that walk —
+-- the same shape find-duplicate-victims.sql uses.
 SELECT
-    n.recorded_at::text AS recorded_at,
-    ST_Y(n.location)::float8 AS lat,
-    ST_X(n.location)::float8 AS lng,
-    n.speed::float8 AS speed,
-    n.distance::float8 AS distance,
-    n.time_spent::float8 AS time_spent,
-    n.accuracy::float8 AS accuracy,
-    n.country_code,
-    n.activity_type,
-    n.transport_mode
-FROM numbered n
-CROSS JOIN stride s
-WHERE (n.rn - 1) % s.k = 0 OR n.rn = n.total
-ORDER BY n.recorded_at ASC;
+    r.recorded_at,
+    r.lat,
+    r.lng,
+    r.speed,
+    r.distance,
+    r.time_spent,
+    r.accuracy,
+    r.country_code,
+    r.activity_type,
+    r.transport_mode
+FROM (
+    SELECT
+        n.recorded_at::text AS recorded_at,
+        ST_Y(n.location)::float8 AS lat,
+        ST_X(n.location)::float8 AS lng,
+        n.speed::float8 AS speed,
+        n.distance::float8 AS distance,
+        n.time_spent::float8 AS time_spent,
+        n.accuracy::float8 AS accuracy,
+        n.country_code,
+        n.activity_type,
+        n.transport_mode,
+        n.recorded_at AS recorded_at_ts,
+        (n.rn - 1) % s.k = 0 OR n.rn = n.total AS keep
+    FROM numbered n
+    CROSS JOIN stride s
+) r
+WHERE r.keep
+ORDER BY r.recorded_at_ts ASC;

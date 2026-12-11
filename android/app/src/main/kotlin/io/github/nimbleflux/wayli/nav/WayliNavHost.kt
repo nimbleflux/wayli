@@ -208,7 +208,8 @@ class NavViewModel @Inject constructor(
     /**
      * Whether the instance has AI enabled (`app.ai.enabled` — the same setting
      * the web reads to show its assistant). Gates the assistant FAB.
-     * Refreshed on construction and on sign-in, same as the fitness beta.
+     * Refreshed on construction, on sign-in and on every token refresh: a
+     * cold start's read can go unanswered while the access token is stale.
      */
     private val _assistantEnabled = MutableStateFlow(false)
     val assistantEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _assistantEnabled.asStateFlow()
@@ -219,7 +220,9 @@ class NavViewModel @Inject constructor(
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
-            _assistantEnabled.value = assistantEnablementRepository.isAiEnabled()
+            // null = not known (signed out, or a read the server did not
+            // settle): keep the current state until a later refresh answers.
+            assistantEnablementRepository.isAiEnabled()?.let { _assistantEnabled.value = it }
         }
     }
 
@@ -399,13 +402,20 @@ fun WayliNavHost() {
             if (state.event == io.github.nimbleflux.fluxbase.auth.AuthChangeEvent.SIGNED_IN) {
                 viewModel.ensureTrackingToken()
                 viewModel.refreshFitnessBeta()
-                viewModel.refreshAssistantEnabled()
                 if (route == Routes.SIGN_IN) {
                     navController.navigate(Routes.MAP) {
                         popUpTo(Routes.SIGN_IN) { inclusive = true }
                         launchSingleTop = true
                     }
                 }
+            }
+            // The assistant gate is only ever read with a valid session, so it
+            // is re-read whenever the session is (re)established — including the
+            // token refresh a cold start with a stale access token runs into.
+            if (state.event == io.github.nimbleflux.fluxbase.auth.AuthChangeEvent.SIGNED_IN ||
+                state.event == io.github.nimbleflux.fluxbase.auth.AuthChangeEvent.TOKEN_REFRESHED
+            ) {
+                viewModel.refreshAssistantEnabled()
             }
 
         }

@@ -8,6 +8,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.nimbleflux.fluxbase.FluxbaseClient
+import io.github.nimbleflux.wayli.assistant.AI_ENABLED_SETTING_PATH
+import io.github.nimbleflux.wayli.assistant.AssistantEnablementRepository
+import io.github.nimbleflux.wayli.assistant.AssistantSystemSetting
 import io.github.nimbleflux.wayli.db.PendingPointDao
 import io.github.nimbleflux.wayli.db.WayliDatabase
 import io.github.nimbleflux.wayli.session.DeviceTokenStore
@@ -76,6 +79,16 @@ object RepositoryModule {
     @Singleton
     fun provideStatsRepository(client: FluxbaseClient, cache: CacheStore, arbiter: SessionArbiter): StatsRepository =
         StatsRepository(client, cache, arbiter)
+
+    @Provides
+    @Singleton
+    fun provideAssistantEnablementRepository(client: FluxbaseClient): AssistantEnablementRepository =
+        AssistantEnablementRepository(
+            currentUserId = { client.auth.currentSession?.user?.id },
+            readSetting = {
+                runCatching { client.http.get<AssistantSystemSetting>(AI_ENABLED_SETTING_PATH) }
+            },
+        )
 
     @Provides
     @Singleton

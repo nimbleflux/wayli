@@ -17,8 +17,11 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +58,7 @@ import io.github.nimbleflux.wayli.auth.SignUpScreen
 import io.github.nimbleflux.wayli.auth.TwoFactorScreen
 import io.github.nimbleflux.wayli.designsystem.WayliBottomBar
 import io.github.nimbleflux.wayli.designsystem.WayliTab
+import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 import io.github.nimbleflux.wayli.feature.home.HomeScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminMaintenanceScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminUsersScreen
@@ -171,6 +175,7 @@ class NavViewModel @Inject constructor(
     private val tripRepo: io.github.nimbleflux.wayli.repo.TripRepository,
     private val draftRepo: io.github.nimbleflux.wayli.repo.DraftRepository,
     private val preferencesRepository: io.github.nimbleflux.wayli.repo.PreferencesRepository,
+    private val assistantEnablementRepository: io.github.nimbleflux.wayli.assistant.AssistantEnablementRepository,
     private val trackingController: io.github.nimbleflux.wayli.gps.TrackingController,
     val sessionRefresher: io.github.nimbleflux.wayli.session.SessionRefresher,
 ) : ViewModel() {
@@ -199,7 +204,28 @@ class NavViewModel @Inject constructor(
         }
     }
 
-    init { refreshFitnessBeta() }
+    /**
+     * Whether the instance has AI enabled (`app.ai.enabled` — the same setting
+     * the web reads to show its assistant). Gates the assistant FAB.
+     * Refreshed on construction and on sign-in, same as the fitness beta.
+     */
+    private val _assistantEnabled = MutableStateFlow(false)
+    val assistantEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _assistantEnabled.asStateFlow()
+
+    fun refreshAssistantEnabled() {
+        if (demoManager.isDemoMode) {
+            _assistantEnabled.value = false
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            _assistantEnabled.value = assistantEnablementRepository.isAiEnabled()
+        }
+    }
+
+    init {
+        refreshFitnessBeta()
+        refreshAssistantEnabled()
+    }
 
     fun loadInboxTrips() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -332,6 +358,7 @@ fun WayliNavHost() {
     val activeTab = parentTabOf(currentRoute)
     // Beta-gated Fitness tab — hidden in demo mode (no server, no activities).
     val fitnessBeta by viewModel.fitnessBeta.collectAsState()
+    val assistantEnabled by viewModel.assistantEnabled.collectAsState()
     val visibleTabs = if (fitnessBeta && !viewModel.isDemoMode) {
         listOf(tabs[0], tabs[1], tabs[2], fitnessTab, tabs[3])
     } else {
@@ -364,6 +391,7 @@ fun WayliNavHost() {
             if (state.event == io.github.nimbleflux.fluxbase.auth.AuthChangeEvent.SIGNED_IN) {
                 viewModel.ensureTrackingToken()
                 viewModel.refreshFitnessBeta()
+                viewModel.refreshAssistantEnabled()
                 if (route == Routes.SIGN_IN) {
                     navController.navigate(Routes.MAP) {
                         popUpTo(Routes.SIGN_IN) { inclusive = true }
@@ -773,6 +801,30 @@ fun WayliNavHost() {
                 )
             }
         }
+
+        // Wayli Assistant FAB — only when the instance has AI enabled, the
+        // user is past the auth/setup flow, and demo mode is off (no server
+        // to answer). Positioned above the floating dock. The chat
+        // destination arrives with the streaming-chat ticket (#330).
+        if (assistantGateOpen(
+                demoMode = viewModel.isDemoMode,
+                onAuthRoute = isAuthRoute,
+                aiEnabled = assistantEnabled,
+            )
+        ) {
+            FloatingActionButton(
+                onClick = { /* TODO(#330): open the assistant chat destination */ },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = rememberDockClearance())
+                    .zIndex(4f),
+            ) {
+                Icon(
+                    Icons.Filled.SmartToy,
+                    contentDescription = "Ask the Wayli assistant",
+                )
+            }
+        }
     }
 
     // Share-target inbox: pick which trip receives the shared text/photos.
@@ -789,6 +841,14 @@ fun WayliNavHost() {
         )
     }
 }
+
+/**
+ * The assistant FAB shows only outside the auth/setup flow (logged-out users
+ * must not see the main menu), outside demo mode (no server to answer), and
+ * when the instance has AI enabled.
+ */
+internal fun assistantGateOpen(demoMode: Boolean, onAuthRoute: Boolean, aiEnabled: Boolean): Boolean =
+    !demoMode && !onAuthRoute && aiEnabled
 
 @Composable
 private fun ShareInboxDialog(

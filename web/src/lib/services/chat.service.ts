@@ -147,7 +147,9 @@ export interface ChatCallbacks {
 	onQueryResult?: (result: QueryResultData) => void;
 	onAgentThought?: (thought: AgentThought) => void;
 	onDone?: (usage: UsageStats | undefined, extras?: TurnExtras) => void;
-	onError?: (error: string, code?: string) => void;
+	// detail is the cause of a server-side failure, which the server attaches
+	// for instance admins only.
+	onError?: (error: string, code?: string, detail?: string) => void;
 }
 
 export interface ConversationState {
@@ -244,8 +246,10 @@ class ChatService {
 					: undefined;
 				this.currentCallbacks?.onDone?.(usageStats, turnExtras);
 			},
-			onError: (error, code, conversationId) => {
-				this.currentCallbacks?.onError?.(error, code);
+			// The last two parameters are optional so this also fits an SDK whose
+			// onError has three arguments.
+			onError: (error: string, code?: string, _conversationId?: string, detail?: string) => {
+				this.currentCallbacks?.onError?.(error, code, detail);
 			},
 			reconnectAttempts: 3,
 			reconnectDelay: 1000

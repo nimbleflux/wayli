@@ -2281,7 +2281,9 @@
     "addAll": "모두 추가 ({count})",
     "sources": "출처",
     "addedToPlan": "{count}개를 계획에 추가했습니다",
-    "addSomeFailed": "{count}개를 추가하지 못했습니다"
+    "addSomeFailed": "{count}개를 추가하지 못했습니다",
+    "generationError": "도우미가 이 요청을 완료하지 못했습니다.",
+    "generationErrorHint": "이 문제가 계속되면 도우미의 AI 공급자를 확인해야 합니다. 관리자는 서버 로그에서 원인을 찾을 수 있습니다."
   },
   "fitness": {
     "title": "피트니스",

@@ -2189,6 +2189,8 @@
     "placeholder": "Ask anything about your travels…",
     "error": "Something went wrong. Try again.",
     "connectionError": "Could not connect to the assistant.",
+    "generationError": "The assistant couldn't complete this request.",
+    "generationErrorHint": "If this keeps happening, the assistant's AI provider needs attention. An admin finds the cause in the server log.",
     "configError": "Configuration error",
     "connecting": "Connecting…",
     "connected": "Connected",

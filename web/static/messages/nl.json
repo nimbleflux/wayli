@@ -2281,7 +2281,9 @@
     "addAll": "Alles toevoegen ({count})",
     "sources": "Bronnen",
     "addedToPlan": "{count} toegevoegd aan het plan",
-    "addSomeFailed": "{count} konden niet worden toegevoegd"
+    "addSomeFailed": "{count} konden niet worden toegevoegd",
+    "generationError": "De assistent kon dit verzoek niet voltooien.",
+    "generationErrorHint": "Als dit vaker gebeurt, heeft de AI-provider van de assistent aandacht nodig. Een beheerder vindt de oorzaak in het serverlogboek."
   },
   "fitness": {
     "title": "Fitness",

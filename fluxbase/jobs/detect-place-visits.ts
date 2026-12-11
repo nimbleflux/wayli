@@ -63,9 +63,14 @@ export async function handler(
 
     console.log(`RPC started with execution ID: ${executionId}`);
 
-    // Poll for RPC completion while keeping job alive
+    // Poll for RPC completion while keeping job alive. Bounded: the RPC
+    // normally completes in seconds, and an execution left running by a
+    // server restart never completes — the in-process goroutine died with
+    // it — so an unbounded loop that resets the progress timeout on every
+    // poll would keep this job alive forever. 120 polls × 5 s = 10 minutes.
+    const MAX_POLLS = 120;
     let execution;
-    do {
+    for (let poll = 0; poll < MAX_POLLS; poll++) {
       await sleep(5000); // Wait 5 seconds between polls
 
       const { data: status } = await (fluxbaseService.rpc as any).getStatus(executionId);
@@ -77,7 +82,16 @@ export async function handler(
         null,
         `Waiting for RPC: ${execution.status}`
       );
-    } while (execution.status === 'pending' || execution.status === 'running');
+      if (execution.status !== 'pending' && execution.status !== 'running') break;
+    }
+
+    if (execution.status === 'pending' || execution.status === 'running') {
+      return {
+        success: false,
+        error: `Place visit detection did not complete within ${Math.round((MAX_POLLS * 5) / 60)} minutes ` +
+          `(execution ${executionId} still "${execution.status}") — it may have been interrupted by a server restart`
+      };
+    }
 
     if (execution.status === 'failed') {
       return {

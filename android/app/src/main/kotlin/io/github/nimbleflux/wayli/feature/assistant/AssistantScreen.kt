@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
+import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
 import io.github.nimbleflux.wayli.designsystem.MarkdownText
 import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 
@@ -60,6 +62,7 @@ fun AssistantScreen(
     val progressStep by viewModel.progressStep.collectAsState()
     val isTurnActive by viewModel.isTurnActive.collectAsState()
     val error by viewModel.error.collectAsState()
+    val dailyQuota by viewModel.dailyQuota.collectAsState()
 
     val listState = rememberLazyListState()
     // Follow the stream: jump to the newest item whenever the list grows or
@@ -76,8 +79,15 @@ fun AssistantScreen(
     ) {
         ChatHeader(status = status, onBack = onBack)
 
+        QuotaStrip(quota = dailyQuota)
+
         AnimatedVisibility(visible = error != null) {
-            error?.let { ChatErrorBanner(it) }
+            error?.let {
+                ChatErrorBanner(
+                    error = it,
+                    onRetry = if (it.isRetryable) viewModel::retryLast else null,
+                )
+            }
         }
 
         Box(modifier = Modifier.weight(1f)) {
@@ -105,10 +115,36 @@ fun AssistantScreen(
 
         ChatInputBar(
             isTurnActive = isTurnActive,
+            // Quota and rate-limit errors block input until the limit lifts or
+            // the banner retry succeeds (same rule as the web drawer).
+            enabled = error?.category != AssistantErrorCategory.QUOTA &&
+                error?.category != AssistantErrorCategory.RATE_LIMITED,
             onSend = viewModel::send,
             onStop = viewModel::stop,
         )
     }
+}
+
+/**
+ * Thin daily-quota strip under the header: requests and tokens used versus
+ * limits, plus the reset time. Hidden until a quota is known; turns error-
+ * coloured at ≥80% of either limit (the web drawer's amber rule).
+ */
+@Composable
+private fun QuotaStrip(quota: AssistantDailyQuota?) {
+    if (!quotaStripVisible(quota)) return
+    val line = formatQuotaLine(quota!!) ?: return
+    val nearLimit = quotaNearLimit(quota.requests) || quotaNearLimit(quota.tokens)
+    Text(
+        text = line,
+        style = MaterialTheme.typography.labelSmall,
+        color = if (nearLimit) {
+            MaterialTheme.colorScheme.error
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
@@ -148,20 +184,34 @@ private fun StatusPill(text: String) {
 }
 
 @Composable
-private fun ChatErrorBanner(error: AssistantChatError) {
+private fun ChatErrorBanner(
+    error: AssistantChatError,
+    onRetry: (() -> Unit)?,
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.errorContainer),
     ) {
-        Text(
-            text = error.message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        )
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = error.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.weight(1f),
+            )
+            if (onRetry != null) {
+                TextButton(onClick = onRetry) {
+                    Text(
+                        text = "Retry",
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -278,6 +328,7 @@ private fun AssistantEmptyState(onSuggestion: (String) -> Unit) {
 @Composable
 private fun ChatInputBar(
     isTurnActive: Boolean,
+    enabled: Boolean,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
 ) {
@@ -294,6 +345,7 @@ private fun ChatInputBar(
             modifier = Modifier.weight(1f),
             placeholder = { Text("Ask the assistant…") },
             maxLines = 4,
+            enabled = enabled,
             shape = RoundedCornerShape(24.dp),
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -313,7 +365,7 @@ private fun ChatInputBar(
                         text = ""
                     }
                 },
-                enabled = text.isNotBlank(),
+                enabled = enabled && text.isNotBlank(),
             ) {
                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
             }

@@ -8,7 +8,9 @@ import io.github.nimbleflux.fluxbase.realtime.KtorWebSocketTransport
 import io.github.nimbleflux.wayli.assistant.AssistantAuthRefresh
 import io.github.nimbleflux.wayli.assistant.AssistantChatEvent
 import io.github.nimbleflux.wayli.assistant.AssistantChatSession
+import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
 import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
+import io.github.nimbleflux.wayli.assistant.AssistantUsageRepository
 import io.github.nimbleflux.wayli.session.InstanceManager
 import io.github.nimbleflux.wayli.session.SessionExpiryBus
 import io.github.nimbleflux.wayli.session.isSessionDeadError
@@ -36,8 +38,14 @@ data class AssistantUiMessage(
 /** A surfaced chat error (banner), categorised like the protocol errors. */
 data class AssistantChatError(
     val category: AssistantErrorCategory,
+    val code: String? = null,
     val message: String,
-)
+) {
+    /** Retry re-sends the last user message — only for transient failures. */
+    val isRetryable: Boolean
+        get() = category == AssistantErrorCategory.RATE_LIMITED ||
+            category == AssistantErrorCategory.NETWORK
+}
 
 /**
  * Drives one assistant chat session: maps [AssistantChatEvent]s onto UI
@@ -55,6 +63,7 @@ data class AssistantChatError(
 class AssistantChatViewModel @Inject constructor(
     private val client: FluxbaseClient,
     private val instanceManager: InstanceManager,
+    private val usageRepository: AssistantUsageRepository,
 ) : ViewModel() {
 
     private companion object {
@@ -89,20 +98,41 @@ class AssistantChatViewModel @Inject constructor(
     private val _error = MutableStateFlow<AssistantChatError?>(null)
     val error: StateFlow<AssistantChatError?> = _error.asStateFlow()
 
+    /**
+     * Daily quota for the strip: seeded from the usage REST endpoint on
+     * open, then refreshed from each turn's `done` payload. Null until the
+     * first successful read (the strip stays hidden).
+     */
+    private val _dailyQuota = MutableStateFlow<AssistantDailyQuota?>(null)
+    val dailyQuota: StateFlow<AssistantDailyQuota?> = _dailyQuota.asStateFlow()
+
+    /** The last user message, for the retry affordance. */
+    private var lastSentContent: String? = null
+
     init {
         viewModelScope.launch {
             session.events.collect { handleEvent(it) }
         }
         viewModelScope.launch { session.open() }
+        viewModelScope.launch { _dailyQuota.value = usageRepository.fetchDailyQuota() }
     }
 
     fun send(content: String) {
         val text = content.trim()
         if (text.isEmpty()) return
         _error.value = null
+        lastSentContent = text
         _messages.update { it + AssistantUiMessage(nextMessageId++, AssistantUiMessage.Role.USER, text) }
         _isTurnActive.value = true
         viewModelScope.launch { session.send(text) }
+    }
+
+    /** Re-send the last user message (banner retry). No duplicate bubble. */
+    fun retryLast() {
+        val content = lastSentContent ?: return
+        _error.value = null
+        _isTurnActive.value = true
+        viewModelScope.launch { session.send(content) }
     }
 
     fun stop() {
@@ -136,18 +166,25 @@ class AssistantChatViewModel @Inject constructor(
                     }
                 }
             }
-            is AssistantChatEvent.Done -> endTurn()
+            is AssistantChatEvent.Done -> {
+                event.dailyQuota?.let { _dailyQuota.value = it }
+                endTurn()
+            }
             is AssistantChatEvent.Cancelled -> endTurn()
             is AssistantChatEvent.Failure -> {
-                _error.value = AssistantChatError(event.category, event.message ?: failureText(event.category))
+                _error.value = AssistantChatError(
+                    category = event.category,
+                    code = event.code,
+                    message = event.message ?: failureText(event.category, event.code),
+                )
                 endTurn()
             }
             is AssistantChatEvent.Reconnecting -> _status.value = AssistantChatStatus.RECONNECTING
             is AssistantChatEvent.ConnectionFailed -> {
                 _status.value = AssistantChatStatus.FAILED
                 _error.value = AssistantChatError(
-                    AssistantErrorCategory.NETWORK,
-                    event.reason ?: "Couldn't reach the assistant.",
+                    category = AssistantErrorCategory.NETWORK,
+                    message = event.reason ?: "Couldn't reach the assistant.",
                 )
                 endTurn()
             }
@@ -167,11 +204,14 @@ class AssistantChatViewModel @Inject constructor(
         }
     }
 
-    private fun failureText(category: AssistantErrorCategory): String = when (category) {
+    private fun failureText(category: AssistantErrorCategory, code: String?): String = when (category) {
         AssistantErrorCategory.RATE_LIMITED -> "Too many messages — give it a minute, then try again."
-        AssistantErrorCategory.QUOTA -> "You've reached the daily assistant limit. It resets tomorrow."
-        AssistantErrorCategory.CONFIG -> "The assistant isn't configured on this instance yet."
-        AssistantErrorCategory.NETWORK -> "Couldn't reach the assistant."
+        AssistantErrorCategory.QUOTA -> when (code) {
+            "TOKEN_BUDGET" -> "You've reached the daily token budget for the assistant. It resets tomorrow."
+            else -> "You've reached the daily request limit for the assistant. It resets tomorrow."
+        }
+        AssistantErrorCategory.CONFIG -> "The assistant isn't configured on this instance yet. Please contact your administrator."
+        AssistantErrorCategory.NETWORK -> "Couldn't reach the assistant. Check your connection and try again."
     }
 
     //endregion

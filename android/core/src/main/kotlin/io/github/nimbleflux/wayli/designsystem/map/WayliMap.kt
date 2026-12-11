@@ -1,6 +1,7 @@
 package io.github.nimbleflux.wayli.designsystem.map
 
 import android.content.Context
+import android.graphics.PointF
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -16,6 +18,7 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import kotlin.math.ln
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -30,9 +33,12 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.OnMapReadyCallback
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import java.util.concurrent.atomic.AtomicInteger
 import androidx.compose.foundation.layout.Arrangement
@@ -107,6 +113,25 @@ fun WayliMap(
     /** Geotagged Immich photos (#13): purple circles, tap → [onPhotoTap]. */
     photos: List<MapPhoto> = emptyList(),
     onPhotoTap: ((MapPhoto) -> Unit)? = null,
+    /**
+     * Tracker-point tap (#338): the resolved point — [MapPoint.title] carries
+     * the record time used to fetch the full row. Only individual (unclustered)
+     * points fire this; clusters zoom instead.
+     */
+    onPointTap: ((MapPoint) -> Unit)? = null,
+    /**
+     * Camera-idle callback carrying the visible bounds (#336). Fires on
+     * every camera settle (including after the initial framing animation)
+     * and once per style load, so a viewport can load its first frame
+     * without user interaction.
+     */
+    onViewportIdle: ((bounds: LatLngBounds) -> Unit)? = null,
+    /**
+     * Native clustering (#337): nearby points merge into count bubbles that
+     * zoom on tap. Opt-in — the fullscreen map enables it; embedded mini
+     * maps keep rendering individual points exactly as before.
+     */
+    cluster: Boolean = false,
 ) {
     // MapLibre.getInstance() is called in WayliApplication.onCreate() — must
     // happen before any MapView is created.
@@ -119,8 +144,11 @@ fun WayliMap(
     // Track layers/sources we add so we can clean them up before re-rendering.
     val addedLayerIds = remember { mutableStateListOf<String>() }
     val addedSourceIds = remember { mutableStateListOf<String>() }
-    // Current photo tap listener (#13) — replaced on re-render, removed on dispose.
-    var photoClickListener by remember { mutableStateOf<MapLibreMap.OnMapClickListener?>(null) }
+    // Unified tap listener (#13 photos, #337 cluster zoom, #338 point detail)
+    // — replaced on re-render, removed on dispose.
+    var tapClickListener by remember { mutableStateOf<MapLibreMap.OnMapClickListener?>(null) }
+    // Read at event time so the once-registered idle listener never goes stale.
+    val currentOnViewportIdle by rememberUpdatedState(onViewportIdle)
 
     // Forward the host lifecycle to MapView (the previous version only called
     // onCreate, which leaked the map and could crash when backgrounded).
@@ -132,7 +160,7 @@ fun WayliMap(
             override fun onPause(owner: LifecycleOwner) = mapView.onPause()
             override fun onStop(owner: LifecycleOwner) = mapView.onStop()
             override fun onDestroy(owner: LifecycleOwner) {
-                photoClickListener?.let { mapRef?.removeOnMapClickListener(it) }
+                tapClickListener?.let { mapRef?.removeOnMapClickListener(it) }
                 mapView.onDestroy()
             }
         }
@@ -169,6 +197,16 @@ fun WayliMap(
                         // and clutters small cards; attribution stays.
                         map.uiSettings.isCompassEnabled = false
                         mapRef = map
+                        // Viewport idle (#336): registered once per map; the
+                        // callback is read through state so it never goes stale.
+                        map.addOnCameraIdleListener(
+                            MapLibreMap.OnCameraIdleListener {
+                                val callback = currentOnViewportIdle ?: return@OnCameraIdleListener
+                                map.visibleBoundsOrNull()?.let { bounds ->
+                                    runCatching { callback(bounds) }
+                                }
+                            },
+                        )
                     })
                 }
             },
@@ -224,7 +262,7 @@ fun WayliMap(
         addedLayerIds.clear()
         addedSourceIds.clear()
 
-        addPointsToMap(style, points) { layerId, sourceId ->
+        val pointsLayers = addPointsToMap(style, points, cluster) { layerId, sourceId ->
             addedLayerIds += layerId
             addedSourceIds += sourceId
         }
@@ -238,25 +276,55 @@ fun WayliMap(
             addedSourceIds += sourceId
         }
 
-        // Tap → resolve the tapped photo feature back to its MapPhoto. The
-        // previous listener is removed first: this effect re-runs on every
-        // photos/points change and MapLibre listeners accumulate otherwise.
-        if (onPhotoTap != null && photos.isNotEmpty()) {
-            val callback = onPhotoTap
-            photoClickListener?.let { map.removeOnMapClickListener(it) }
+        // Tap resolution — one listener, removed and re-added on every
+        // re-render (MapLibre listeners accumulate otherwise):
+        // 1. cluster → zoom toward it (#337)
+        // 2. individual point → detail callback (#338)
+        // 3. photo → photo callback (#13)
+        tapClickListener?.let { map.removeOnMapClickListener(it) }
+        tapClickListener = null
+        if (points.isNotEmpty() || (onPhotoTap != null && photos.isNotEmpty())) {
             val listener = MapLibreMap.OnMapClickListener { latLng ->
                 val screenPoint = map.projection.toScreenLocation(latLng)
-                val tapped = map.queryRenderedFeatures(screenPoint, photoLayerId)
-                    .firstOrNull()
-                    ?.getProperty("assetId")
-                    ?.toString()
-                    ?: return@OnMapClickListener false
-                val photo = photos.firstOrNull { it.id == tapped } ?: return@OnMapClickListener false
-                callback(photo)
-                true
+                val clusterLayer = pointsLayers.clusterLayerId
+                if (clusterLayer != null) {
+                    val cluster = map.queryRenderedFeatures(screenPoint, clusterLayer)
+                        .firstOrNull { it.stringProp("point_count") != null }
+                    if (cluster != null) {
+                        zoomToCluster(map, cluster)
+                        return@OnMapClickListener true
+                    }
+                }
+                val pointLayer = pointsLayers.pointsLayerId
+                if (pointLayer != null && onPointTap != null) {
+                    val hit = map.queryRenderedFeatures(screenPoint, pointLayer).firstOrNull()
+                    val geometry = hit?.geometry() as? org.maplibre.geojson.Point
+                    if (hit != null && geometry != null) {
+                        onPointTap(
+                            MapPoint(
+                                lat = geometry.latitude(),
+                                lng = geometry.longitude(),
+                                title = hit.stringProp("title"),
+                                color = hit.stringProp("color") ?: "#233869",
+                            ),
+                        )
+                        return@OnMapClickListener true
+                    }
+                }
+                if (onPhotoTap != null && photos.isNotEmpty() && photoLayerId != null) {
+                    val tapped = map.queryRenderedFeatures(screenPoint, photoLayerId)
+                        .firstOrNull()
+                        ?.stringProp("assetId")
+                    val photo = tapped?.let { id -> photos.firstOrNull { it.id == id } }
+                    if (photo != null) {
+                        onPhotoTap(photo)
+                        return@OnMapClickListener true
+                    }
+                }
+                false
             }
             map.addOnMapClickListener(listener)
-            photoClickListener = listener
+            tapClickListener = listener
         }
 
         // If no explicit center was supplied, frame all the geometry.
@@ -278,6 +346,31 @@ fun WayliMap(
             map.cameraPosition = CameraPosition.Builder().target(c).zoom(zoom).build()
         }
     }
+
+    // Emit the initial viewport once per style load (#336) so the first
+    // frame's points load without camera movement. Camera settles — including
+    // the framing animation — also fire the idle listener.
+    LaunchedEffect(styleRef) {
+        val map = mapRef ?: return@LaunchedEffect
+        val callback = onViewportIdle ?: return@LaunchedEffect
+        map.visibleBoundsOrNull()?.let { bounds -> runCatching { callback(bounds) } }
+    }
+}
+
+/**
+ * The map's visible bounds as a [LatLngBounds], projected from the screen
+ * corners (MapLibre 11.x exposes no bounds property on [Projection]).
+ * Null while the view has no size yet.
+ */
+private fun MapLibreMap.visibleBoundsOrNull(): LatLngBounds? {
+    val viewWidth = width
+    val viewHeight = height
+    if (viewWidth <= 0 || viewHeight <= 0) return null
+    val southWest = projection.fromScreenLocation(PointF(0f, viewHeight.toFloat()))
+    val northEast = projection.fromScreenLocation(PointF(viewWidth.toFloat(), 0f))
+    return runCatching {
+        LatLngBounds.Builder().include(southWest).include(northEast).build()
+    }.getOrNull()
 }
 
 // ---- GeoJSON builders (safe — uses kotlinx.serialization, no string concat) ----
@@ -327,30 +420,127 @@ private val layerIdCounter = AtomicInteger(0)
 
 private fun nextId() = layerIdCounter.incrementAndGet()
 
+/** Layer ids the tap listener needs for cluster/point resolution (#337/#338). */
+private data class PointsLayerIds(
+    val clusterLayerId: String? = null,
+    val pointsLayerId: String? = null,
+)
+
+/** Clustering tuning (#337): below this zoom, nearby points merge into bubbles. */
+private const val CLUSTER_MAX_ZOOM = 14
+private const val CLUSTER_RADIUS = 50
+
 /**
- * Adds one circle layer per distinct color (each backed by its own source
- * filtered to that color). Avoids data-driven color expressions while still
- * honoring each [MapPoint.color]. [register] records the created ids for cleanup.
+ * Adds the points layer (#337): with [cluster] on, one clustered GeoJSON
+ * source drives a count bubble (circle + label) for cluster features plus a
+ * data-driven-colour circle layer for individual points; with it off, the
+ * same source renders every point individually (the pre-clustering look the
+ * embedded mini maps keep). [register] records the created ids for cleanup.
  */
 private fun addPointsToMap(
     style: Style,
     points: List<MapPoint>,
+    cluster: Boolean,
     register: (layerId: String, sourceId: String) -> Unit,
-) {
-    if (points.isEmpty()) return
-    points.groupBy { it.color }.forEach { (color, colored) ->
-        val id = "wayli-points-${nextId()}-${color.removePrefix("#")}"
-        val sourceId = "$id-src"
-        style.addSource(GeoJsonSource(sourceId, featureCollection(colored.map(::pointFeatureGeoJson))))
+): PointsLayerIds {
+    if (points.isEmpty()) return PointsLayerIds()
+    val sourceId = "wayli-points-${nextId()}-src"
+    val features = featureCollection(points.map(::pointFeatureGeoJson))
+    style.addSource(
+        if (cluster) {
+            GeoJsonSource(
+                sourceId,
+                features,
+                GeoJsonOptions()
+                    .withCluster(true)
+                    .withClusterMaxZoom(CLUSTER_MAX_ZOOM)
+                    .withClusterRadius(CLUSTER_RADIUS),
+            )
+        } else {
+            GeoJsonSource(sourceId, features)
+        },
+    )
+
+    val clusterFilter = Expression.has("point_count")
+    val singleFilter = Expression.not(Expression.has("point_count"))
+
+    var bubbleId: String? = null
+    if (cluster) {
+        bubbleId = "wayli-cluster-${nextId()}"
         style.addLayer(
-            CircleLayer(id, sourceId).withProperties(
+            CircleLayer(bubbleId, sourceId)
+                .withProperties(
+                    PropertyFactory.circleRadius(16f),
+                    PropertyFactory.circleColor("#233869"),
+                    PropertyFactory.circleStrokeWidth(2f),
+                    PropertyFactory.circleStrokeColor("#ffffff"),
+                    PropertyFactory.circleOpacity(0.92f),
+                )
+                .withFilter(clusterFilter),
+        )
+        register(bubbleId, sourceId)
+
+        val labelId = "wayli-cluster-label-${nextId()}"
+        style.addLayer(
+            SymbolLayer(labelId, sourceId)
+                .withProperties(
+                    PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+                    PropertyFactory.textColor("#ffffff"),
+                    PropertyFactory.textSize(12f),
+                )
+                .withFilter(clusterFilter),
+        )
+        register(labelId, sourceId)
+    }
+
+    val singleId = "wayli-points-circle-${nextId()}"
+    style.addLayer(
+        CircleLayer(singleId, sourceId)
+            .withProperties(
                 PropertyFactory.circleRadius(7f),
-                PropertyFactory.circleColor(color),
+                PropertyFactory.circleColor(Expression.get("color")),
                 PropertyFactory.circleStrokeWidth(2f),
                 PropertyFactory.circleStrokeColor("#ffffff"),
-            ),
-        )
-        register(id, sourceId)
+            )
+            .withFilter(singleFilter),
+    )
+    register(singleId, sourceId)
+
+    return PointsLayerIds(clusterLayerId = bubbleId, pointsLayerId = singleId)
+}
+
+/**
+ * Zoom toward a tapped cluster (#337). MapLibre SDK 11.8 exposes no cluster
+ * child-bounds extension, so this animates to the cluster centroid with a
+ * count-scaled increment (~+1 zoom level per 4× points, capped at +5) —
+ * repeated taps drill down until individual points render at
+ * [CLUSTER_MAX_ZOOM].
+ */
+private fun zoomToCluster(map: MapLibreMap, cluster: org.maplibre.geojson.Feature) {
+    val point = cluster.geometry() as? org.maplibre.geojson.Point ?: return
+    val count = cluster.stringProp("point_count")?.toIntOrNull() ?: 1
+    val currentZoom = map.cameraPosition.zoom
+    val increment = (1.0 + ln(count.toDouble()) / (2.0 * ln(2.0))).coerceAtMost(5.0)
+    map.animateCamera(
+        CameraUpdateFactory.newLatLngZoom(
+            LatLng(point.latitude(), point.longitude()),
+            currentZoom + increment,
+        ),
+    )
+}
+
+/**
+ * A feature property as a string, without referencing gson types (they are
+ * not a declared dependency here). [toString] on a string primitive is
+ * quoted; numbers arrive bare. Null-ish values read as null.
+ */
+private fun org.maplibre.geojson.Feature.stringProp(key: String): String? {
+    val raw = getProperty(key)?.toString() ?: return null
+    if (raw == "null") return null
+    return if (raw.length >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) {
+        raw.substring(1, raw.length - 1)
+    } else {
+        raw
     }
 }
 

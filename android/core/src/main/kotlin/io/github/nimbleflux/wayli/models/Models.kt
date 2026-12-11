@@ -95,6 +95,22 @@ data class TrackerPoint(
     @SerialName("transport_mode") val transportMode: String? = null,
     @SerialName("transport_mode_confidence") val transportModeConfidence: Double? = null,
     @SerialName("device_id") val deviceId: String? = null,
+    /** Reverse-geocoding result (Pelias-style feature); null when not geocoded. */
+    val geocode: JsonElement? = null,
+)
+
+/**
+ * One tracker point as returned by the points-in-bounds viewport RPC: the
+ * slim subset the map layer needs — coordinates, transport mode (for
+ * colouring) and the record time (identity key for detail lookup). Flat
+ * lat/lng floats, not a GeoJSON location.
+ */
+@Serializable
+data class ViewportPoint(
+    @SerialName("recorded_at") val recordedAt: String,
+    val lat: Double,
+    val lng: Double,
+    @SerialName("transport_mode") val transportMode: String? = null,
 )
 
 @Serializable

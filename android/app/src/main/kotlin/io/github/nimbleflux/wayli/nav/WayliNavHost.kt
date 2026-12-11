@@ -17,8 +17,11 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TravelExplore
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,6 +58,7 @@ import io.github.nimbleflux.wayli.auth.SignUpScreen
 import io.github.nimbleflux.wayli.auth.TwoFactorScreen
 import io.github.nimbleflux.wayli.designsystem.WayliBottomBar
 import io.github.nimbleflux.wayli.designsystem.WayliTab
+import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 import io.github.nimbleflux.wayli.feature.home.HomeScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminMaintenanceScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminUsersScreen
@@ -94,7 +98,8 @@ object Routes {
     // Pushed screens
     const val TRIP_DETAIL = "trip_detail/{tripId}"
     const val FITNESS_DETAIL = "fitness_detail/{activityId}"
-    const val FULL_MAP = "full_map?tripId={tripId}"
+    const val ASSISTANT = "assistant"
+    const val FULL_MAP = "full_map?tripId={tripId}&lat={lat}&lng={lng}"
     const val ENTRY_EDITOR = "entry_editor/{tripId}?entryId={entryId}&draftId={draftId}"
     const val ENTRY_DETAIL = "entry_detail/{tripId}/{entryId}"
     const val STATS = "stats"
@@ -171,6 +176,7 @@ class NavViewModel @Inject constructor(
     private val tripRepo: io.github.nimbleflux.wayli.repo.TripRepository,
     private val draftRepo: io.github.nimbleflux.wayli.repo.DraftRepository,
     private val preferencesRepository: io.github.nimbleflux.wayli.repo.PreferencesRepository,
+    private val assistantEnablementRepository: io.github.nimbleflux.wayli.assistant.AssistantEnablementRepository,
     private val trackingController: io.github.nimbleflux.wayli.gps.TrackingController,
     val sessionRefresher: io.github.nimbleflux.wayli.session.SessionRefresher,
 ) : ViewModel() {
@@ -199,7 +205,28 @@ class NavViewModel @Inject constructor(
         }
     }
 
-    init { refreshFitnessBeta() }
+    /**
+     * Whether the instance has AI enabled (`app.ai.enabled` — the same setting
+     * the web reads to show its assistant). Gates the assistant FAB.
+     * Refreshed on construction and on sign-in, same as the fitness beta.
+     */
+    private val _assistantEnabled = MutableStateFlow(false)
+    val assistantEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = _assistantEnabled.asStateFlow()
+
+    fun refreshAssistantEnabled() {
+        if (demoManager.isDemoMode) {
+            _assistantEnabled.value = false
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            _assistantEnabled.value = assistantEnablementRepository.isAiEnabled()
+        }
+    }
+
+    init {
+        refreshFitnessBeta()
+        refreshAssistantEnabled()
+    }
 
     fun loadInboxTrips() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -332,6 +359,7 @@ fun WayliNavHost() {
     val activeTab = parentTabOf(currentRoute)
     // Beta-gated Fitness tab — hidden in demo mode (no server, no activities).
     val fitnessBeta by viewModel.fitnessBeta.collectAsState()
+    val assistantEnabled by viewModel.assistantEnabled.collectAsState()
     val visibleTabs = if (fitnessBeta && !viewModel.isDemoMode) {
         listOf(tabs[0], tabs[1], tabs[2], fitnessTab, tabs[3])
     } else {
@@ -345,6 +373,13 @@ fun WayliNavHost() {
         Routes.FORGOT_PASSWORD,
         Routes.INSTANCE_SETUP,
     ) || currentRoute?.startsWith("two_factor") == true
+
+    // Assistant page context: track the screen the user is on so chat
+    // messages carry the right page_context (#334). The bus holds while the
+    // chat screen itself is current — context stays the origin screen.
+    androidx.compose.runtime.LaunchedEffect(currentRoute) {
+        io.github.nimbleflux.wayli.feature.assistant.AssistantContextBus.update(currentRoute)
+    }
 
     // Re-route when the session ends outside the manual sign-out flow —
     // e.g. revoked/expired server-side. The manual Settings sign-out already
@@ -364,6 +399,7 @@ fun WayliNavHost() {
             if (state.event == io.github.nimbleflux.fluxbase.auth.AuthChangeEvent.SIGNED_IN) {
                 viewModel.ensureTrackingToken()
                 viewModel.refreshFitnessBeta()
+                viewModel.refreshAssistantEnabled()
                 if (route == Routes.SIGN_IN) {
                     navController.navigate(Routes.MAP) {
                         popUpTo(Routes.SIGN_IN) { inclusive = true }
@@ -679,6 +715,15 @@ fun WayliNavHost() {
                         type = androidx.navigation.NavType.StringType
                         defaultValue = ""
                     },
+                    // Optional map centre from an assistant place chip.
+                    androidx.navigation.navArgument("lat") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = ""
+                    },
+                    androidx.navigation.navArgument("lng") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = ""
+                    },
                 ),
             ) {
                 io.github.nimbleflux.wayli.feature.map.FullMapScreen(onBack = { navController.popBackStack() })
@@ -751,6 +796,13 @@ fun WayliNavHost() {
                     onBack = { navController.popBackStack() },
                 )
             }
+            composable(Routes.ASSISTANT) {
+                io.github.nimbleflux.wayli.feature.assistant.AssistantScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenTrip = { tripId -> navController.navigate("trip_detail/$tripId") },
+                    onOpenPlace = { lat, lng -> navController.navigate("full_map?lat=$lat&lng=$lng") },
+                )
+            }
         }
 
         // Floating dock navigation — persistent on every screen except the
@@ -773,6 +825,29 @@ fun WayliNavHost() {
                 )
             }
         }
+
+        // Wayli Assistant FAB — only when the instance has AI enabled, the
+        // user is past the auth/setup flow, and demo mode is off (no server
+        // to answer). Positioned above the floating dock.
+        if (assistantGateOpen(
+                demoMode = viewModel.isDemoMode,
+                onAuthRoute = isAuthRoute,
+                aiEnabled = assistantEnabled,
+            )
+        ) {
+            FloatingActionButton(
+                onClick = { navController.navigate(Routes.ASSISTANT) },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 16.dp, bottom = rememberDockClearance())
+                    .zIndex(4f),
+            ) {
+                Icon(
+                    Icons.Filled.SmartToy,
+                    contentDescription = "Ask the Wayli assistant",
+                )
+            }
+        }
     }
 
     // Share-target inbox: pick which trip receives the shared text/photos.
@@ -789,6 +864,14 @@ fun WayliNavHost() {
         )
     }
 }
+
+/**
+ * The assistant FAB shows only outside the auth/setup flow (logged-out users
+ * must not see the main menu), outside demo mode (no server to answer), and
+ * when the instance has AI enabled.
+ */
+internal fun assistantGateOpen(demoMode: Boolean, onAuthRoute: Boolean, aiEnabled: Boolean): Boolean =
+    !demoMode && !onAuthRoute && aiEnabled
 
 @Composable
 private fun ShareInboxDialog(

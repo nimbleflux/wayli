@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -110,7 +111,11 @@ fun AssistantScreen(
                 .padding(bottom = rememberDockClearance())
                 .imePadding(),
         ) {
-            ChatHeader(status = status, onBack = onBack)
+            ChatHeader(
+                status = status,
+                onBack = onBack,
+                onNewConversation = viewModel::newConversation,
+            )
 
             QuotaStrip(quota = dailyQuota)
 
@@ -182,7 +187,11 @@ private fun QuotaStrip(quota: AssistantDailyQuota?) {
 }
 
 @Composable
-private fun ChatHeader(status: AssistantChatStatus, onBack: () -> Unit) {
+private fun ChatHeader(
+    status: AssistantChatStatus,
+    onBack: () -> Unit,
+    onNewConversation: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -203,6 +212,9 @@ private fun ChatHeader(status: AssistantChatStatus, onBack: () -> Unit) {
             AssistantChatStatus.RECONNECTING -> StatusPill("Reconnecting…")
             AssistantChatStatus.FAILED -> StatusPill("Offline")
             AssistantChatStatus.OPEN -> Unit
+        }
+        IconButton(onClick = onNewConversation) {
+            Icon(Icons.Filled.Add, contentDescription = "New conversation")
         }
     }
 }

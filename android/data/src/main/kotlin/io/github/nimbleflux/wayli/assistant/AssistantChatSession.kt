@@ -125,9 +125,26 @@ class AssistantChatSession(
     private var generation = 0
     private var reconnectPending = false
 
-    /** Connect and start (or resume) the conversation. */
-    suspend fun open() {
+    /**
+     * Connect and start the conversation. [resumeConversationId] resumes an
+     * existing conversation (ownership-checked server-side); null starts a
+     * fresh one.
+     */
+    suspend fun open(resumeConversationId: String? = null) {
         closedIntentionally = false
+        conversationId = resumeConversationId
+        connectAndStart()
+    }
+
+    /**
+     * Start a fresh conversation on the same connection machinery: the next
+     * `start_chat` carries no conversation id. Used by the new-conversation
+     * button and by the ownership-mismatch fallback.
+     */
+    suspend fun startNewConversation() {
+        conversationId = null
+        authRetried = false
+        reconnectAttempts = 0
         reconnectPending = false
         connectAndStart()
     }

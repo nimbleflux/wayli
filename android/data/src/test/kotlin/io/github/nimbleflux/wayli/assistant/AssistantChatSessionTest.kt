@@ -4,6 +4,7 @@ import io.github.nimbleflux.fluxbase.realtime.WebSocketTransport
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.channels.Channel
@@ -353,6 +354,40 @@ class AssistantChatSessionTest {
         assertEquals(AssistantErrorCategory.QUOTA, failures[0].category)
         assertEquals(AssistantErrorCategory.CONFIG, failures[1].category)
         assertEquals(AssistantErrorCategory.NETWORK, failures[2].category)
+    }
+
+    @Test
+    fun `open with a resume id carries it in start chat`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        session.open(resumeConversationId = "conv-42")
+        runCurrent()
+
+        assertEquals(
+            """{"type":"start_chat","chatbot":"wayli-assistant","namespace":"wayli","conversation_id":"conv-42"}""",
+            h.transport.sent.single(),
+        )
+        assertEquals("conv-42", session.conversationId)
+    }
+
+    @Test
+    fun `start new conversation reconnects without a conversation id`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+
+        session.startNewConversation()
+        runCurrent()
+
+        assertEquals(2, h.transport.connectedUrls.size)
+        assertEquals(
+            """{"type":"start_chat","chatbot":"wayli-assistant","namespace":"wayli"}""",
+            h.transport.sent.last(),
+        )
+        assertNull(session.conversationId)
     }
 
     @Test

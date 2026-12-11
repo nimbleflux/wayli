@@ -8,6 +8,7 @@ import io.github.nimbleflux.fluxbase.realtime.KtorWebSocketTransport
 import io.github.nimbleflux.wayli.assistant.AssistantAuthRefresh
 import io.github.nimbleflux.wayli.assistant.AssistantChatEvent
 import io.github.nimbleflux.wayli.assistant.AssistantChatSession
+import io.github.nimbleflux.wayli.assistant.AssistantConversationRepository
 import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
 import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
 import io.github.nimbleflux.wayli.assistant.AssistantUsageRepository
@@ -64,6 +65,7 @@ class AssistantChatViewModel @Inject constructor(
     private val client: FluxbaseClient,
     private val instanceManager: InstanceManager,
     private val usageRepository: AssistantUsageRepository,
+    private val conversationRepository: AssistantConversationRepository,
 ) : ViewModel() {
 
     private companion object {
@@ -109,12 +111,42 @@ class AssistantChatViewModel @Inject constructor(
     /** The last user message, for the retry affordance. */
     private var lastSentContent: String? = null
 
+    /** The conversation resumed on open, when one existed (FORBIDDEN fallback). */
+    private var resumedConversationId: String? = null
+
     init {
         viewModelScope.launch {
             session.events.collect { handleEvent(it) }
         }
-        viewModelScope.launch { session.open() }
+        viewModelScope.launch {
+            // Continuity: resume the most recent conversation when there is
+            // one. History loads before the socket so the bubbles are in
+            // place by the time the chat opens.
+            val latest = conversationRepository.latestConversationId()
+            if (latest != null) {
+                resumedConversationId = latest
+                conversationRepository.messages(latest)?.let { persisted ->
+                    val mapped = mapPersistedMessages(persisted)
+                    _messages.value = mapped
+                    nextMessageId = mapped.size
+                }
+            }
+            session.open(resumeConversationId = latest)
+        }
         viewModelScope.launch { _dailyQuota.value = usageRepository.fetchDailyQuota() }
+    }
+
+    /** Start over: drop the current conversation, history included. */
+    fun newConversation() {
+        resumedConversationId = null
+        lastSentContent = null
+        _messages.value = emptyList()
+        nextMessageId = 0
+        _error.value = null
+        _progressStep.value = null
+        _isTurnActive.value = false
+        _status.value = AssistantChatStatus.CONNECTING
+        viewModelScope.launch { session.startNewConversation() }
     }
 
     fun send(content: String) {
@@ -172,6 +204,13 @@ class AssistantChatViewModel @Inject constructor(
             }
             is AssistantChatEvent.Cancelled -> endTurn()
             is AssistantChatEvent.Failure -> {
+                if (event.code == "FORBIDDEN" && resumedConversationId != null) {
+                    // Ownership mismatch (e.g. signed in as another user
+                    // since the conversation was created): degrade to a fresh
+                    // conversation instead of an error screen.
+                    newConversation()
+                    return
+                }
                 _error.value = AssistantChatError(
                     category = event.category,
                     code = event.code,

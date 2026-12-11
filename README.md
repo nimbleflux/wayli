@@ -106,7 +106,7 @@ bun install
 bun run dev:all    # syncs Fluxbase resources (sync:all) then starts the app on :4000
 ```
 
-The app runs on `http://localhost:4000`. See [CLAUDE.md](CLAUDE.md) for development
+The app runs on `http://localhost:4000`. See [AGENTS.md](AGENTS.md) for development
 conventions and [web/README.md](web/README.md) for architecture details.
 
 ## Verifying a release

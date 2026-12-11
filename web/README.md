@@ -106,7 +106,7 @@ All server-side work (authentication, queries, background jobs, edge functions) 
 
 ### Prerequisites
 
-- [Bun](https://bun.sh) (the package manager Wayli standardizes on; see `CLAUDE.md`)
+- [Bun](https://bun.sh) (the package manager Wayli standardizes on; see `AGENTS.md`)
 - A running Fluxbase + Postgres stack. The fastest path is the devcontainer, or the
   Docker Compose Quick Start in the [root README](../README.md#quick-start):
 

@@ -112,3 +112,17 @@ bun install           # Restore dependencies from bun.lock
 - **Views must be DROP'd before CREATE**: `CREATE OR REPLACE VIEW` fails with SQLSTATE 42P16 when the new column list differs from the existing view. Always use `DROP VIEW IF EXISTS` followed by `CREATE VIEW` in migration up files. This is a PostgreSQL limitation, not a Fluxbase issue.
 - **Order matters**: Views that depend on tables or other views must be created after their dependencies. Dropping in the correct order matters too.
 - **`share_token` column**: was removed in migration 076. Do not reference it.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are GitHub issues on `nimbleflux/wayli` via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical triage roles, label strings equal to their names (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: root `GLOSSARY.md`, ADRs in `docs/adr/` when needed. See `docs/agents/domain.md`.

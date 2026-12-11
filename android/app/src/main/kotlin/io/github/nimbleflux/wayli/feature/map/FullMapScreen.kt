@@ -30,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nimbleflux.fluxbase.FluxbaseClient
 import io.github.nimbleflux.fluxbase.FluxbaseError
+import io.github.nimbleflux.fluxbase.from
 import io.github.nimbleflux.wayli.designsystem.MapLegend
 import io.github.nimbleflux.wayli.designsystem.map.MapPoint
 import io.github.nimbleflux.wayli.designsystem.map.MapTrack
@@ -67,6 +68,7 @@ fun FullMapScreen(
     val state by viewModel.state.collectAsState()
     val viewportPoints by viewModel.viewportPoints.collectAsState()
     val viewportAvailable by viewModel.viewportAvailable.collectAsState()
+    val pointDetail by viewModel.pointDetail.collectAsState()
     Scaffold(
         // Viewport reaches the screen bottom; the map extends beneath the dock.
         contentWindowInsets = WindowInsets.systemBars.only(
@@ -105,12 +107,20 @@ fun FullMapScreen(
                             tappedAsset = s.immichAssets.firstOrNull { it.assetId == tapped.id }
                         },
                         onViewportIdle = if (viewportAvailable) viewModel::onViewportIdle else null,
+                        onPointTap = { point -> viewModel.onPointTap(point) },
                         center = s.centerOn,
                         zoom = if (s.centerOn != null) 12.0 else 6.0,
                         controls = true,
                         // keep the zoom buttons above the floating dock
                         controlsBottomPadding = io.github.nimbleflux.wayli.designsystem.rememberDockClearance(),
                     )
+                    // Tracker-point tap → full-row detail sheet (#338).
+                    pointDetail?.let { detail ->
+                        PointDetailSheet(
+                            point = detail,
+                            onDismiss = viewModel::dismissPointDetail,
+                        )
+                    }
                     // Immich photo tap → detail sheet with thumbnail + deep link.
                     tappedAsset?.let { asset ->
                         ImmichPhotoSheet(
@@ -193,6 +203,10 @@ class FullMapViewModel @Inject constructor(
 
     private val _viewportAvailable = MutableStateFlow(true)
     val viewportAvailable: StateFlow<Boolean> = _viewportAvailable.asStateFlow()
+
+    /** The tapped tracker point's full row (#338); null when dismissed. */
+    private val _pointDetail = MutableStateFlow<io.github.nimbleflux.wayli.models.TrackerPoint?>(null)
+    val pointDetail: StateFlow<io.github.nimbleflux.wayli.models.TrackerPoint?> = _pointDetail.asStateFlow()
 
     /** Resolved date range bounding viewport queries; null outside live mode. */
     private var viewportRange: Pair<String, String>? = null
@@ -343,6 +357,31 @@ class FullMapViewModel @Inject constructor(
         title = recordedAt,
         color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(transportMode),
     )
+
+    /**
+     * Point tap (#338): fetch the full row by primary key — including the
+     * geocode jsonb the slim viewport projection drops — and show the detail
+     * sheet. The MapPoint title carries the record time from the RPC.
+     */
+    fun onPointTap(point: MapPoint) {
+        val recordedAt = point.title ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            val uid = fluxbaseClient.auth?.currentSession?.user?.id ?: return@launch
+            val row = runCatching {
+                fluxbaseClient.from<io.github.nimbleflux.wayli.models.TrackerPoint>("tracker_data")
+                    .select()
+                    .eq("user_id", uid)
+                    .eq("recorded_at", recordedAt)
+                    .maybeSingle()
+                    .data
+            }.getOrNull()
+            _pointDetail.value = row
+        }
+    }
+
+    fun dismissPointDetail() {
+        _pointDetail.value = null
+    }
 
     /** Preview bytes through the authenticated immich-thumb proxy (#13). */
     suspend fun thumbnailBytes(assetId: String, size: String): ByteArray? =

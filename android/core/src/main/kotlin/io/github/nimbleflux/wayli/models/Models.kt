@@ -95,6 +95,8 @@ data class TrackerPoint(
     @SerialName("transport_mode") val transportMode: String? = null,
     @SerialName("transport_mode_confidence") val transportModeConfidence: Double? = null,
     @SerialName("device_id") val deviceId: String? = null,
+    /** Reverse-geocoding result (Pelias-style feature); null when not geocoded. */
+    val geocode: JsonElement? = null,
 )
 
 /**

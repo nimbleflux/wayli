@@ -19,7 +19,7 @@ Two efforts in one Android release:
 |---|---|---|
 | 1 | Assistant scope | Phase 1 = chat MVP; chips/accept-handlers + history UI deferred (phase 2) |
 | 2 | Entry point | Floating action button on all signed-in screens → full-screen destination |
-| 3 | Enablement gate | Read `app.ai.enabled` via `POST /api/v1/settings/batch` (non-secret settings readable by any authenticated user, RLS-enforced); hidden on error; provider check NOT mirrored (admin-only endpoint) |
+| 3 | Enablement gate | Read `app.ai.enabled` via `GET /api/v1/settings/user/system/app.ai.enabled` (auth-required; non-secret system settings are readable by any signed-in user, RLS-enforced); hidden while the answer is unknown, re-read on sign-in and token refresh; provider check NOT mirrored (admin-only endpoint). The batch route was the first choice and is wrong for this: it accepts anonymous callers, so an expired access token was answered `200 []` and read as "disabled" |
 | 4 | Transport | Raw `/ai/ws` WebSocket client — fluxbase-kotlin 2026.12.1 has AI REST (`FluxbaseAI`) but explicitly no streaming; build on the SDK's Ktor `WebSocketTransport` |
 | 5 | Continuity | Resume most recent conversation on open + new-conversation button in header |
 | 6 | Page contexts | Home/map/settings → `default`; Stats → `statistics`; Travel/trip detail → `trips`; Wishlist → `want-to-visit`; journal → `journal`; no `plan` (Android has no plan UI) |
@@ -39,7 +39,7 @@ Two efforts in one Android release:
 ## A. Assistant MVP
 
 ### A1. Enablement & entry point
-- `:data` — `AssistantEnablementRepository`: `client.http.post("/api/v1/settings/batch", {keys: ["app.ai.enabled"]})`; in-memory cache; `false` on any error. Fallback signal: every AI route returns HTTP 503 `FEATURE_DISABLED` when the flag is off, so chat attempts degrade cleanly even if the read fails.
+- `:data` — `AssistantEnablementRepository`: `client.http.get("/api/v1/settings/user/system/app.ai.enabled")` — an auth-required route, so an expired token gets a 401 (the SDK's refresh-retry) instead of an anonymous `200 []`; in-memory cache per user of settled answers only; `null` (keep the current state) on any other error. Fallback signal: every AI route returns HTTP 503 `FEATURE_DISABLED` when the flag is off, so chat attempts degrade cleanly even if the read fails.
 - `:app` — FAB in the NavHost shell (positioned via existing `rememberDockClearance()`), rendered only when: signed in, enablement true, not demo mode (J2). One-time "new" hint badge optional — skip for MVP.
 - Route: `Routes.ASSISTANT` full-screen destination in `WayliNavHost`.
 

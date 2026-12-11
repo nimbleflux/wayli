@@ -1,6 +1,7 @@
 package io.github.nimbleflux.wayli.designsystem.map
 
 import android.content.Context
+import android.graphics.PointF
 import android.os.Bundle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -9,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -107,6 +109,13 @@ fun WayliMap(
     /** Geotagged Immich photos (#13): purple circles, tap → [onPhotoTap]. */
     photos: List<MapPhoto> = emptyList(),
     onPhotoTap: ((MapPhoto) -> Unit)? = null,
+    /**
+     * Camera-idle callback carrying the visible bounds (#336). Fires on
+     * every camera settle (including after the initial framing animation)
+     * and once per style load, so a viewport can load its first frame
+     * without user interaction.
+     */
+    onViewportIdle: ((bounds: LatLngBounds) -> Unit)? = null,
 ) {
     // MapLibre.getInstance() is called in WayliApplication.onCreate() — must
     // happen before any MapView is created.
@@ -121,6 +130,8 @@ fun WayliMap(
     val addedSourceIds = remember { mutableStateListOf<String>() }
     // Current photo tap listener (#13) — replaced on re-render, removed on dispose.
     var photoClickListener by remember { mutableStateOf<MapLibreMap.OnMapClickListener?>(null) }
+    // Read at event time so the once-registered idle listener never goes stale.
+    val currentOnViewportIdle by rememberUpdatedState(onViewportIdle)
 
     // Forward the host lifecycle to MapView (the previous version only called
     // onCreate, which leaked the map and could crash when backgrounded).
@@ -169,6 +180,16 @@ fun WayliMap(
                         // and clutters small cards; attribution stays.
                         map.uiSettings.isCompassEnabled = false
                         mapRef = map
+                        // Viewport idle (#336): registered once per map; the
+                        // callback is read through state so it never goes stale.
+                        map.addOnCameraIdleListener(
+                            MapLibreMap.OnCameraIdleListener {
+                                val callback = currentOnViewportIdle ?: return@OnCameraIdleListener
+                                map.visibleBoundsOrNull()?.let { bounds ->
+                                    runCatching { callback(bounds) }
+                                }
+                            },
+                        )
                     })
                 }
             },
@@ -278,6 +299,31 @@ fun WayliMap(
             map.cameraPosition = CameraPosition.Builder().target(c).zoom(zoom).build()
         }
     }
+
+    // Emit the initial viewport once per style load (#336) so the first
+    // frame's points load without camera movement. Camera settles — including
+    // the framing animation — also fire the idle listener.
+    LaunchedEffect(styleRef) {
+        val map = mapRef ?: return@LaunchedEffect
+        val callback = onViewportIdle ?: return@LaunchedEffect
+        map.visibleBoundsOrNull()?.let { bounds -> runCatching { callback(bounds) } }
+    }
+}
+
+/**
+ * The map's visible bounds as a [LatLngBounds], projected from the screen
+ * corners (MapLibre 11.x exposes no bounds property on [Projection]).
+ * Null while the view has no size yet.
+ */
+private fun MapLibreMap.visibleBoundsOrNull(): LatLngBounds? {
+    val viewWidth = width
+    val viewHeight = height
+    if (viewWidth <= 0 || viewHeight <= 0) return null
+    val southWest = projection.fromScreenLocation(PointF(0f, viewHeight.toFloat()))
+    val northEast = projection.fromScreenLocation(PointF(viewWidth.toFloat(), 0f))
+    return runCatching {
+        LatLngBounds.Builder().include(southWest).include(northEast).build()
+    }.getOrNull()
 }
 
 // ---- GeoJSON builders (safe — uses kotlinx.serialization, no string concat) ----

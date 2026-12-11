@@ -3,11 +3,13 @@ package io.github.nimbleflux.wayli.repo
 import io.github.nimbleflux.fluxbase.FluxbaseClient
 import io.github.nimbleflux.fluxbase.from
 import io.github.nimbleflux.wayli.models.TrackerPoint
+import io.github.nimbleflux.wayli.models.ViewportPoint
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.PairSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -272,6 +274,42 @@ class StatsRepository @Inject constructor(
     }
 
     /**
+     * Viewport query for the fullscreen map (#336): tracker points inside
+     * the given bounds and date range, via the points-in-bounds RPC —
+     * RLS-scoped to the caller, server-side stride-sampled above the cap.
+     *
+     * Failures are returned, not swallowed: the caller distinguishes "RPC
+     * unavailable" (404 — fall back to the global sampling render) from
+     * transient errors (retry on the next camera idle).
+     */
+    suspend fun fetchPointsInBounds(
+        minLat: Double,
+        minLng: Double,
+        maxLat: Double,
+        maxLng: Double,
+        startDate: String,
+        endDate: String,
+    ): Result<List<ViewportPoint>> = withRpcAuthRetry(client, arbiter) {
+        runCatching {
+            val res = client.rpc.invoke(
+                "points-in-bounds",
+                mapOf(
+                    "min_lng" to minLng,
+                    "min_lat" to minLat,
+                    "max_lng" to maxLng,
+                    "max_lat" to maxLat,
+                    "start_date" to startDate,
+                    "end_date" to endDate,
+                    "max_points" to MAP_MAX_POINTS,
+                ),
+                io.github.nimbleflux.fluxbase.rpc.RpcInvokeOptions(namespace = "wayli"),
+            )
+            res.error?.let { error -> throw error }
+            parseViewportRows(res.data?.result)
+        }
+    }
+
+    /**
      * Activity calendar via RPC (server-side aggregation over
      * tracker_daily_activity) — the same call the web heatmap uses. Covers a
      * trailing window of [days] regardless of the selected range, so the
@@ -324,5 +362,51 @@ class StatsRepository @Inject constructor(
                 kotlinx.serialization.json.Json.decodeFromJsonElement(DailyActivity.serializer(), row)
             }.getOrNull()
         }
+    }
+}
+
+/**
+ * Parses a points-in-bounds RPC result. RPC results arrive as a JsonElement
+ * that may be an array of rows, a JSON-encoded string, or nested under
+ * result/rows — unwrapped defensively, the same as parseCalendarRows. Rows
+ * without a timestamp or parseable coordinates are skipped; a missing or
+ * null transport_mode parses as null.
+ */
+internal fun parseViewportRows(
+    result: kotlinx.serialization.json.JsonElement?,
+): List<ViewportPoint> {
+    val element = when (result) {
+        null -> return emptyList()
+        is kotlinx.serialization.json.JsonPrimitive ->
+            runCatching { kotlinx.serialization.json.Json.parseToJsonElement(result.content) }
+                .getOrElse { return emptyList() }
+        else -> result
+    }
+    val array = when (element) {
+        is kotlinx.serialization.json.JsonArray -> element
+        is kotlinx.serialization.json.JsonObject ->
+            element["result"] as? kotlinx.serialization.json.JsonArray
+                ?: element["rows"] as? kotlinx.serialization.json.JsonArray
+                ?: return emptyList()
+        else -> return emptyList()
+    }
+
+    fun kotlinx.serialization.json.JsonObject.text(key: String): String? {
+        val value = this[key] ?: return null
+        if (value is kotlinx.serialization.json.JsonNull) return null
+        return (value as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull
+    }
+
+    return array.mapNotNull { row ->
+        val obj = row as? kotlinx.serialization.json.JsonObject ?: return@mapNotNull null
+        val recordedAt = obj.text("recorded_at") ?: return@mapNotNull null
+        val lat = obj.text("lat")?.toDoubleOrNull() ?: return@mapNotNull null
+        val lng = obj.text("lng")?.toDoubleOrNull() ?: return@mapNotNull null
+        ViewportPoint(
+            recordedAt = recordedAt,
+            lat = lat,
+            lng = lng,
+            transportMode = obj.text("transport_mode"),
+        )
     }
 }

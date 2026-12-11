@@ -29,17 +29,23 @@ import androidx.lifecycle.viewModelScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nimbleflux.fluxbase.FluxbaseClient
+import io.github.nimbleflux.fluxbase.FluxbaseError
 import io.github.nimbleflux.wayli.designsystem.MapLegend
+import io.github.nimbleflux.wayli.designsystem.map.MapPoint
 import io.github.nimbleflux.wayli.designsystem.map.MapTrack
 import io.github.nimbleflux.wayli.designsystem.map.MapPhoto
 import io.github.nimbleflux.wayli.designsystem.map.WayliMap
 import io.github.nimbleflux.wayli.demo.DemoManager
 import io.github.nimbleflux.wayli.designsystem.toDates
+import io.github.nimbleflux.wayli.models.ViewportPoint
 import io.github.nimbleflux.wayli.repo.ImmichRepository
 import io.github.nimbleflux.wayli.repo.StatsRepository
 import io.github.nimbleflux.wayli.repo.TripRepository
 import javax.inject.Inject
+import kotlin.math.floor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +65,8 @@ fun FullMapScreen(
     viewModel: FullMapViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
+    val viewportPoints by viewModel.viewportPoints.collectAsState()
+    val viewportAvailable by viewModel.viewportAvailable.collectAsState()
     Scaffold(
         // Viewport reaches the screen bottom; the map extends beneath the dock.
         contentWindowInsets = WindowInsets.systemBars.only(
@@ -90,11 +98,13 @@ fun FullMapScreen(
                     }
                     WayliMap(
                         modifier = Modifier.fillMaxSize(),
+                        points = if (viewportAvailable) viewportPoints else emptyList(),
                         tracks = s.tracks,
                         photos = mapPhotos,
                         onPhotoTap = { tapped ->
                             tappedAsset = s.immichAssets.firstOrNull { it.assetId == tapped.id }
                         },
+                        onViewportIdle = if (viewportAvailable) viewModel::onViewportIdle else null,
                         center = s.centerOn,
                         zoom = if (s.centerOn != null) 12.0 else 6.0,
                         controls = true,
@@ -173,6 +183,35 @@ class FullMapViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Viewport points (#336): tracker points for the visible area, loaded
+     * on camera idle. Empty while the RPC is unavailable — the tracks-only
+     * render then stands, exactly as before.
+     */
+    private val _viewportPoints = MutableStateFlow<List<MapPoint>>(emptyList())
+    val viewportPoints: StateFlow<List<MapPoint>> = _viewportPoints.asStateFlow()
+
+    private val _viewportAvailable = MutableStateFlow(true)
+    val viewportAvailable: StateFlow<Boolean> = _viewportAvailable.asStateFlow()
+
+    /** Resolved date range bounding viewport queries; null outside live mode. */
+    private var viewportRange: Pair<String, String>? = null
+
+    private var viewportJob: Job? = null
+
+    /** Bounded LRU of viewport results, keyed by quantised bbox + range. */
+    private val viewportCache =
+        object : LinkedHashMap<String, List<ViewportPoint>>(16, 0.75f, true) {
+            override fun removeEldestEntry(
+                eldest: MutableMap.MutableEntry<String, List<ViewportPoint>>?,
+            ): Boolean = size > VIEWPORT_CACHE_MAX
+        }
+
+    private companion object {
+        const val VIEWPORT_DEBOUNCE_MS = 400L
+        const val VIEWPORT_CACHE_MAX = 8
+    }
+
     private val _state = MutableStateFlow<FullMapUiState>(FullMapUiState.Loading)
     val state: StateFlow<FullMapUiState> = _state.asStateFlow()
 
@@ -201,10 +240,13 @@ class FullMapViewModel @Inject constructor(
                 val start = io.github.nimbleflux.wayli.util.parseIsoDate(trip?.startDate)
                 val end = io.github.nimbleflux.wayli.util.parseIsoDate(trip?.endDate)
                     ?: java.time.LocalDate.now()
-                statsRepo.fetchPoints(uid, (start ?: end.minusDays(30)).toString(), end.toString())
+                val effectiveStart = start ?: end.minusDays(30)
+                viewportRange = effectiveStart.toString() to end.toString()
+                statsRepo.fetchPoints(uid, effectiveStart.toString(), end.toString())
                     .getOrNull().orEmpty()
             } else {
                 val (start, end) = rangeStore.range.value.toDates()
+                viewportRange = start.toString() to end.toString()
                 statsRepo.fetchPoints(uid, start.toString(), end.toString()).getOrNull().orEmpty()
             }
             // Colored by transport mode — richer detail than the mini map,
@@ -258,7 +300,72 @@ class FullMapViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Camera-idle entry point (#336): debounce, cancel any in-flight
+     * viewport query, then serve from the bbox-cell cache or fetch. A 404
+     * (RPC not deployed on this instance) disables viewport mode for the
+     * session; transient failures keep it and retry on the next idle.
+     */
+    fun onViewportIdle(bounds: org.maplibre.android.geometry.LatLngBounds) {
+        val range = viewportRange ?: return
+        // The RPC normalises inverted boxes, so no validity guard is needed.
+        val minLat = bounds.latitudeSouth
+        val minLng = bounds.longitudeWest
+        val maxLat = bounds.latitudeNorth
+        val maxLng = bounds.longitudeEast
+        viewportJob?.cancel()
+        viewportJob = viewModelScope.launch(Dispatchers.IO) {
+            delay(VIEWPORT_DEBOUNCE_MS)
+            val key = viewportCacheKey(range.first, range.second, minLat, minLng, maxLat, maxLng)
+            val cached = synchronized(viewportCache) { viewportCache[key] }
+            if (cached != null) {
+                _viewportPoints.value = cached.map { it.toMapPoint() }
+                return@launch
+            }
+            statsRepo.fetchPointsInBounds(minLat, minLng, maxLat, maxLng, range.first, range.second)
+                .onSuccess { points ->
+                    synchronized(viewportCache) { viewportCache[key] = points }
+                    _viewportPoints.value = points.map { it.toMapPoint() }
+                }
+                .onFailure { error ->
+                    if ((error as? FluxbaseError)?.status == 404) {
+                        _viewportAvailable.value = false
+                        _viewportPoints.value = emptyList()
+                    }
+                }
+        }
+    }
+
+    private fun ViewportPoint.toMapPoint() = MapPoint(
+        lat = lat,
+        lng = lng,
+        // The record time doubles as the feature's identity key (#338 taps).
+        title = recordedAt,
+        color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(transportMode),
+    )
+
     /** Preview bytes through the authenticated immich-thumb proxy (#13). */
     suspend fun thumbnailBytes(assetId: String, size: String): ByteArray? =
         immichRepo.thumbnailBytes(assetId, size)
+}
+
+/**
+ * Cache key for a viewport query (#336): the date range plus the bounds
+ * quantised to ~100 m cells. Panning inside one cell reuses the cached
+ * points; crossing a cell (or changing range) queries fresh.
+ */
+internal fun viewportCacheKey(
+    startDate: String,
+    endDate: String,
+    minLat: Double,
+    minLng: Double,
+    maxLat: Double,
+    maxLng: Double,
+): String = buildString {
+    append(startDate); append('|')
+    append(endDate); append('|')
+    append(floor(minLat * 100).toLong()); append('|')
+    append(floor(minLng * 100).toLong()); append('|')
+    append(floor(maxLat * 100).toLong()); append('|')
+    append(floor(maxLng * 100).toLong())
 }

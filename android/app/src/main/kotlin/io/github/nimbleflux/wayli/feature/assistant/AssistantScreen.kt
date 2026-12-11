@@ -153,10 +153,10 @@ fun AssistantScreen(
 
             ChatInputBar(
                 isTurnActive = isTurnActive,
-                // Quota and rate-limit errors block input until the limit lifts or
-                // the banner retry succeeds (same rule as the web drawer).
-                enabled = error?.category != AssistantErrorCategory.QUOTA &&
-                    error?.category != AssistantErrorCategory.RATE_LIMITED,
+                // Quota-class errors block input until the daily limit lifts
+                // (#331); rate-limit errors stay retryable via the banner
+                // instead of locking the keyboard away.
+                enabled = error?.category != AssistantErrorCategory.QUOTA,
                 onSend = viewModel::send,
                 onStop = viewModel::stop,
             )

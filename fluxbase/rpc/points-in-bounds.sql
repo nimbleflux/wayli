@@ -39,8 +39,13 @@ matched AS (
     WHERE t.user_id = auth.uid()
       AND t.location IS NOT NULL
       AND ST_Intersects(t.location, (SELECT box FROM params))
-      AND t.recorded_at >= ($start_date::text)::timestamptz
-      AND t.recorded_at <= ($end_date::text)::timestamptz
+      -- Date bounds are UTC-day inclusive, matching the client's existing
+      -- "${startDate}T00:00:00Z" / "${endDate}T23:59:59Z" convention (a
+      -- bare date cast to timestamptz would land on midnight and drop the
+      -- range's last day). The ::timestamp + AT TIME ZONE 'UTC' hop keeps
+      -- the comparison independent of the session timezone.
+      AND t.recorded_at >= (($start_date)::date)::timestamp AT TIME ZONE 'UTC'
+      AND t.recorded_at < (($end_date)::date + 1)::timestamp AT TIME ZONE 'UTC'
 ),
 numbered AS (
     SELECT

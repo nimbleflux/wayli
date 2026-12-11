@@ -30,7 +30,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.nimbleflux.fluxbase.FluxbaseClient
 import io.github.nimbleflux.fluxbase.FluxbaseError
-import io.github.nimbleflux.fluxbase.from
 import io.github.nimbleflux.wayli.designsystem.MapLegend
 import io.github.nimbleflux.wayli.designsystem.map.MapPoint
 import io.github.nimbleflux.wayli.designsystem.map.MapTrack
@@ -100,7 +99,9 @@ fun FullMapScreen(
                     }
                     WayliMap(
                         modifier = Modifier.fillMaxSize(),
-                        points = if (viewportAvailable) viewportPoints else emptyList(),
+                        // While the bounds RPC is unavailable, viewportPoints
+                        // carries the global-sampling fallback (#336).
+                        points = viewportPoints,
                         tracks = s.tracks,
                         photos = mapPhotos,
                         onPhotoTap = { tapped ->
@@ -108,6 +109,7 @@ fun FullMapScreen(
                         },
                         onViewportIdle = if (viewportAvailable) viewModel::onViewportIdle else null,
                         onPointTap = { point -> viewModel.onPointTap(point) },
+                        cluster = true,
                         center = s.centerOn,
                         zoom = if (s.centerOn != null) 12.0 else 6.0,
                         controls = true,
@@ -204,6 +206,13 @@ class FullMapViewModel @Inject constructor(
     private val _viewportAvailable = MutableStateFlow(true)
     val viewportAvailable: StateFlow<Boolean> = _viewportAvailable.asStateFlow()
 
+    /**
+     * Global-sampling fallback (#336): the range's stride-capped points from
+     * the coarse load, rendered as individual points when the bounds RPC is
+     * unavailable on the instance. Recomputed on every [load].
+     */
+    private var fallbackPoints: List<MapPoint> = emptyList()
+
     /** The tapped tracker point's full row (#338); null when dismissed. */
     private val _pointDetail = MutableStateFlow<io.github.nimbleflux.wayli.models.TrackerPoint?>(null)
     val pointDetail: StateFlow<io.github.nimbleflux.wayli.models.TrackerPoint?> = _pointDetail.asStateFlow()
@@ -279,6 +288,21 @@ class FullMapViewModel @Inject constructor(
                         listOf(MapTrack(coords.map { LatLng(it.first, it.second) }, color = "#3b82f6", width = 4f))
                     }.orEmpty()
                 }
+            // Fallback density for instances without the bounds RPC (#336):
+            // the globally sampled points this load already fetched (the
+            // repository stride-caps them at MAP_MAX_POINTS), as map points.
+            fallbackPoints = points.mapNotNull { p ->
+                io.github.nimbleflux.wayli.repo.StatsAggregator.parseLocation(p.location)?.let { (lat, lng) ->
+                    MapPoint(
+                        lat = lat,
+                        lng = lng,
+                        title = p.recordedAt,
+                        color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(p.transportMode),
+                    )
+                }
+            }
+            // If a 404 already landed before this load finished, swap in now.
+            if (!_viewportAvailable.value) _viewportPoints.value = fallbackPoints
             // Geotagged Immich assets for the same window (#13); skipped
             // entirely when the user hasn't enabled the integration.
             val immichRepo = ImmichRepository(fluxbaseClient)
@@ -344,7 +368,10 @@ class FullMapViewModel @Inject constructor(
                 .onFailure { error ->
                     if ((error as? FluxbaseError)?.status == 404) {
                         _viewportAvailable.value = false
-                        _viewportPoints.value = emptyList()
+                        // Fallback (#336): render the global-sampled points
+                        // instead of the viewport layer — the map never
+                        // breaks on instances without the RPC.
+                        _viewportPoints.value = fallbackPoints
                     }
                 }
         }
@@ -367,15 +394,7 @@ class FullMapViewModel @Inject constructor(
         val recordedAt = point.title ?: return
         viewModelScope.launch(Dispatchers.IO) {
             val uid = fluxbaseClient.auth?.currentSession?.user?.id ?: return@launch
-            val row = runCatching {
-                fluxbaseClient.from<io.github.nimbleflux.wayli.models.TrackerPoint>("tracker_data")
-                    .select()
-                    .eq("user_id", uid)
-                    .eq("recorded_at", recordedAt)
-                    .maybeSingle()
-                    .data
-            }.getOrNull()
-            _pointDetail.value = row
+            _pointDetail.value = statsRepo.fetchPointDetail(uid, recordedAt)
         }
     }
 

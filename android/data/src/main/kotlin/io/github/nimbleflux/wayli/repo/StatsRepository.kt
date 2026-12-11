@@ -310,6 +310,24 @@ class StatsRepository @Inject constructor(
     }
 
     /**
+     * Full tracker_data row for a single tapped point (#338): the viewport
+     * projection drops the geocode jsonb and sensor fields the detail sheet
+     * shows, so re-read the row by primary key. Null when the row is gone
+     * (e.g. sampled away between render and tap) or the read fails.
+     */
+    suspend fun fetchPointDetail(
+        userId: String,
+        recordedAt: String,
+    ): TrackerPoint? = runCatching {
+        client.from<TrackerPoint>("tracker_data")
+            .select()
+            .eq("user_id", userId)
+            .eq("recorded_at", recordedAt)
+            .maybeSingle()
+            .data
+    }.getOrNull()
+
+    /**
      * Activity calendar via RPC (server-side aggregation over
      * tracker_daily_activity) — the same call the web heatmap uses. Covers a
      * trailing window of [days] regardless of the selected range, so the

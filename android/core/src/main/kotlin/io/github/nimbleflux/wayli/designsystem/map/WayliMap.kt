@@ -126,6 +126,12 @@ fun WayliMap(
      * without user interaction.
      */
     onViewportIdle: ((bounds: LatLngBounds) -> Unit)? = null,
+    /**
+     * Native clustering (#337): nearby points merge into count bubbles that
+     * zoom on tap. Opt-in — the fullscreen map enables it; embedded mini
+     * maps keep rendering individual points exactly as before.
+     */
+    cluster: Boolean = false,
 ) {
     // MapLibre.getInstance() is called in WayliApplication.onCreate() — must
     // happen before any MapView is created.
@@ -256,7 +262,7 @@ fun WayliMap(
         addedLayerIds.clear()
         addedSourceIds.clear()
 
-        val pointsLayers = addPointsToMap(style, points) { layerId, sourceId ->
+        val pointsLayers = addPointsToMap(style, points, cluster) { layerId, sourceId ->
             addedLayerIds += layerId
             addedSourceIds += sourceId
         }
@@ -425,52 +431,67 @@ private const val CLUSTER_MAX_ZOOM = 14
 private const val CLUSTER_RADIUS = 50
 
 /**
- * Adds the points layer with native clustering (#337): one clustered GeoJSON
- * source drives a count bubble (circle + label) for cluster features and a
- * data-driven-colour circle layer for individual points. [register] records
- * the created ids for cleanup.
+ * Adds the points layer (#337): with [cluster] on, one clustered GeoJSON
+ * source drives a count bubble (circle + label) for cluster features plus a
+ * data-driven-colour circle layer for individual points; with it off, the
+ * same source renders every point individually (the pre-clustering look the
+ * embedded mini maps keep). [register] records the created ids for cleanup.
  */
 private fun addPointsToMap(
     style: Style,
     points: List<MapPoint>,
+    cluster: Boolean,
     register: (layerId: String, sourceId: String) -> Unit,
 ): PointsLayerIds {
     if (points.isEmpty()) return PointsLayerIds()
     val sourceId = "wayli-points-${nextId()}-src"
-    val options = GeoJsonOptions()
-        .withCluster(true)
-        .withClusterMaxZoom(CLUSTER_MAX_ZOOM)
-        .withClusterRadius(CLUSTER_RADIUS)
-    style.addSource(GeoJsonSource(sourceId, featureCollection(points.map(::pointFeatureGeoJson)), options))
+    val features = featureCollection(points.map(::pointFeatureGeoJson))
+    style.addSource(
+        if (cluster) {
+            GeoJsonSource(
+                sourceId,
+                features,
+                GeoJsonOptions()
+                    .withCluster(true)
+                    .withClusterMaxZoom(CLUSTER_MAX_ZOOM)
+                    .withClusterRadius(CLUSTER_RADIUS),
+            )
+        } else {
+            GeoJsonSource(sourceId, features)
+        },
+    )
 
     val clusterFilter = Expression.has("point_count")
     val singleFilter = Expression.not(Expression.has("point_count"))
 
-    val bubbleId = "wayli-cluster-${nextId()}"
-    style.addLayer(
-        CircleLayer(bubbleId, sourceId)
-            .withProperties(
-                PropertyFactory.circleRadius(16f),
-                PropertyFactory.circleColor("#233869"),
-                PropertyFactory.circleStrokeWidth(2f),
-                PropertyFactory.circleStrokeColor("#ffffff"),
-                PropertyFactory.circleOpacity(0.92f),
-            )
-            .withFilter(clusterFilter),
-    )
-    register(bubbleId, sourceId)
+    var bubbleId: String? = null
+    if (cluster) {
+        bubbleId = "wayli-cluster-${nextId()}"
+        style.addLayer(
+            CircleLayer(bubbleId, sourceId)
+                .withProperties(
+                    PropertyFactory.circleRadius(16f),
+                    PropertyFactory.circleColor("#233869"),
+                    PropertyFactory.circleStrokeWidth(2f),
+                    PropertyFactory.circleStrokeColor("#ffffff"),
+                    PropertyFactory.circleOpacity(0.92f),
+                )
+                .withFilter(clusterFilter),
+        )
+        register(bubbleId, sourceId)
 
-    val labelId = "wayli-cluster-label-${nextId()}"
-    style.addLayer(
-        SymbolLayer(labelId, sourceId)
-            .withProperties(
-                PropertyFactory.textField(Expression.get("point_count_abbreviated")),
-                PropertyFactory.textColor("#ffffff"),
-                PropertyFactory.textSize(12f),
-            )
-            .withFilter(clusterFilter),
-    )
-    register(labelId, sourceId)
+        val labelId = "wayli-cluster-label-${nextId()}"
+        style.addLayer(
+            SymbolLayer(labelId, sourceId)
+                .withProperties(
+                    PropertyFactory.textField(Expression.get("point_count_abbreviated")),
+                    PropertyFactory.textColor("#ffffff"),
+                    PropertyFactory.textSize(12f),
+                )
+                .withFilter(clusterFilter),
+        )
+        register(labelId, sourceId)
+    }
 
     val singleId = "wayli-points-circle-${nextId()}"
     style.addLayer(

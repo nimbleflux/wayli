@@ -21,7 +21,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 /**
- * The tracker-point detail sheet (#338): what a single data point knows
+ * The tracker-point detail sheet (#338): what a single tracker point knows
  * about itself — when, how fast, how high, which way, how the trip was
  * classified, and where it happened (geocoded address). Opens from a
  * fullscreen-map point tap.
@@ -44,7 +44,9 @@ fun PointDetailSheet(
                 text = formatRecordedAt(point.recordedAt) ?: point.recordedAt,
                 style = MaterialTheme.typography.titleMedium,
             )
-            DetailRow("Speed", point.speed?.let { "%.1f km/h".format(it) })
+            // Stored speed is m/s (Android Location / OwnTracks convention) —
+            // formatSpeed converts to the km/h number.
+            DetailRow("Speed", point.speed?.let { "${io.github.nimbleflux.wayli.repo.formatSpeed(it)} km/h" })
             DetailRow("Altitude", point.altitude?.let { "%.0f m".format(it) })
             DetailRow("Heading", point.heading?.let { "$it°" })
             DetailRow(

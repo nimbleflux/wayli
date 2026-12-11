@@ -2281,7 +2281,9 @@
     "addAll": "全部添加 ({count})",
     "sources": "来源",
     "addedToPlan": "已将 {count} 项添加到计划",
-    "addSomeFailed": "有 {count} 项未能添加"
+    "addSomeFailed": "有 {count} 项未能添加",
+    "generationError": "助手无法完成此请求。",
+    "generationErrorHint": "如果此问题持续出现，需要检查助手的 AI 提供商。管理员可以在服务器日志中找到原因。"
   },
   "fitness": {
     "title": "健身",

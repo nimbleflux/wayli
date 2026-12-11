@@ -2281,7 +2281,9 @@
     "addAll": "すべて追加 ({count})",
     "sources": "出典",
     "addedToPlan": "{count} 件をプランに追加しました",
-    "addSomeFailed": "{count} 件を追加できませんでした"
+    "addSomeFailed": "{count} 件を追加できませんでした",
+    "generationError": "アシスタントはこのリクエストを完了できませんでした。",
+    "generationErrorHint": "これが繰り返し発生する場合は、アシスタントの AI プロバイダーを確認する必要があります。管理者はサーバーログで原因を特定できます。"
   },
   "fitness": {
     "title": "フィットネス",

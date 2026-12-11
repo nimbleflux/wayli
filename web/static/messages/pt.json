@@ -2281,7 +2281,9 @@
     "addAll": "Adicionar tudo ({count})",
     "sources": "Fontes",
     "addedToPlan": "{count} adicionados ao plano",
-    "addSomeFailed": "Não foi possível adicionar {count}"
+    "addSomeFailed": "Não foi possível adicionar {count}",
+    "generationError": "O assistente não conseguiu concluir esta solicitação.",
+    "generationErrorHint": "Se isso continuar acontecendo, o provedor de IA do assistente precisa de atenção. Um administrador encontra a causa no log do servidor."
   },
   "fitness": {
     "title": "Fitness",

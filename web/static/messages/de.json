@@ -2281,7 +2281,9 @@
     "addAll": "Alle hinzufügen ({count})",
     "sources": "Quellen",
     "addedToPlan": "{count} zum Plan hinzugefügt",
-    "addSomeFailed": "{count} konnten nicht hinzugefügt werden"
+    "addSomeFailed": "{count} konnten nicht hinzugefügt werden",
+    "generationError": "Der Assistent konnte diese Anfrage nicht abschließen.",
+    "generationErrorHint": "Wenn das weiterhin passiert, braucht der KI-Anbieter des Assistenten Aufmerksamkeit. Ein Administrator findet die Ursache im Serverprotokoll."
   },
   "fitness": {
     "title": "Fitness",

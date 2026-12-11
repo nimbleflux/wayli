@@ -41,6 +41,7 @@
 	import { aiDrawer, type AiPageContext, type PlanSuggestion } from '$lib/stores/ai-drawer';
 	import { fade, fly, slide } from 'svelte/transition';
 	import { focusTrap } from '$lib/utils/focus-trap';
+	import { describeChatError, type ChatErrorKind } from '$lib/utils/chat-error';
 	import { goto } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 
@@ -80,8 +81,12 @@
 	// The last user message text, so Retry can resend it after an error.
 	let lastUserMsg = $state('');
 	// Structured error kind for branching the UI (rate-limited / quota /
-	// config / network). Reset on a successful send.
-	let errorKind = $state<'rate_limited' | 'quota' | 'config' | 'network' | null>(null);
+	// config / generation / network), the cause in the provider's words when the
+	// server attached one, and whether sending again can help. Reset on a
+	// successful send.
+	let errorKind = $state<ChatErrorKind | null>(null);
+	let errorReason = $state<string | null>(null);
+	let errorCanRetry = $state(true);
 	let inputEl: HTMLTextAreaElement | null = $state(null);
 	let scrollContainer: HTMLElement | null = $state(null);
 	// Track which messages have their reasoning panel expanded (keyed by message index).
@@ -276,6 +281,7 @@
 				onDone: (usage, extras) => {
 					isSending = false;
 					errorKind = null;
+					errorReason = null;
 					// Clear the streaming step indicator and capture per-turn usage +
 					// live quota. The service already maps these from snake_case.
 					const lastIdx = messages.length - 1;
@@ -292,31 +298,17 @@
 						void loadAgentOutputs(lastIdx);
 					}
 				},
-				onError: (error: any, code?: string) => {
-					console.error('Chat error:', error, code);
+				onError: (error: any, code?: string, detail?: string) => {
+					console.error('Chat error:', error, code, detail);
 					// Branch by code so the user gets an actionable banner instead
-					// of a generic bubble. errorKind drives the styled banner below
-					// the header; we drop the trailing '...' placeholder so the
-					// error doesn't read as a normal assistant reply.
-					const c = (code ?? '').toLowerCase();
-					if (c.includes('rate') || c === 'rate_limited' || c === '429') {
-						errorKind = 'rate_limited';
-					} else if (
-						c.includes('quota') ||
-						c.includes('daily') ||
-						c.includes('limit') ||
-						c === 'daily_limit_exceeded'
-					) {
-						errorKind = 'quota';
-					} else if (
-						c.includes('config') ||
-						c.includes('provider') ||
-						c.includes('not_configured')
-					) {
-						errorKind = 'config';
-					} else {
-						errorKind = 'network';
-					}
+					// of a generic bubble. errorKind drives the styled banner below;
+					// we drop the trailing '...' placeholder so the error doesn't
+					// read as a normal assistant reply. The server attaches the
+					// cause (detail) for instance admins only.
+					const view = describeChatError(code, detail);
+					errorKind = view.kind;
+					errorReason = view.reason;
+					errorCanRetry = view.canRetry;
 					messages = messages.filter(
 						(m, idx) => !(idx === messages.length - 1 && m.content === '...')
 					);
@@ -566,6 +558,12 @@
 		}
 		if (errorKind) {
 			lines.push(`## Error kind: ${errorKind}`);
+			if (errorReason) {
+				lines.push(``);
+				lines.push('```');
+				lines.push(errorReason);
+				lines.push('```');
+			}
 			lines.push(``);
 		}
 		if (dailyQuota) {
@@ -1106,6 +1104,7 @@
 				)
 		);
 		errorKind = null;
+		errorReason = null;
 		input = lastUserMsg;
 		await send();
 	}
@@ -1349,9 +1348,9 @@
 		     (previously quota/config were injected as plain assistant bubbles). -->
 		{#if errorKind}
 			{@const errColor =
-				errorKind === 'quota' || errorKind === 'config'
-					? 'bg-destructive/10 text-destructive'
-					: 'bg-amber-500/10 text-amber-700 dark:text-amber-300'}
+				errorKind === 'network' || errorKind === 'rate_limited'
+					? 'bg-amber-500/10 text-amber-700 dark:text-amber-300'
+					: 'bg-destructive/10 text-destructive'}
 			{@const errText =
 				errorKind === 'rate_limited'
 					? t('ai.rateLimited')
@@ -1359,16 +1358,28 @@
 						? t('ai.quota.exceeded', { time: formatResetsAt() })
 						: errorKind === 'config'
 							? t('ai.configErrorDesc')
-							: t('ai.connectionError')}
+							: errorKind === 'generation'
+								? t('ai.generationError')
+								: t('ai.connectionError')}
 			<div
-				class="border-border flex items-center justify-between gap-2 border-b px-4 py-2 text-xs {errColor}"
+				class="border-border flex items-start justify-between gap-2 border-b px-4 py-2 text-xs {errColor}"
 				role="alert"
 			>
-				<span>{errText}</span>
-				{#if errorKind === 'network' || errorKind === 'rate_limited'}
+				<div class="min-w-0 space-y-1">
+					<p>{errText}</p>
+					{#if errorKind === 'generation' && !errorReason}
+						<p class="text-muted-foreground">{t('ai.generationErrorHint')}</p>
+					{/if}
+					<!-- The cause in the provider's words. The server attaches it for
+					     instance admins only; everyone else gets the texts above. -->
+					{#if errorReason}
+						<p class="break-words whitespace-pre-wrap">{errorReason}</p>
+					{/if}
+				</div>
+				{#if errorKind === 'generation' ? errorCanRetry : errorKind === 'network' || errorKind === 'rate_limited'}
 					<button
 						type="button"
-						class="rounded px-2 py-0.5 text-xs font-medium underline-offset-2 hover:bg-black/5 hover:underline dark:hover:bg-white/10"
+						class="shrink-0 rounded px-2 py-0.5 text-xs font-medium underline-offset-2 hover:bg-black/5 hover:underline dark:hover:bg-white/10"
 						onclick={retryLast}
 					>
 						{t('ai.retry')}

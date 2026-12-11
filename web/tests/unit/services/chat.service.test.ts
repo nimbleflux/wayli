@@ -194,7 +194,14 @@ describe('other callback wrappers', () => {
 		const onError = vi.fn();
 		await service.connect({ onError });
 		mocks.getLastOptions()!.onError!('boom', 'E1', 'c');
-		expect(onError).toHaveBeenCalledWith('boom', 'E1');
+		expect(onError).toHaveBeenCalledWith('boom', 'E1', undefined);
+	});
+
+	it('onError forwards the cause the server attached', async () => {
+		const onError = vi.fn();
+		await service.connect({ onError });
+		mocks.getLastOptions()!.onError!('boom', 'E1', 'c', 'no credits remaining');
+		expect(onError).toHaveBeenCalledWith('boom', 'E1', 'no credits remaining');
 	});
 });
 

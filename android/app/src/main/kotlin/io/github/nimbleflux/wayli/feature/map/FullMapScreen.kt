@@ -95,7 +95,8 @@ fun FullMapScreen(
                         onPhotoTap = { tapped ->
                             tappedAsset = s.immichAssets.firstOrNull { it.assetId == tapped.id }
                         },
-                        zoom = 6.0,
+                        center = s.centerOn,
+                        zoom = if (s.centerOn != null) 12.0 else 6.0,
                         controls = true,
                         // keep the zoom buttons above the floating dock
                         controlsBottomPadding = io.github.nimbleflux.wayli.designsystem.rememberDockClearance(),
@@ -138,6 +139,8 @@ sealed interface FullMapUiState {
         val immichAssets: List<io.github.nimbleflux.wayli.models.ImmichAsset> = emptyList(),
         /** Immich server URL for "open in Immich" deep links; null when unset. */
         val immichServerUrl: String? = null,
+        /** Camera centre for place-chip entry; null frames the geometry. */
+        val centerOn: org.maplibre.android.geometry.LatLng? = null,
     ) : FullMapUiState
     data class Error(val message: String) : FullMapUiState
 }
@@ -154,6 +157,21 @@ class FullMapViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val tripId: String? = savedStateHandle.get<String>("tripId")?.takeIf { it.isNotBlank() }
+
+    /**
+     * Optional map centre from an assistant place chip
+     * (`full_map?lat=…&lng=…`): when present the camera opens here instead of
+     * framing the loaded geometry.
+     */
+    private val centerOn: org.maplibre.android.geometry.LatLng? = run {
+        val lat = savedStateHandle.get<String>("lat")?.toDoubleOrNull()
+        val lng = savedStateHandle.get<String>("lng")?.toDoubleOrNull()
+        if (lat != null && lng != null) {
+            org.maplibre.android.geometry.LatLng(lat, lng)
+        } else {
+            null
+        }
+    }
 
     private val _state = MutableStateFlow<FullMapUiState>(FullMapUiState.Loading)
     val state: StateFlow<FullMapUiState> = _state.asStateFlow()
@@ -233,6 +251,7 @@ class FullMapViewModel @Inject constructor(
                 tracks = tracks,
                 immichAssets = assets,
                 immichServerUrl = immichSettings?.serverUrl,
+                centerOn = centerOn,
             )
         }.onFailure {
             _state.value = FullMapUiState.Error(it.message ?: "Failed to load the map")

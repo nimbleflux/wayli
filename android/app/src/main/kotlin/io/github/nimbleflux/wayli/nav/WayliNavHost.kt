@@ -99,7 +99,7 @@ object Routes {
     const val TRIP_DETAIL = "trip_detail/{tripId}"
     const val FITNESS_DETAIL = "fitness_detail/{activityId}"
     const val ASSISTANT = "assistant"
-    const val FULL_MAP = "full_map?tripId={tripId}"
+    const val FULL_MAP = "full_map?tripId={tripId}&lat={lat}&lng={lng}"
     const val ENTRY_EDITOR = "entry_editor/{tripId}?entryId={entryId}&draftId={draftId}"
     const val ENTRY_DETAIL = "entry_detail/{tripId}/{entryId}"
     const val STATS = "stats"
@@ -708,6 +708,15 @@ fun WayliNavHost() {
                         type = androidx.navigation.NavType.StringType
                         defaultValue = ""
                     },
+                    // Optional map centre from an assistant place chip.
+                    androidx.navigation.navArgument("lat") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = ""
+                    },
+                    androidx.navigation.navArgument("lng") {
+                        type = androidx.navigation.NavType.StringType
+                        defaultValue = ""
+                    },
                 ),
             ) {
                 io.github.nimbleflux.wayli.feature.map.FullMapScreen(onBack = { navController.popBackStack() })
@@ -783,6 +792,8 @@ fun WayliNavHost() {
             composable(Routes.ASSISTANT) {
                 io.github.nimbleflux.wayli.feature.assistant.AssistantScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenTrip = { tripId -> navController.navigate("trip_detail/$tripId") },
+                    onOpenPlace = { lat, lng -> navController.navigate("full_map?lat=$lat&lng=$lng") },
                 )
             }
         }

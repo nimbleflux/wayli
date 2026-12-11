@@ -1,5 +1,6 @@
 package io.github.nimbleflux.wayli.feature.assistant
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +41,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
@@ -55,6 +59,8 @@ import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 @Composable
 fun AssistantScreen(
     onBack: () -> Unit,
+    onOpenTrip: (String) -> Unit,
+    onOpenPlace: (Double, Double) -> Unit,
     viewModel: AssistantChatViewModel = hiltViewModel(),
 ) {
     val messages by viewModel.messages.collectAsState()
@@ -71,57 +77,85 @@ fun AssistantScreen(
         if (messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(bottom = rememberDockClearance())
-            .imePadding(),
-    ) {
-        ChatHeader(status = status, onBack = onBack)
-
-        QuotaStrip(quota = dailyQuota)
-
-        AnimatedVisibility(visible = error != null) {
-            error?.let {
-                ChatErrorBanner(
-                    error = it,
-                    onRetry = if (it.isRetryable) viewModel::retryLast else null,
-                )
-            }
-        }
-
-        Box(modifier = Modifier.weight(1f)) {
-            if (messages.isEmpty() && progressStep == null) {
-                AssistantEmptyState(onSuggestion = viewModel::send)
-            }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                items(messages, key = { it.id }) { message ->
-                    MessageBubble(message)
+    // Typed links render as wayli:// markdown links (see rewriteTypedLinks);
+    // intercept the scheme here and hand everything else to the platform.
+    val defaultUriHandler = LocalUriHandler.current
+    val assistantUriHandler = remember(defaultUriHandler, onOpenTrip, onOpenPlace) {
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                val parsed = runCatching { Uri.parse(uri) }.getOrNull()
+                if (parsed?.scheme != "wayli") {
+                    defaultUriHandler.openUri(uri)
+                    return
                 }
-                if (progressStep != null) {
-                    item(key = "progress") {
-                        ProgressRow(progressStep!!)
+                val ref = parsed.pathSegments.getOrNull(0)
+                when (parsed.host?.lowercase()) {
+                    // Android has no plan screen — trip-plan opens the trip.
+                    "trip", "trip-plan" -> if (ref != null) onOpenTrip(ref)
+                    "place" -> {
+                        val parts = ref?.split(",")
+                        val lat = parts?.getOrNull(0)?.trim()?.toDoubleOrNull()
+                        val lng = parts?.getOrNull(1)?.trim()?.toDoubleOrNull()
+                        if (lat != null && lng != null && parts?.size == 2) onOpenPlace(lat, lng)
                     }
                 }
             }
         }
+    }
 
-        ChatInputBar(
-            isTurnActive = isTurnActive,
-            // Quota and rate-limit errors block input until the limit lifts or
-            // the banner retry succeeds (same rule as the web drawer).
-            enabled = error?.category != AssistantErrorCategory.QUOTA &&
-                error?.category != AssistantErrorCategory.RATE_LIMITED,
-            onSend = viewModel::send,
-            onStop = viewModel::stop,
-        )
+    CompositionLocalProvider(LocalUriHandler provides assistantUriHandler) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = rememberDockClearance())
+                .imePadding(),
+        ) {
+            ChatHeader(status = status, onBack = onBack)
+
+            QuotaStrip(quota = dailyQuota)
+
+            AnimatedVisibility(visible = error != null) {
+                error?.let {
+                    ChatErrorBanner(
+                        error = it,
+                        onRetry = if (it.isRetryable) viewModel::retryLast else null,
+                    )
+                }
+            }
+
+            Box(modifier = Modifier.weight(1f)) {
+                if (messages.isEmpty() && progressStep == null) {
+                    AssistantEmptyState(onSuggestion = viewModel::send)
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                        start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(messages, key = { it.id }) { message ->
+                        MessageBubble(message)
+                    }
+                    if (progressStep != null) {
+                        item(key = "progress") {
+                            ProgressRow(progressStep!!)
+                        }
+                    }
+                }
+            }
+
+            ChatInputBar(
+                isTurnActive = isTurnActive,
+                // Quota and rate-limit errors block input until the limit lifts or
+                // the banner retry succeeds (same rule as the web drawer).
+                enabled = error?.category != AssistantErrorCategory.QUOTA &&
+                    error?.category != AssistantErrorCategory.RATE_LIMITED,
+                onSend = viewModel::send,
+                onStop = viewModel::stop,
+            )
+        }
     }
 }
 
@@ -249,7 +283,7 @@ private fun MessageBubble(message: AssistantUiMessage) {
             } else {
                 Column {
                     MarkdownText(
-                        markdown = message.text,
+                        markdown = rewriteTypedLinks(message.text),
                         modifier = Modifier,
                     )
                     AnimatedVisibility(visible = message.streaming && message.text.isEmpty()) {

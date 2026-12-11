@@ -55,9 +55,16 @@ export async function handler(
 
     console.log(`RPC started with execution ID: ${executionId}`);
 
-    // Poll for RPC completion while keeping job alive
+    // Poll for RPC completion while keeping job alive. Bounded: the RPC
+    // normally completes in seconds, and an execution left running by a
+    // server restart never completes — the in-process goroutine died with
+    // it — so an unbounded loop that resets the progress timeout on every
+    // poll would keep this job alive forever. Error polls count too: a
+    // permanently failing getStatus would otherwise loop on `!execution`.
+    // 120 polls × 5 s = 10 minutes.
+    const MAX_POLLS = 120;
     let execution: any;
-    do {
+    for (let poll = 0; poll < MAX_POLLS; poll++) {
       await sleep(5000); // Wait 5 seconds between polls
 
       try {
@@ -90,7 +97,16 @@ export async function handler(
           `Polling exception: ${err.message}`
         );
       }
-    } while (!execution || execution.status === 'pending' || execution.status === 'running');
+      if (execution && execution.status !== 'pending' && execution.status !== 'running') break;
+    }
+
+    if (!execution || execution.status === 'pending' || execution.status === 'running') {
+      return {
+        success: false,
+        error: `Place visit detection did not complete within ${Math.round((MAX_POLLS * 5) / 60)} minutes ` +
+          `(execution ${executionId} last seen "${execution?.status ?? 'unknown'}") — it may have been interrupted by a server restart`
+      };
+    }
 
     if (execution.status === 'failed') {
       return {

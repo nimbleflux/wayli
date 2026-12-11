@@ -1,0 +1,322 @@
+package io.github.nimbleflux.wayli.feature.assistant
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import io.github.nimbleflux.wayli.designsystem.MarkdownText
+import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
+
+/**
+ * The Wayli Assistant chat: streamed answers, a progress indicator while the
+ * server works, stop/cancel, and a connection-error banner. Reached from the
+ * floating assistant button; the conversation itself is managed by
+ * [AssistantChatViewModel].
+ */
+@Composable
+fun AssistantScreen(
+    onBack: () -> Unit,
+    viewModel: AssistantChatViewModel = hiltViewModel(),
+) {
+    val messages by viewModel.messages.collectAsState()
+    val status by viewModel.status.collectAsState()
+    val progressStep by viewModel.progressStep.collectAsState()
+    val isTurnActive by viewModel.isTurnActive.collectAsState()
+    val error by viewModel.error.collectAsState()
+
+    val listState = rememberLazyListState()
+    // Follow the stream: jump to the newest item whenever the list grows or
+    // the streaming message changes.
+    LaunchedEffect(messages.size, messages.lastOrNull()?.text?.length, progressStep) {
+        if (messages.isNotEmpty()) listState.scrollToItem(messages.lastIndex)
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = rememberDockClearance())
+            .imePadding(),
+    ) {
+        ChatHeader(status = status, onBack = onBack)
+
+        AnimatedVisibility(visible = error != null) {
+            error?.let { ChatErrorBanner(it) }
+        }
+
+        Box(modifier = Modifier.weight(1f)) {
+            if (messages.isEmpty() && progressStep == null) {
+                AssistantEmptyState(onSuggestion = viewModel::send)
+            }
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                items(messages, key = { it.id }) { message ->
+                    MessageBubble(message)
+                }
+                if (progressStep != null) {
+                    item(key = "progress") {
+                        ProgressRow(progressStep!!)
+                    }
+                }
+            }
+        }
+
+        ChatInputBar(
+            isTurnActive = isTurnActive,
+            onSend = viewModel::send,
+            onStop = viewModel::stop,
+        )
+    }
+}
+
+@Composable
+private fun ChatHeader(status: AssistantChatStatus, onBack: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+        }
+        Text(
+            text = "Assistant",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 4.dp),
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        when (status) {
+            AssistantChatStatus.CONNECTING -> StatusPill("Connecting…")
+            AssistantChatStatus.RECONNECTING -> StatusPill("Reconnecting…")
+            AssistantChatStatus.FAILED -> StatusPill("Offline")
+            AssistantChatStatus.OPEN -> Unit
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(end = 12.dp),
+    )
+}
+
+@Composable
+private fun ChatErrorBanner(error: AssistantChatError) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.errorContainer),
+    ) {
+        Text(
+            text = error.message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun MessageBubble(message: AssistantUiMessage) {
+    val isUser = message.role == AssistantUiMessage.Role.USER
+    val bubbleShape = RoundedCornerShape(
+        topStart = 18.dp, topEnd = 18.dp,
+        bottomStart = if (isUser) 18.dp else 4.dp,
+        bottomEnd = if (isUser) 4.dp else 18.dp,
+    )
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = 300.dp)
+                .background(
+                    color = if (isUser) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    shape = bubbleShape,
+                )
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            if (isUser) {
+                Text(
+                    text = message.text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            } else {
+                Column {
+                    MarkdownText(
+                        markdown = message.text,
+                        modifier = Modifier,
+                    )
+                    AnimatedVisibility(visible = message.streaming && message.text.isEmpty()) {
+                        Row(
+                            modifier = Modifier.padding(top = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(12.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "…",
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProgressRow(step: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = step,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AssistantEmptyState(onSuggestion: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = "Hi! I'm the Wayli assistant.",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "Ask about your trips, statistics, or wishlist — I can also help you plan.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        val suggestions = listOf(
+            "Summarize my recent activity",
+            "Where did I travel most?",
+            "What's on my wishlist?",
+        )
+        suggestions.forEach { suggestion ->
+            TextButton(
+                onClick = { onSuggestion(suggestion) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 2.dp),
+            ) {
+                Text(text = suggestion, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatInputBar(
+    isTurnActive: Boolean,
+    onSend: (String) -> Unit,
+    onStop: () -> Unit,
+) {
+    var text by remember { mutableStateOf("") }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            modifier = Modifier.weight(1f),
+            placeholder = { Text("Ask the assistant…") },
+            maxLines = 4,
+            shape = RoundedCornerShape(24.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        if (isTurnActive) {
+            IconButton(onClick = onStop) {
+                Icon(
+                    Icons.Filled.Stop,
+                    contentDescription = "Stop generating",
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        } else {
+            IconButton(
+                onClick = {
+                    if (text.isNotBlank()) {
+                        onSend(text)
+                        text = ""
+                    }
+                },
+                enabled = text.isNotBlank(),
+            ) {
+                Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+            }
+        }
+    }
+}

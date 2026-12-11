@@ -98,6 +98,7 @@ object Routes {
     // Pushed screens
     const val TRIP_DETAIL = "trip_detail/{tripId}"
     const val FITNESS_DETAIL = "fitness_detail/{activityId}"
+    const val ASSISTANT = "assistant"
     const val FULL_MAP = "full_map?tripId={tripId}"
     const val ENTRY_EDITOR = "entry_editor/{tripId}?entryId={entryId}&draftId={draftId}"
     const val ENTRY_DETAIL = "entry_detail/{tripId}/{entryId}"
@@ -779,6 +780,11 @@ fun WayliNavHost() {
                     onBack = { navController.popBackStack() },
                 )
             }
+            composable(Routes.ASSISTANT) {
+                io.github.nimbleflux.wayli.feature.assistant.AssistantScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
         }
 
         // Floating dock navigation — persistent on every screen except the
@@ -804,8 +810,7 @@ fun WayliNavHost() {
 
         // Wayli Assistant FAB — only when the instance has AI enabled, the
         // user is past the auth/setup flow, and demo mode is off (no server
-        // to answer). Positioned above the floating dock. The chat
-        // destination arrives with the streaming-chat ticket (#330).
+        // to answer). Positioned above the floating dock.
         if (assistantGateOpen(
                 demoMode = viewModel.isDemoMode,
                 onAuthRoute = isAuthRoute,
@@ -813,7 +818,7 @@ fun WayliNavHost() {
             )
         ) {
             FloatingActionButton(
-                onClick = { /* TODO(#330): open the assistant chat destination */ },
+                onClick = { navController.navigate(Routes.ASSISTANT) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(end = 16.dp, bottom = rememberDockClearance())

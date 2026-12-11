@@ -93,6 +93,10 @@
 	// ponytail: Svelte's scoped CSS doesn't see classes inside {#each} loops across
 	// <details>, so we toggle a single chevron via state instead of CSS pseudo-selectors.
 	let openThoughts = $state<Record<number, boolean>>({});
+
+	// Track which messages have their query-results detail expanded (keyed by
+	// message index), the same pattern as openThoughts.
+	let openQueries = $state<Record<number, boolean>>({});
 	let copiedIdx = $state<number | null>(null);
 
 	// Expandable suggestion chips: track which chips are expanded and their edited values
@@ -1562,16 +1566,37 @@
 									{/if}
 								</div>
 								{#if msg.queryResults && msg.queryResults.length > 0 && msg.content !== '...'}
-									<div class="mt-1 flex flex-wrap gap-1">
-										{#each msg.queryResults as qr}
-											<span
-												class="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
-												title={qr.query}
-											>
-												{t('ai.rowsReturned', { count: qr.rowCount })}
-											</span>
-										{/each}
-									</div>
+									{@const totalRows = msg.queryResults.reduce((n, qr) => n + qr.rowCount, 0)}
+									<!-- One aggregated chip; clicking expands the per-query detail. Same
+									     <details>-plus-chevron pattern as the reasoning panel above. -->
+									<details class="mt-1">
+										<summary
+											class="bg-muted text-muted-foreground hover:bg-muted inline-flex cursor-pointer list-none items-center gap-1 rounded-full px-2 py-0.5 text-xs"
+											ontoggle={(e) => {
+												openQueries = {
+													...openQueries,
+													[i]: (e.currentTarget as HTMLDetailsElement).open
+												};
+											}}
+										>
+											{t('ai.rowsReturned', { count: totalRows })}
+											<ChevronRight
+												class="h-3 w-3 transition-transform {openQueries[i] ? 'rotate-90' : ''}"
+											/>
+										</summary>
+										<ul class="text-muted-foreground mt-1 space-y-0.5 px-1 text-xs">
+											{#each msg.queryResults as qr}
+												<li class="flex items-baseline gap-2">
+													<span class="min-w-0 flex-1 truncate" title={qr.summary || qr.query}>
+														{qr.summary || qr.query}
+													</span>
+													<span class="shrink-0"
+														>{t('ai.rowsReturned', { count: qr.rowCount })}</span
+													>
+												</li>
+											{/each}
+										</ul>
+									</details>
 								{/if}
 								{#if msg.content !== '...' && !(isSending && i === messages.length - 1)}
 									{@const sources = linkedSites(displayContent)}

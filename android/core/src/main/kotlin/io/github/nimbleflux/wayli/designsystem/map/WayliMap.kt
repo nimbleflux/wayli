@@ -59,6 +59,8 @@ data class MapPoint(
     val lng: Double,
     val title: String? = null,
     val color: String = "#233869",
+    /** Part of the host's current selection (a tapped point's travel section): drawn with a ring. */
+    val selected: Boolean = false,
 )
 
 /** A geotagged Immich photo marker (#13). [id] is the Immich asset id. */
@@ -407,6 +409,7 @@ private fun pointFeatureGeoJson(point: MapPoint): kotlinx.serialization.json.Jso
     putJsonObject("properties") {
         put("color", point.color)
         point.title?.let { put("title", it) }
+        put("selected", point.selected)
     }
 }
 
@@ -525,6 +528,29 @@ private fun addPointsToMap(
             .withFilter(singleFilter),
     )
     register(singleId, sourceId)
+
+    if (points.any { it.selected }) {
+        // Selected points draw a second time, as a ring around their dot —
+        // the highlight the web gives a selected travel section. Clustered
+        // points are skipped by the same filter as the dots themselves.
+        val ringId = "wayli-points-selected-${nextId()}"
+        style.addLayer(
+            CircleLayer(ringId, sourceId)
+                .withProperties(
+                    PropertyFactory.circleRadius(11f),
+                    PropertyFactory.circleColor("#00000000"),
+                    PropertyFactory.circleStrokeWidth(3f),
+                    PropertyFactory.circleStrokeColor("#ffffff"),
+                )
+                .withFilter(
+                    Expression.all(
+                        singleFilter,
+                        Expression.eq(Expression.get("selected"), Expression.literal(true)),
+                    ),
+                ),
+        )
+        register(ringId, sourceId)
+    }
 
     return PointsLayerIds(clusterLayerId = bubbleId, pointsLayerId = singleId)
 }

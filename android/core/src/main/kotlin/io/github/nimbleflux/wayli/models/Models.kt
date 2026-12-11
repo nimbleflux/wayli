@@ -1,5 +1,6 @@
 package io.github.nimbleflux.wayli.models
 
+import io.github.nimbleflux.wayli.util.parseRecordedAt
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -112,6 +113,43 @@ data class ViewportPoint(
     val lng: Double,
     @SerialName("transport_mode") val transportMode: String? = null,
 )
+
+/**
+ * The travel section around a tracker point, as the `travel-section` RPC
+ * returns it: the run of consecutive points, that point included, with no
+ * gap over five minutes. Record times come back the way the point RPCs
+ * print them (`recorded_at::text`) and go straight back as the bounds of a
+ * relabel.
+ */
+@Serializable
+data class TravelSection(
+    @SerialName("start_recorded_at") val startRecordedAt: String,
+    @SerialName("end_recorded_at") val endRecordedAt: String,
+    @SerialName("point_count") val pointCount: Long,
+    @SerialName("duration_seconds") val durationSeconds: Long,
+    /** The mode most of the section's points carry; null when none is labelled. */
+    @SerialName("dominant_mode") val dominantMode: String? = null,
+    /** Any point of the section was set by hand (the detector leaves those alone). */
+    @SerialName("has_manual_mode") val hasManualMode: Boolean = false,
+) {
+    /** True while [recordedAt] lies between the section's first and last point. */
+    fun contains(recordedAt: String?): Boolean {
+        val at = parseRecordedAt(recordedAt) ?: return false
+        val start = parseRecordedAt(startRecordedAt) ?: return false
+        val end = parseRecordedAt(endRecordedAt) ?: return false
+        return !at.isBefore(start) && !at.isAfter(end)
+    }
+
+    /**
+     * The section as it reads once a relabel has landed: a mode is set by
+     * hand with the whole section behind it; null hands it back to automatic
+     * detection, leaving the labels as they are until the detector runs.
+     */
+    fun relabelled(mode: String?): TravelSection = copy(
+        dominantMode = mode ?: dominantMode,
+        hasManualMode = mode != null,
+    )
+}
 
 @Serializable
 data class UserProfile(

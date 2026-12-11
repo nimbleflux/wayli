@@ -1,6 +1,6 @@
 dependencies:
 - name: fluxbase
   repository: oci://ghcr.io/nimbleflux/charts
-  version: 2026.12.1
-digest: sha256:81f31c1fe6cef4b7947d63890d56476a0924d97efcd06ae81fb24307327ceff8
-generated: "2026-12-09T18:25:18.564588+01:00"
+  version: 2026.12.2
+digest: sha256:a7a7557ba2f42b985a16d2c573d485d7f68404d2ff9d84d5cb0bad33e9c598e0
+generated: "2026-12-11T12:01:59.081376+01:00"

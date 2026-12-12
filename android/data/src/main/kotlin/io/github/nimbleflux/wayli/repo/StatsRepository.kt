@@ -3,12 +3,14 @@ package io.github.nimbleflux.wayli.repo
 import io.github.nimbleflux.fluxbase.FluxbaseClient
 import io.github.nimbleflux.fluxbase.from
 import io.github.nimbleflux.wayli.models.TrackerPoint
+import io.github.nimbleflux.wayli.models.TravelSection
 import io.github.nimbleflux.wayli.models.ViewportPoint
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.PairSerializer
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -328,6 +330,47 @@ class StatsRepository @Inject constructor(
     }.getOrNull()
 
     /**
+     * The travel section around a tracker point (`travel-section` RPC): the
+     * run of consecutive points, that point included, with no gap over five
+     * minutes — the same rule the web's location-data page applies. Null
+     * when there is no point at or before [recordedAt]; a failure (the
+     * instance does not have the RPC, a network error) is returned as such.
+     */
+    suspend fun fetchTravelSection(recordedAt: String): Result<TravelSection?> =
+        withRpcAuthRetry(client, arbiter) {
+            runCatching {
+                val res = client.rpc.invoke(
+                    "travel-section",
+                    mapOf("recorded_at" to recordedAt),
+                    io.github.nimbleflux.fluxbase.rpc.RpcInvokeOptions(namespace = "wayli"),
+                )
+                res.error?.let { error(it.message ?: "travel-section failed") }
+                parseTravelSection(res.data?.result)
+            }
+        }
+
+    /**
+     * Relabel a travel section's transport mode, the way the web's
+     * location-data page does: one range update over the caller's own rows
+     * (RLS scopes it; no RPC needed). [mode] null hands the section back to
+     * automatic detection: only the manual flag is cleared, the labels stay
+     * until the detector runs again.
+     */
+    suspend fun setTravelSectionMode(
+        userId: String,
+        section: TravelSection,
+        mode: String?,
+    ): Result<Unit> = runCatching {
+        val response = client.from<TrackerPoint>("tracker_data")
+            .eq("user_id", userId)
+            .gte("recorded_at", section.startRecordedAt)
+            .lte("recorded_at", section.endRecordedAt)
+            .update(travelSectionPatch(mode))
+        // Mutations report a refusal in the response; they do not throw.
+        response.error?.let { error(it.message ?: "tracker_data update refused") }
+    }
+
+    /**
      * Activity calendar via RPC (server-side aggregation over
      * tracker_daily_activity) — the same call the web heatmap uses. Covers a
      * trailing window of [days] regardless of the selected range, so the
@@ -354,60 +397,45 @@ class StatsRepository @Inject constructor(
         }
         }
 
-    /**
-     * RPC results arrive as a JsonElement that may be an array of rows, a
-     * JSON-encoded string, or nested — unwrap defensively (the web app does
-     * the same).
-     */
-    private fun parseCalendarRows(result: kotlinx.serialization.json.JsonElement?): List<DailyActivity> {
-        val element = when (result) {
-            null -> return emptyList()
-            is kotlinx.serialization.json.JsonPrimitive ->
-                runCatching { kotlinx.serialization.json.Json.parseToJsonElement(result.content) }
-                    .getOrElse { return emptyList() }
-            else -> result
-        }
-        val array = when (element) {
-            is kotlinx.serialization.json.JsonArray -> element
-            is kotlinx.serialization.json.JsonObject ->
-                element["result"] as? kotlinx.serialization.json.JsonArray
-                    ?: element["rows"] as? kotlinx.serialization.json.JsonArray
-                    ?: return emptyList()
-            else -> return emptyList()
-        }
-        return array.mapNotNull { row ->
+    /** Decodes the calendar's rows; a row that does not decode is skipped. */
+    private fun parseCalendarRows(result: kotlinx.serialization.json.JsonElement?): List<DailyActivity> =
+        unwrapRpcRows(result).orEmpty().mapNotNull { row ->
             runCatching {
                 kotlinx.serialization.json.Json.decodeFromJsonElement(DailyActivity.serializer(), row)
             }.getOrNull()
         }
-    }
 }
 
 /**
- * Parses a points-in-bounds RPC result. RPC results arrive as a JsonElement
- * that may be an array of rows, a JSON-encoded string, or nested under
- * result/rows — unwrapped defensively, the same as parseCalendarRows. Rows
- * without a timestamp or parseable coordinates are skipped; a missing or
- * null transport_mode parses as null.
+ * RPC results arrive as a JsonElement that may be an array of rows, a
+ * JSON-encoded string, or nested under `result`/`rows` — unwrapped
+ * defensively (the web app does the same). Null when it is none of these.
  */
-internal fun parseViewportRows(
-    result: kotlinx.serialization.json.JsonElement?,
-): List<ViewportPoint> {
+internal fun unwrapRpcRows(result: kotlinx.serialization.json.JsonElement?): kotlinx.serialization.json.JsonArray? {
     val element = when (result) {
-        null -> return emptyList()
+        null -> return null
         is kotlinx.serialization.json.JsonPrimitive ->
             runCatching { kotlinx.serialization.json.Json.parseToJsonElement(result.content) }
-                .getOrElse { return emptyList() }
+                .getOrNull() ?: return null
         else -> result
     }
-    val array = when (element) {
+    return when (element) {
         is kotlinx.serialization.json.JsonArray -> element
         is kotlinx.serialization.json.JsonObject ->
             element["result"] as? kotlinx.serialization.json.JsonArray
                 ?: element["rows"] as? kotlinx.serialization.json.JsonArray
-                ?: return emptyList()
-        else -> return emptyList()
+        else -> null
     }
+}
+
+/**
+ * Parses a points-in-bounds RPC result. Rows without a timestamp or parseable
+ * coordinates are skipped; a missing or null transport_mode parses as null.
+ */
+internal fun parseViewportRows(
+    result: kotlinx.serialization.json.JsonElement?,
+): List<ViewportPoint> {
+    val array = unwrapRpcRows(result) ?: return emptyList()
 
     fun kotlinx.serialization.json.JsonObject.text(key: String): String? {
         val value = this[key] ?: return null
@@ -428,3 +456,34 @@ internal fun parseViewportRows(
         )
     }
 }
+
+/** Lenient like the SDK's own decoder: extra columns and quoted numbers are tolerated. */
+private val rpcRowJson = Json { ignoreUnknownKeys = true; isLenient = true }
+
+/**
+ * Parses a travel-section RPC result: one row, or none when the caller has
+ * no point at or before the requested time.
+ */
+internal fun parseTravelSection(result: kotlinx.serialization.json.JsonElement?): TravelSection? =
+    unwrapRpcRows(result)?.firstNotNullOfOrNull { row ->
+        runCatching { rpcRowJson.decodeFromJsonElement(TravelSection.serializer(), row) }.getOrNull()
+    }
+
+/**
+ * The update that relabels a travel section — the payload the web's
+ * location-data page sends. A mode is applied with full confidence and the
+ * manual flag, which is what keeps the detector from overwriting it. Null
+ * hands the section back to automatic detection: the flag is cleared and
+ * the labels stay as they are until the detector runs again.
+ */
+internal fun travelSectionPatch(mode: String?): Map<String, Any?> =
+    if (mode == null) {
+        mapOf("transport_mode_manual" to false)
+    } else {
+        mapOf(
+            "transport_mode" to mode,
+            "detection_reason" to "user_override",
+            "transport_mode_confidence" to 1,
+            "transport_mode_manual" to true,
+        )
+    }

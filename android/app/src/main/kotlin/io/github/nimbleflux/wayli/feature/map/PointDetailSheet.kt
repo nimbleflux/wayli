@@ -1,19 +1,31 @@
 package io.github.nimbleflux.wayli.feature.map
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import io.github.nimbleflux.wayli.designsystem.TransportModeColors
 import io.github.nimbleflux.wayli.models.TrackerPoint
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -25,12 +37,19 @@ import kotlinx.serialization.json.contentOrNull
  * about itself — when, how fast, how high, which way, how the trip was
  * classified, and where it happened (geocoded address). Opens from a
  * fullscreen-map point tap.
+ *
+ * Below the facts sits the point's travel section ([section]), with the
+ * picker that relabels it — the web's location-data panel. The map rings the
+ * section's points meanwhile; [onSectionModeSelected] receives the chosen
+ * mode, or null to hand the section back to automatic detection.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PointDetailSheet(
     point: TrackerPoint,
     onDismiss: () -> Unit,
+    section: TravelSectionUi = TravelSectionUi.Hidden,
+    onSectionModeSelected: (String?) -> Unit = {},
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -56,8 +75,94 @@ fun PointDetailSheet(
             DetailRow("Accuracy", point.accuracy?.let { "± %.0f m".format(it) })
             DetailRow("Country", point.countryCode?.uppercase())
             DetailRow("Address", geocodeAddress(point.geocode))
+            TravelSectionBlock(section, onSectionModeSelected)
         }
     }
+}
+
+/** The travel-section block: nothing, a progress line, or the summary and the picker. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TravelSectionBlock(section: TravelSectionUi, onModeSelected: (String?) -> Unit) {
+    when (section) {
+        is TravelSectionUi.Hidden -> Unit
+        TravelSectionUi.Loading -> Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+            Text(
+                text = "Finding the travel section…",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        is TravelSectionUi.Ready -> {
+            HorizontalDivider()
+            Text(text = "Travel section", style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = formatTravelSection(section.section)
+                    ?: "${section.section.startRecordedAt} – ${section.section.endRecordedAt}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                // "Auto" is picked while the detector owns the section.
+                ModeChip(
+                    label = "Auto",
+                    color = null,
+                    selected = !section.section.hasManualMode,
+                    enabled = !section.updating,
+                    onClick = { onModeSelected(null) },
+                )
+                TRAVEL_SECTION_MODES.forEach { mode ->
+                    ModeChip(
+                        label = mode.replaceFirstChar { it.uppercase() },
+                        color = TransportModeColors.forMode(mode),
+                        selected = section.section.hasManualMode && section.section.dominantMode == mode,
+                        enabled = !section.updating,
+                        onClick = { onModeSelected(mode) },
+                    )
+                }
+            }
+            if (section.failed) {
+                Text(
+                    text = "Couldn’t update the travel section. Try again.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
+/** One mode of the picker; a mode carries its map colour as a dot, "Auto" does not. */
+@Composable
+private fun ModeChip(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    color: Color?,
+    onClick: () -> Unit,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        enabled = enabled,
+        label = { Text(label) },
+        leadingIcon = color?.let { dot ->
+            {
+                Box(
+                    Modifier
+                        .size(10.dp)
+                        .background(dot, CircleShape),
+                )
+            }
+        },
+    )
 }
 
 @Composable

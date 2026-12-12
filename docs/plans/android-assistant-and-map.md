@@ -25,8 +25,8 @@ Two efforts in one Android release:
 | 6 | Page contexts | Home/map/settings → `default`; Stats → `statistics`; Travel/trip detail → `trips`; Wishlist → `want-to-visit`; journal → `journal`; no `plan` (Android has no plan UI) |
 | 7 | Typed links | Port the `[trip:]`/`[place:]`/`[trip-plan:]` parser to MVP; render as tappable chips (trip-plan → trip detail) |
 | 8 | Map density | Viewport-driven loading (new `points-in-bounds` RPC) **and** MapLibre native clustering, fullscreen map first |
-| 9 | Point tap | Cluster tap → zoom into expanded bounds; tracker-point tap → `ModalBottomSheet` with the full row's facts |
-| 10 | Sheet scope | Facts only in MVP (incl. `geocode` address); related-content and ask-assistant extensions are phase 2 |
+| 9 | Point tap | Cluster tap → zoom into expanded bounds; tracker-point tap → `ModalBottomSheet` with the full row's facts, plus the point's travel section (ringed on the map) and a picker that relabels it |
+| 10 | Sheet scope | Facts (incl. `geocode` address) and the travel-section relabel; related-content and ask-assistant extensions are phase 2 |
 | 11 | Map params | 5,000-point cap per viewport (stride-sampled within bbox), ~400 ms camera-idle debounce, cancelled in-flight, bbox-cell cache; tracks and photos layers unchanged |
 | J1 | Reasoning display | OUT of MVP: `agent_thought`/`agent_transition` events arrive but only a progress indicator is shown; collapsed reasoning + "N rows found" chips are phase 2 |
 | J2 | Demo mode | FAB hidden (no real server) |

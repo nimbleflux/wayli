@@ -27,6 +27,10 @@ _Avoid_: data point, sample, POI (a POI is a place of interest — a different c
 **Viewport loading**:
 Loading map data for the area currently visible on the map, rather than one global sample for the whole date range. Dense where the user looks, sparse where they don't.
 
+**Travel section**:
+A run of consecutive tracker points with no gap over five minutes: the stretch of a journey between two stops. It is the unit a user relabels with a transport mode. The web's location-data page derives it on the client and the Android fullscreen map asks the `travel-section` RPC, by the same rule, so both select the same points.
+_Avoid_: segment (the code-level name), leg, stretch; trip (a trip is the journey as a whole)
+
 **Trip plan**:
 The ordered day-by-day itinerary of a trip, made of plan items. Exists on web only; the Android app has no trip-plan UI.
 _Avoid_: itinerary, schedule

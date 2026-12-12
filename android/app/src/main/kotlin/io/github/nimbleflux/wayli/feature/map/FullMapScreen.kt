@@ -37,6 +37,8 @@ import io.github.nimbleflux.wayli.designsystem.map.MapPhoto
 import io.github.nimbleflux.wayli.designsystem.map.WayliMap
 import io.github.nimbleflux.wayli.demo.DemoManager
 import io.github.nimbleflux.wayli.designsystem.toDates
+import io.github.nimbleflux.wayli.models.TrackerPoint
+import io.github.nimbleflux.wayli.models.TravelSection
 import io.github.nimbleflux.wayli.models.ViewportPoint
 import io.github.nimbleflux.wayli.repo.ImmichRepository
 import io.github.nimbleflux.wayli.repo.StatsRepository
@@ -68,6 +70,7 @@ fun FullMapScreen(
     val viewportPoints by viewModel.viewportPoints.collectAsState()
     val viewportAvailable by viewModel.viewportAvailable.collectAsState()
     val pointDetail by viewModel.pointDetail.collectAsState()
+    val travelSection by viewModel.travelSection.collectAsState()
     Scaffold(
         // Viewport reaches the screen bottom; the map extends beneath the dock.
         contentWindowInsets = WindowInsets.systemBars.only(
@@ -121,6 +124,8 @@ fun FullMapScreen(
                         PointDetailSheet(
                             point = detail,
                             onDismiss = viewModel::dismissPointDetail,
+                            section = travelSection,
+                            onSectionModeSelected = viewModel::onSectionModeSelected,
                         )
                     }
                     // Immich photo tap → detail sheet with thumbnail + deep link.
@@ -222,6 +227,24 @@ class FullMapViewModel @Inject constructor(
 
     private var viewportJob: Job? = null
 
+    /**
+     * The tapped point's travel section while the detail sheet is open, and
+     * the picker's state. Drives the ring highlight on the viewport's points.
+     */
+    private val _travelSection = MutableStateFlow<TravelSectionUi>(TravelSectionUi.Hidden)
+    val travelSection: StateFlow<TravelSectionUi> = _travelSection.asStateFlow()
+
+    private var selectionJob: Job? = null
+
+    /**
+     * Bumped by every tap and dismiss. A lookup that outlives its selection
+     * — the repositories swallow cancellation — recognises itself as stale.
+     */
+    private var selectionGeneration = 0
+
+    /** The sampled points behind the tracks, kept so a relabel can recolour them. */
+    private var coarsePoints: List<TrackerPoint> = emptyList()
+
     /** Bounded LRU of viewport results, keyed by quantised bbox + range. */
     private val viewportCache =
         object : LinkedHashMap<String, List<ViewportPoint>>(16, 0.75f, true) {
@@ -272,22 +295,8 @@ class FullMapViewModel @Inject constructor(
                 viewportRange = start.toString() to end.toString()
                 statsRepo.fetchPoints(uid, start.toString(), end.toString()).getOrNull().orEmpty()
             }
-            // Colored by transport mode — richer detail than the mini map,
-            // since the fullscreen view has room for it (plus the legend).
-            val tracks = io.github.nimbleflux.wayli.repo.StatsAggregator
-                .segmentsByMode(points)
-                .map { seg ->
-                    MapTrack(
-                        points = seg.points.map { LatLng(it.first, it.second) },
-                        color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(seg.mode),
-                        width = 4f,
-                    )
-                }
-                .ifEmpty {
-                    io.github.nimbleflux.wayli.repo.StatsAggregator.track(points).takeIf { it.size >= 2 }?.let { coords ->
-                        listOf(MapTrack(coords.map { LatLng(it.first, it.second) }, color = "#3b82f6", width = 4f))
-                    }.orEmpty()
-                }
+            coarsePoints = points
+            val tracks = modeTracks(points)
             // Fallback density for instances without the bounds RPC (#336):
             // the globally sampled points this load already fetched (the
             // repository stride-caps them at MAP_MAX_POINTS), as map points.
@@ -357,13 +366,13 @@ class FullMapViewModel @Inject constructor(
             val key = viewportCacheKey(range.first, range.second, minLat, minLng, maxLat, maxLng)
             val cached = synchronized(viewportCache) { viewportCache[key] }
             if (cached != null) {
-                _viewportPoints.value = cached.map { it.toMapPoint() }
+                publishViewport(cached)
                 return@launch
             }
             statsRepo.fetchPointsInBounds(minLat, minLng, maxLat, maxLng, range.first, range.second)
                 .onSuccess { points ->
                     synchronized(viewportCache) { viewportCache[key] = points }
-                    _viewportPoints.value = points.map { it.toMapPoint() }
+                    publishViewport(points)
                 }
                 .onFailure { error ->
                     if ((error as? FluxbaseError)?.status == 404) {
@@ -385,22 +394,126 @@ class FullMapViewModel @Inject constructor(
         color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(transportMode),
     )
 
+    /** Shows a viewport's points, with the selected travel section ringed. */
+    private fun publishViewport(points: List<ViewportPoint>) {
+        val selected = (_travelSection.value as? TravelSectionUi.Ready)?.section
+        _viewportPoints.value = points.map { it.toMapPoint() }.selecting(selected)
+    }
+
     /**
      * Point tap (#338): fetch the full row by primary key — including the
      * geocode jsonb the slim viewport projection drops — and show the detail
-     * sheet. The MapPoint title carries the record time from the RPC.
+     * sheet, with the point's travel section: the run of points with no gap
+     * over five minutes, ringed on the map and offered to the relabel picker.
+     * The MapPoint title carries the record time from the RPC.
      */
     fun onPointTap(point: MapPoint) {
         val recordedAt = point.title ?: return
+        selectionJob?.cancel()
+        val generation = ++selectionGeneration
+        selectionJob = viewModelScope.launch(Dispatchers.IO) {
+            val uid = fluxbaseClient.auth?.currentSession?.user?.id ?: return@launch
+            _travelSection.value = TravelSectionUi.Loading
+            val detail = statsRepo.fetchPointDetail(uid, recordedAt)
+            if (generation != selectionGeneration) return@launch
+            _pointDetail.value = detail
+            val section = statsRepo.fetchTravelSection(recordedAt).getOrNull()
+            if (generation != selectionGeneration) return@launch
+            if (detail == null || section == null) {
+                // No row to show, or the instance could not look the section
+                // up: the sheet (if any) shows the facts alone.
+                _travelSection.value = TravelSectionUi.Hidden
+                return@launch
+            }
+            _travelSection.value = TravelSectionUi.Ready(section)
+            _viewportPoints.value = _viewportPoints.value.selecting(section)
+        }
+    }
+
+    /**
+     * Relabel the selected travel section, the way the web does: one range
+     * update over the caller's own rows. [mode] null hands the section back to
+     * automatic detection. The map recolours once the server has accepted it.
+     */
+    fun onSectionModeSelected(mode: String?) {
+        val selected = _travelSection.value as? TravelSectionUi.Ready ?: return
+        if (selected.updating) return
+        val section = selected.section
         viewModelScope.launch(Dispatchers.IO) {
             val uid = fluxbaseClient.auth?.currentSession?.user?.id ?: return@launch
-            _pointDetail.value = statsRepo.fetchPointDetail(uid, recordedAt)
+            _travelSection.value = selected.copy(updating = true, failed = false)
+            statsRepo.setTravelSectionMode(uid, section, mode)
+                .onSuccess {
+                    // Another point may have been tapped while the update was
+                    // in flight; its selection is not this section's business.
+                    if ((_travelSection.value as? TravelSectionUi.Ready)?.section == section) {
+                        _travelSection.value = TravelSectionUi.Ready(section.relabelled(mode))
+                    }
+                    // Back to automatic: the labels stay until the detector
+                    // runs again, so there is nothing to recolour yet.
+                    if (mode != null) recolour(section, mode)
+                }
+                .onFailure {
+                    if ((_travelSection.value as? TravelSectionUi.Ready)?.section == section) {
+                        _travelSection.value = selected.copy(failed = true)
+                    }
+                }
         }
     }
 
     fun dismissPointDetail() {
+        selectionJob?.cancel()
+        selectionGeneration++
         _pointDetail.value = null
+        _travelSection.value = TravelSectionUi.Hidden
+        _viewportPoints.value = _viewportPoints.value.selecting(null)
     }
+
+    /**
+     * A relabel has landed: the section's points take the mode's colour — on
+     * the viewport now, in the cached viewports for when they are shown
+     * again, and in the track behind them. The next viewport load reads the
+     * new labels from the server anyway.
+     */
+    private fun recolour(section: TravelSection, mode: String) {
+        _viewportPoints.value = _viewportPoints.value.relabelled(section, mode)
+        fallbackPoints = fallbackPoints.relabelled(section, mode)
+        synchronized(viewportCache) {
+            viewportCache.entries.toList().forEach { (key, points) ->
+                viewportCache[key] = points.map {
+                    if (section.contains(it.recordedAt)) it.copy(transportMode = mode) else it
+                }
+            }
+        }
+        val points = coarsePoints.map {
+            if (section.contains(it.recordedAt)) it.copy(transportMode = mode) else it
+        }
+        coarsePoints = points
+        (state.value as? FullMapUiState.Ready)?.let { ready ->
+            _state.value = ready.copy(tracks = modeTracks(points))
+        }
+    }
+
+    /**
+     * The range's track coloured by transport mode — richer detail than the
+     * mini map, since the fullscreen view has room for it (plus the legend).
+     * Rebuilt whenever a travel section is relabelled.
+     */
+    private fun modeTracks(points: List<TrackerPoint>): List<MapTrack> =
+        io.github.nimbleflux.wayli.repo.StatsAggregator
+            .segmentsByMode(points)
+            .map { seg ->
+                MapTrack(
+                    points = seg.points.map { LatLng(it.first, it.second) },
+                    color = io.github.nimbleflux.wayli.designsystem.TransportModeColors.hexFor(seg.mode),
+                    width = 4f,
+                )
+            }
+            .ifEmpty {
+                io.github.nimbleflux.wayli.repo.StatsAggregator.track(points).takeIf { it.size >= 2 }?.let { coords ->
+                    listOf(MapTrack(coords.map { LatLng(it.first, it.second) }, color = "#3b82f6", width = 4f))
+                }.orEmpty()
+            }
 
     /** Preview bytes through the authenticated immich-thumb proxy (#13). */
     suspend fun thumbnailBytes(assetId: String, size: String): ByteArray? =

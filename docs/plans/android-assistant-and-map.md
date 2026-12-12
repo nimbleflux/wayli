@@ -18,7 +18,7 @@ Two efforts in one Android release:
 | # | Decision | Choice |
 |---|---|---|
 | 1 | Assistant scope | Phase 1 = chat MVP; chips/accept-handlers + history UI deferred (phase 2) |
-| 2 | Entry point | Floating action button on all signed-in screens → full-screen destination |
+| 2 | Entry point | A quiet sparkle at the end of the floating dock (after a divider; no label) on all signed-in screens → full-screen destination. Was a bottom-end FAB — it covered content and, on the fullscreen map, the zoom controls |
 | 3 | Enablement gate | Read `app.ai.enabled` via `GET /api/v1/settings/user/system/app.ai.enabled` (auth-required; non-secret system settings are readable by any signed-in user, RLS-enforced); hidden while the answer is unknown, re-read on sign-in and token refresh; provider check NOT mirrored (admin-only endpoint). The batch route was the first choice and is wrong for this: it accepts anonymous callers, so an expired access token was answered `200 []` and read as "disabled" |
 | 4 | Transport | Raw `/ai/ws` WebSocket client — fluxbase-kotlin 2026.12.1 has AI REST (`FluxbaseAI`) but explicitly no streaming; build on the SDK's Ktor `WebSocketTransport` |
 | 5 | Continuity | Resume most recent conversation on open + new-conversation button in header |
@@ -29,7 +29,7 @@ Two efforts in one Android release:
 | 10 | Sheet scope | Facts (incl. `geocode` address) and the travel-section relabel; related-content and ask-assistant extensions are phase 2 |
 | 11 | Map params | 5,000-point cap per viewport (stride-sampled within bbox), ~400 ms camera-idle debounce, cancelled in-flight, bbox-cell cache; tracks and photos layers unchanged |
 | J1 | Reasoning display | OUT of MVP: `agent_thought`/`agent_transition` events arrive but only a progress indicator is shown; collapsed reasoning + "N rows found" chips are phase 2 |
-| J2 | Demo mode | FAB hidden (no real server) |
+| J2 | Demo mode | Dock entry hidden (no real server) |
 | J3 | Map opening | Coarse global sample fits the camera (existing pipeline), first camera-idle hands the points layer to viewport loading; single layer update, no flash |
 | J4 | Token expiry mid-session | Rides the existing `SessionExpiryBus` → sign-in flow |
 | J5 | Phase 2 order | ① map sheet extensions ② history UI ③ suggestion chips + accept handlers (wishlist/trips) ④ reasoning display |
@@ -40,7 +40,7 @@ Two efforts in one Android release:
 
 ### A1. Enablement & entry point
 - `:data` — `AssistantEnablementRepository`: `client.http.get("/api/v1/settings/user/system/app.ai.enabled")` — an auth-required route, so an expired token gets a 401 (the SDK's refresh-retry) instead of an anonymous `200 []`; in-memory cache per user of settled answers only; `null` (keep the current state) on any other error. Fallback signal: every AI route returns HTTP 503 `FEATURE_DISABLED` when the flag is off, so chat attempts degrade cleanly even if the read fails.
-- `:app` — FAB in the NavHost shell (positioned via existing `rememberDockClearance()`), rendered only when: signed in, enablement true, not demo mode (J2). One-time "new" hint badge optional — skip for MVP.
+- `:app` — dock end-cap via `WayliBottomBar`'s `trailing` slot, rendered only when: signed in, enablement true, not demo mode (J2), and not already on the assistant screen. One-time "new" hint badge optional — skip.
 - Route: `Routes.ASSISTANT` full-screen destination in `WayliNavHost`.
 
 ### A2. WebSocket chat client (`:data`)

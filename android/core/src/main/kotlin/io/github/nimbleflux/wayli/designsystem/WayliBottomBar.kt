@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,6 +60,12 @@ fun WayliBottomBar(
     currentRoute: String?,
     onTabSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /**
+     * Optional quiet action at the dock's end, after a divider — the
+     * assistant entry. Deliberately not a tab: no label, no highlight, and
+     * nothing floating above the content.
+     */
+    trailing: (androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -89,6 +96,14 @@ fun WayliBottomBar(
                         onClick = { onTabSelected(tab.route) },
                         modifier = Modifier.weight(1f),
                     )
+                }
+                if (trailing != null) {
+                    VerticalDivider(
+                        modifier = Modifier.padding(horizontal = 6.dp),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                    )
+                    trailing()
                 }
             }
         }

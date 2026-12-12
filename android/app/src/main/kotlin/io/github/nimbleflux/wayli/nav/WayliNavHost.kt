@@ -17,10 +17,10 @@ import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.DirectionsRun
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.SmartToy
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TravelExplore
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -29,6 +29,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,7 +59,6 @@ import io.github.nimbleflux.wayli.auth.SignUpScreen
 import io.github.nimbleflux.wayli.auth.TwoFactorScreen
 import io.github.nimbleflux.wayli.designsystem.WayliBottomBar
 import io.github.nimbleflux.wayli.designsystem.WayliTab
-import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 import io.github.nimbleflux.wayli.feature.home.HomeScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminMaintenanceScreen
 import io.github.nimbleflux.wayli.feature.settings.AdminUsersScreen
@@ -207,7 +207,7 @@ class NavViewModel @Inject constructor(
 
     /**
      * Whether the instance has AI enabled (`app.ai.enabled` — the same setting
-     * the web reads to show its assistant). Gates the assistant FAB.
+     * the web reads to show its assistant). Gates the assistant dock entry.
      * Refreshed on construction, on sign-in and on every token refresh: a
      * cold start's read can go unanswered while the access token is stale.
      */
@@ -832,29 +832,25 @@ fun WayliNavHost() {
                     tabs = visibleTabs,
                     currentRoute = activeTab,
                     onTabSelected = switchTab,
-                )
-            }
-        }
-
-        // Wayli Assistant FAB — only when the instance has AI enabled, the
-        // user is past the auth/setup flow, and demo mode is off (no server
-        // to answer). Positioned above the floating dock.
-        if (assistantGateOpen(
-                demoMode = viewModel.isDemoMode,
-                onAuthRoute = isAuthRoute,
-                aiEnabled = assistantEnabled,
-            )
-        ) {
-            FloatingActionButton(
-                onClick = { navController.navigate(Routes.ASSISTANT) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = rememberDockClearance())
-                    .zIndex(4f),
-            ) {
-                Icon(
-                    Icons.Filled.SmartToy,
-                    contentDescription = "Ask the Wayli assistant",
+                    // The assistant entry lives at the dock's end — a quiet
+                    // sparkle after a divider, instead of a floating button
+                    // that covered content (and, on the fullscreen map, the
+                    // zoom controls). Hidden while already chatting.
+                    trailing = if (assistantGateOpen(
+                            demoMode = viewModel.isDemoMode,
+                            onAuthRoute = isAuthRoute,
+                            aiEnabled = assistantEnabled,
+                        ) &&
+                        currentRoute != Routes.ASSISTANT
+                    ) {
+                        {
+                            AssistantDockEntry(
+                                onClick = { navController.navigate(Routes.ASSISTANT) },
+                            )
+                        }
+                    } else {
+                        null
+                    },
                 )
             }
         }
@@ -876,12 +872,29 @@ fun WayliNavHost() {
 }
 
 /**
- * The assistant FAB shows only outside the auth/setup flow (logged-out users
- * must not see the main menu), outside demo mode (no server to answer), and
- * when the instance has AI enabled.
+ * The assistant dock entry shows only outside the auth/setup flow (logged-out
+ * users must not see the main menu), outside demo mode (no server to answer),
+ * and when the instance has AI enabled.
  */
 internal fun assistantGateOpen(demoMode: Boolean, onAuthRoute: Boolean, aiEnabled: Boolean): Boolean =
     !demoMode && !onAuthRoute && aiEnabled
+
+/**
+ * The dock's assistant entry: a quiet sparkle, sized and tinted like an
+ * unselected tab icon but without the label or the highlight — an action,
+ * not a destination.
+ */
+@Composable
+private fun AssistantDockEntry(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+        Icon(
+            Icons.Filled.AutoAwesome,
+            contentDescription = "Ask the Wayli assistant",
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
 
 @Composable
 private fun ShareInboxDialog(

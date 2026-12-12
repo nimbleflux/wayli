@@ -65,7 +65,7 @@ fun WayliBottomBar(
      * assistant entry. Deliberately not a tab: no label, no highlight, and
      * nothing floating above the content.
      */
-    trailing: (androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
+    trailing: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier

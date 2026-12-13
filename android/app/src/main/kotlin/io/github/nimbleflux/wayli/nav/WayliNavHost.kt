@@ -886,7 +886,7 @@ internal fun assistantGateOpen(demoMode: Boolean, onAuthRoute: Boolean, aiEnable
  */
 @Composable
 private fun AssistantDockEntry(onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+    IconButton(onClick = onClick) {
         Icon(
             Icons.Filled.AutoAwesome,
             contentDescription = "Ask the Wayli assistant",

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -22,7 +23,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
@@ -44,6 +45,18 @@ data class WayliTab(
     val icon: ImageVector,
 )
 
+/** Height of the box a dock tab puts its icon in. */
+private val TabIconHeight = 36.dp
+
+/** Space a dock tab leaves above its icon box. */
+private val TabIconTop = 4.dp
+
+/** Height allowed to the trailing slot's content: an IconButton's touch target. */
+private val TrailingHeight = 48.dp
+
+/** Lift that centres the trailing slot on the tabs' icon line. */
+private val TrailingLift = TabIconTop + TabIconHeight / 2 - TrailingHeight / 2
+
 /**
  * Floating dock-style bottom navigation bar.
  *
@@ -53,6 +66,11 @@ data class WayliTab(
  * - Active tab gets a colored rounded-rectangle highlight behind the icon
  * - Smooth spring animation on tab switch
  * - Icon-only display keeps it compact; labels appear under active tab
+ *
+ * Everything inside is wrap-content or weighted, and must stay that way.
+ * The dock is measured with the whole screen height available (it floats in
+ * a bottom-aligned slot), so one fillMaxHeight child stretches the bar floor
+ * to ceiling. A stock VerticalDivider does exactly that.
  */
 @Composable
 fun WayliBottomBar(
@@ -61,9 +79,11 @@ fun WayliBottomBar(
     onTabSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     /**
-     * Optional quiet action at the dock's end, after a divider — the
-     * assistant entry. Deliberately not a tab: no label, no highlight, and
-     * nothing floating above the content.
+     * Optional quiet action at the dock's end, after a hairline — the
+     * assistant entry. It sits on the tabs' icon line, in a strip
+     * [TrailingHeight] tall, so a standard IconButton keeps its touch target.
+     * Deliberately not a tab: no label, no highlight, and nothing floating
+     * above the content.
      */
     trailing: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
 ) {
@@ -98,12 +118,27 @@ fun WayliBottomBar(
                     )
                 }
                 if (trailing != null) {
-                    VerticalDivider(
-                        modifier = Modifier.padding(horizontal = 6.dp),
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                    )
-                    trailing()
+                    Row(
+                        // Top-aligned and lifted onto the icon line, where
+                        // the tabs' icons are. Centred in the dock instead,
+                        // the action would hang between the icons and their
+                        // labels.
+                        modifier = Modifier
+                            .align(Alignment.Top)
+                            .offset(y = TrailingLift)
+                            .height(TrailingHeight),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 4.dp)
+                                .size(width = 1.dp, height = 24.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                                ),
+                        )
+                        trailing()
+                    }
                 }
             }
         }
@@ -143,7 +178,7 @@ private fun DockTabButton(
                 indication = null,
                 onClick = onClick,
             )
-            .padding(vertical = 4.dp),
+            .padding(top = TabIconTop, bottom = TabIconTop),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(contentAlignment = Alignment.Center) {
@@ -158,7 +193,7 @@ private fun DockTabButton(
                             highlightAlpha,
                         ),
                     )
-                    .size(width = 48.dp, height = 36.dp),
+                    .size(width = 48.dp, height = TabIconHeight),
             )
             // The icon
             Icon(
@@ -188,6 +223,9 @@ private fun DockTabButton(
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             },
             maxLines = 1,
+            // The trailing slot takes width from the tabs; with five tabs and a
+            // large font a label no longer fits, and should fade, not clip.
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

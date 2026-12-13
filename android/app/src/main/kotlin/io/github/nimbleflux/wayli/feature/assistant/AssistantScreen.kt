@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Stop
@@ -53,13 +52,11 @@ import io.github.nimbleflux.wayli.designsystem.rememberDockClearance
 
 /**
  * The Wayli Assistant chat: streamed answers, a progress indicator while the
- * server works, stop/cancel, and a connection-error banner. Reached from the
- * floating assistant button; the conversation itself is managed by
- * [AssistantChatViewModel].
+ * server works, stop/cancel, and a connection-error banner. A dock tab (Ask);
+ * the conversation itself is managed by [AssistantChatViewModel].
  */
 @Composable
 fun AssistantScreen(
-    onBack: () -> Unit,
     onOpenTrip: (String) -> Unit,
     onOpenPlace: (Double, Double) -> Unit,
     viewModel: AssistantChatViewModel = hiltViewModel(),
@@ -113,7 +110,6 @@ fun AssistantScreen(
         ) {
             ChatHeader(
                 status = status,
-                onBack = onBack,
                 onNewConversation = viewModel::newConversation,
             )
 
@@ -128,24 +124,28 @@ fun AssistantScreen(
                 }
             }
 
+            // One or the other, never both: a full-size LazyColumn laid over
+            // the empty state still counts as hit, and a hit sibling takes
+            // every touch — the suggestions looked tappable but weren't.
             Box(modifier = Modifier.weight(1f)) {
                 if (messages.isEmpty() && progressStep == null) {
                     AssistantEmptyState(onSuggestion = viewModel::send)
-                }
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                        start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(messages, key = { it.id }) { message ->
-                        MessageBubble(message)
-                    }
-                    if (progressStep != null) {
-                        item(key = "progress") {
-                            ProgressRow(progressStep!!)
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                            start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp,
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(messages, key = { it.id }) { message ->
+                            MessageBubble(message)
+                        }
+                        if (progressStep != null) {
+                            item(key = "progress") {
+                                ProgressRow(progressStep!!)
+                            }
                         }
                     }
                 }
@@ -186,25 +186,25 @@ private fun QuotaStrip(quota: AssistantDailyQuota?) {
     )
 }
 
+/**
+ * Screen title, connection status and the new-conversation action. No back
+ * arrow: the assistant is a dock tab, so it is left the way every tab is —
+ * another tab, or the system back gesture (which lands on Home).
+ */
 @Composable
 private fun ChatHeader(
     status: AssistantChatStatus,
-    onBack: () -> Unit,
     onNewConversation: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-        }
         Text(
             text = "Assistant",
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = 4.dp),
         )
         Spacer(modifier = Modifier.weight(1f))
         when (status) {

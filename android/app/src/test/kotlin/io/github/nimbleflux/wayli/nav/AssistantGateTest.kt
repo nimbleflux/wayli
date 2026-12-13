@@ -5,7 +5,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The assistant dock-entry gate: shown only when the instance has AI enabled, the
+ * The assistant Ask-tab gate: shown only when the instance has AI enabled, the
  * user is past the auth/setup flow, and demo mode is off. (A failed enablement
  * read resolves to `aiEnabled = false` in the repository, so "read error →
  * hidden" flows through the disabled case.)

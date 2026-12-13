@@ -18,7 +18,7 @@ Two efforts in one Android release:
 | # | Decision | Choice |
 |---|---|---|
 | 1 | Assistant scope | Phase 1 = chat MVP; chips/accept-handlers + history UI deferred (phase 2) |
-| 2 | Entry point | A quiet sparkle at the end of the floating dock (after a divider; no label) on all signed-in screens → full-screen destination. Was a bottom-end FAB — it covered content and, on the fullscreen map, the zoom controls |
+| 2 | Entry point | A regular dock tab ("Ask", sparkle icon) slotted in before Settings, on all signed-in screens → the assistant page. It stays put and highlights while the assistant is open. Earlier: a label-less sparkle at the dock's end after a divider (looked tacked on and vanished on the assistant screen); before that a bottom-end FAB, which covered content and, on the fullscreen map, the zoom controls |
 | 3 | Enablement gate | Read `app.ai.enabled` via `GET /api/v1/settings/user/system/app.ai.enabled` (auth-required; non-secret system settings are readable by any signed-in user, RLS-enforced); hidden while the answer is unknown, re-read on sign-in and token refresh; provider check NOT mirrored (admin-only endpoint). The batch route was the first choice and is wrong for this: it accepts anonymous callers, so an expired access token was answered `200 []` and read as "disabled" |
 | 4 | Transport | Raw `/ai/ws` WebSocket client — fluxbase-kotlin 2026.12.1 has AI REST (`FluxbaseAI`) but explicitly no streaming; build on the SDK's Ktor `WebSocketTransport` |
 | 5 | Continuity | Resume most recent conversation on open + new-conversation button in header |
@@ -29,7 +29,7 @@ Two efforts in one Android release:
 | 10 | Sheet scope | Facts (incl. `geocode` address) and the travel-section relabel; related-content and ask-assistant extensions are phase 2 |
 | 11 | Map params | 5,000-point cap per viewport (stride-sampled within bbox), ~400 ms camera-idle debounce, cancelled in-flight, bbox-cell cache; tracks and photos layers unchanged |
 | J1 | Reasoning display | OUT of MVP: `agent_thought`/`agent_transition` events arrive but only a progress indicator is shown; collapsed reasoning + "N rows found" chips are phase 2 |
-| J2 | Demo mode | Dock entry hidden (no real server) |
+| J2 | Demo mode | Ask tab hidden (no real server) |
 | J3 | Map opening | Coarse global sample fits the camera (existing pipeline), first camera-idle hands the points layer to viewport loading; single layer update, no flash |
 | J4 | Token expiry mid-session | Rides the existing `SessionExpiryBus` → sign-in flow |
 | J5 | Phase 2 order | ① map sheet extensions ② history UI ③ suggestion chips + accept handlers (wishlist/trips) ④ reasoning display |
@@ -40,8 +40,8 @@ Two efforts in one Android release:
 
 ### A1. Enablement & entry point
 - `:data` — `AssistantEnablementRepository`: `client.http.get("/api/v1/settings/user/system/app.ai.enabled")` — an auth-required route, so an expired token gets a 401 (the SDK's refresh-retry) instead of an anonymous `200 []`; in-memory cache per user of settled answers only; `null` (keep the current state) on any other error. Fallback signal: every AI route returns HTTP 503 `FEATURE_DISABLED` when the flag is off, so chat attempts degrade cleanly even if the read fails.
-- `:app` — dock end-cap via `WayliBottomBar`'s `trailing` slot, rendered only when: signed in, enablement true, not demo mode (J2), and not already on the assistant screen. One-time "new" hint badge optional — skip.
-- Route: `Routes.ASSISTANT` full-screen destination in `WayliNavHost`.
+- `:app` — an `Ask` tab in `WayliBottomBar`: a regular tab (icon, label, highlight), slotted in before Settings, rendered only when: signed in, enablement true, not demo mode (J2). One-time "new" hint badge optional — skip.
+- Route: `Routes.ASSISTANT` in `WayliNavHost`, treated as a tab root (listed in `tabRoutes`): it highlights on its own route, is reached through the shared `switchTab`, and a sign-out while it is open re-routes to sign-in. No back arrow — left via another tab or the system back gesture (→ Home).
 
 ### A2. WebSocket chat client (`:data`)
 Protocol facts verified against the Fluxbase server source (`internal/ai/chat_handler*.go`):
@@ -56,9 +56,9 @@ Protocol facts verified against the Fluxbase server source (`internal/ai/chat_ha
 - New-conversation button (header icon): drops the id, next `start_chat` creates fresh. Old conversations persist server-side (30-day TTL).
 
 ### A4. Chat UI (`:app feature/assistant/`)
-- `AssistantScreen` (full-screen destination): header (title + context label, new-conversation, close), quota strip (requests used/limit, tokens used/limit, reset time — from `done` payloads and `ai.getUsage` seed), `LazyColumn` message list, input row.
+- `AssistantScreen` (dock tab): header (title, connection status, new-conversation), quota strip (requests used/limit, tokens used/limit, reset time — from `done` payloads and `ai.getUsage` seed), `LazyColumn` message list, input row.
 - Bubbles: user right, assistant left rendered with the existing `MarkdownText` (commonmark GFM). Assistant streaming: placeholder → spinner + friendly progress step (`progress` events), then incremental markdown.
-- Empty state: greeting + a few static prompt chips that simply send their text (no accept-handler machinery).
+- Empty state: greeting + a few static prompt chips that simply send their text (no accept-handler machinery). Rendered **instead of** the message list: a full-size `LazyColumn` drawn over them is still a hit sibling, and it took every tap.
 - Stop button → `cancel`; input disabled while sending or on quota-classified errors.
 - Error banner: classified (rate-limited / quota / config / network) with Retry.
 - Page context: a small `AssistantContext` value passed per destination (or a store set by each screen), mapping per decision table #6.

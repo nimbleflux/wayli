@@ -20,8 +20,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.TravelExplore
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -127,10 +123,25 @@ private val tabs = listOf(
     WayliTab(Routes.SETTINGS, "Settings", Icons.Filled.Settings),
 )
 
-/** The beta-gated 5th dock tab — slotted in before Settings when enabled. */
+/** The beta-gated Fitness dock tab — slotted in before Settings when enabled. */
 private val fitnessTab = WayliTab(Routes.FITNESS, "Fitness", Icons.Filled.DirectionsRun)
 
-private val tabRoutes = setOf(Routes.MAP, Routes.TRAVEL, Routes.WISHLIST, Routes.FITNESS, Routes.SETTINGS)
+/**
+ * The assistant's dock tab, slotted in before Settings like Fitness. A real
+ * tab — icon, label, highlight — so it keeps its place while the assistant
+ * is open instead of disappearing from under the user's thumb. The label is
+ * deliberately short: with six tabs "Assistant" no longer fits.
+ */
+private val assistantTab = WayliTab(Routes.ASSISTANT, "Ask", Icons.Filled.AutoAwesome)
+
+private val tabRoutes = setOf(
+    Routes.MAP,
+    Routes.TRAVEL,
+    Routes.WISHLIST,
+    Routes.FITNESS,
+    Routes.ASSISTANT,
+    Routes.SETTINGS,
+)
 
 /**
  * The dock tab that owns [route], so the tab stays highlighted while the user
@@ -207,7 +218,7 @@ class NavViewModel @Inject constructor(
 
     /**
      * Whether the instance has AI enabled (`app.ai.enabled` — the same setting
-     * the web reads to show its assistant). Gates the assistant dock entry.
+     * the web reads to show its assistant). Gates the assistant's dock tab.
      * Refreshed on construction, on sign-in and on every token refresh: a
      * cold start's read can go unanswered while the access token is stale.
      */
@@ -363,11 +374,6 @@ fun WayliNavHost() {
     // Beta-gated Fitness tab — hidden in demo mode (no server, no activities).
     val fitnessBeta by viewModel.fitnessBeta.collectAsState()
     val assistantEnabled by viewModel.assistantEnabled.collectAsState()
-    val visibleTabs = if (fitnessBeta && !viewModel.isDemoMode) {
-        listOf(tabs[0], tabs[1], tabs[2], fitnessTab, tabs[3])
-    } else {
-        tabs
-    }
     // Auth/setup screens show no dock (logged-out users must not see the main
     // menu) — also drops the NavHost's dock-clearing bottom padding there.
     val isAuthRoute = currentRoute in setOf(
@@ -376,6 +382,20 @@ fun WayliNavHost() {
         Routes.FORGOT_PASSWORD,
         Routes.INSTANCE_SETUP,
     ) || currentRoute?.startsWith("two_factor") == true
+    // The assistant's Ask tab: a dock tab like the others, so it stays put
+    // and highlights while the assistant is open.
+    val showAssistant = assistantGateOpen(
+        demoMode = viewModel.isDemoMode,
+        onAuthRoute = isAuthRoute,
+        aiEnabled = assistantEnabled,
+    )
+    val visibleTabs = buildList {
+        // Home, Travel, Wishlist — then the gated tabs — then Settings last.
+        addAll(tabs.subList(0, 3))
+        if (fitnessBeta && !viewModel.isDemoMode) add(fitnessTab)
+        if (showAssistant) add(assistantTab)
+        add(tabs[3])
+    }
 
     // Assistant page context: track the screen the user is on so chat
     // messages carry the right page_context (#334). The bus holds while the
@@ -808,7 +828,6 @@ fun WayliNavHost() {
             }
             composable(Routes.ASSISTANT) {
                 io.github.nimbleflux.wayli.feature.assistant.AssistantScreen(
-                    onBack = { navController.popBackStack() },
                     onOpenTrip = { tripId -> navController.navigate("trip_detail/$tripId") },
                     onOpenPlace = { lat, lng -> navController.navigate("full_map?lat=$lat&lng=$lng") },
                 )
@@ -832,25 +851,6 @@ fun WayliNavHost() {
                     tabs = visibleTabs,
                     currentRoute = activeTab,
                     onTabSelected = switchTab,
-                    // The assistant entry lives at the dock's end — a quiet
-                    // sparkle after a divider, instead of a floating button
-                    // that covered content (and, on the fullscreen map, the
-                    // zoom controls). Hidden while already chatting.
-                    trailing = if (assistantGateOpen(
-                            demoMode = viewModel.isDemoMode,
-                            onAuthRoute = isAuthRoute,
-                            aiEnabled = assistantEnabled,
-                        ) &&
-                        currentRoute != Routes.ASSISTANT
-                    ) {
-                        {
-                            AssistantDockEntry(
-                                onClick = { navController.navigate(Routes.ASSISTANT) },
-                            )
-                        }
-                    } else {
-                        null
-                    },
                 )
             }
         }
@@ -872,29 +872,12 @@ fun WayliNavHost() {
 }
 
 /**
- * The assistant dock entry shows only outside the auth/setup flow (logged-out
+ * The assistant's Ask tab shows only outside the auth/setup flow (logged-out
  * users must not see the main menu), outside demo mode (no server to answer),
  * and when the instance has AI enabled.
  */
 internal fun assistantGateOpen(demoMode: Boolean, onAuthRoute: Boolean, aiEnabled: Boolean): Boolean =
     !demoMode && !onAuthRoute && aiEnabled
-
-/**
- * The dock's assistant entry: a quiet sparkle, sized and tinted like an
- * unselected tab icon but without the label or the highlight — an action,
- * not a destination.
- */
-@Composable
-private fun AssistantDockEntry(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(
-            Icons.Filled.AutoAwesome,
-            contentDescription = "Ask the Wayli assistant",
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.size(20.dp),
-        )
-    }
-}
 
 @Composable
 private fun ShareInboxDialog(

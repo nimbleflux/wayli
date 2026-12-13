@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -51,12 +50,6 @@ private val TabIconHeight = 36.dp
 /** Space a dock tab leaves above its icon box. */
 private val TabIconTop = 4.dp
 
-/** Height allowed to the trailing slot's content: an IconButton's touch target. */
-private val TrailingHeight = 48.dp
-
-/** Lift that centres the trailing slot on the tabs' icon line. */
-private val TrailingLift = TabIconTop + TabIconHeight / 2 - TrailingHeight / 2
-
 /**
  * Floating dock-style bottom navigation bar.
  *
@@ -67,6 +60,7 @@ private val TrailingLift = TabIconTop + TabIconHeight / 2 - TrailingHeight / 2
  * - Smooth spring animation on tab switch
  * - Icon-only display keeps it compact; labels appear under active tab
  *
+ * Every tab is an equal, weighted column — nothing else goes in the row.
  * Everything inside is wrap-content or weighted, and must stay that way.
  * The dock is measured with the whole screen height available (it floats in
  * a bottom-aligned slot), so one fillMaxHeight child stretches the bar floor
@@ -78,14 +72,6 @@ fun WayliBottomBar(
     currentRoute: String?,
     onTabSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
-    /**
-     * Optional quiet action at the dock's end, after a hairline — the
-     * assistant entry. It sits on the tabs' icon line, in a strip
-     * [TrailingHeight] tall, so a standard IconButton keeps its touch target.
-     * Deliberately not a tab: no label, no highlight, and nothing floating
-     * above the content.
-     */
-    trailing: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -116,29 +102,6 @@ fun WayliBottomBar(
                         onClick = { onTabSelected(tab.route) },
                         modifier = Modifier.weight(1f),
                     )
-                }
-                if (trailing != null) {
-                    Row(
-                        // Top-aligned and lifted onto the icon line, where
-                        // the tabs' icons are. Centred in the dock instead,
-                        // the action would hang between the icons and their
-                        // labels.
-                        modifier = Modifier
-                            .align(Alignment.Top)
-                            .offset(y = TrailingLift)
-                            .height(TrailingHeight),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 4.dp)
-                                .size(width = 1.dp, height = 24.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
-                                ),
-                        )
-                        trailing()
-                    }
                 }
             }
         }
@@ -223,8 +186,8 @@ private fun DockTabButton(
                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
             },
             maxLines = 1,
-            // The trailing slot takes width from the tabs; with five tabs and a
-            // large font a label no longer fits, and should fade, not clip.
+            // With six tabs and a large font a label no longer fits, and
+            // should fade, not clip. Keep tab labels short.
             overflow = TextOverflow.Ellipsis,
         )
     }

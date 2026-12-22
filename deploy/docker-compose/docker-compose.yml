@@ -90,7 +90,10 @@ services:
 
   # Fluxbase API
   fluxbase:
-    image: ghcr.io/nimbleflux/fluxbase:2026.12.3
+    # 2026.12.4 ships the distroless image: no shell, no curl — which is why
+    # the healthcheck below uses the built-in `fluxbase-server healthcheck`
+    # subcommand instead of curl. Requires fluxbase >= 2026.12.4.
+    image: ghcr.io/nimbleflux/fluxbase:2026.12.4
     container_name: fluxbase
     restart: unless-stopped
     # Fluxbase runs as a non-root user; drop all caps (unverified upstream —
@@ -150,7 +153,9 @@ services:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ['CMD', 'curl', '-f', 'http://0.0.0.0:8080/health']
+      # The distroless image has no curl; `fluxbase-server healthcheck` GETs
+      # /livez over loopback (requires fluxbase >= 2026.12.4, see image above).
+      test: ['CMD', 'fluxbase-server', 'healthcheck']
       interval: 30s
       timeout: 10s
       retries: 3

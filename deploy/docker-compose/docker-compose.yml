@@ -90,10 +90,10 @@ services:
 
   # Fluxbase API
   fluxbase:
-    # 2026.12.4 ships the distroless image: no shell, no curl — which is why
+    # 2026.12.5 ships the distroless image: no shell, no curl — which is why
     # the healthcheck below uses the built-in `fluxbase-server healthcheck`
-    # subcommand instead of curl. Requires fluxbase >= 2026.12.4.
-    image: ghcr.io/nimbleflux/fluxbase:2026.12.4
+    # subcommand instead of curl. Requires fluxbase >= 2026.12.4 (healthcheck subcommand) — deployed here as 2026.12.5.
+    image: ghcr.io/nimbleflux/fluxbase:2026.12.5
     container_name: fluxbase
     restart: unless-stopped
     # Fluxbase runs as a non-root user; drop all caps (unverified upstream —

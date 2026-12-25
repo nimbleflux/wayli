@@ -82,9 +82,13 @@ export async function decodeAndPersist(
     );
   }
 
-  // Stage 2 (Valhalla map-matching): per-user opt-in, default off. Read the
-  // user's preference once — when off, Stage-2 is skipped entirely and the
-  // behaviour is identical to the pre-Valhalla pipeline.
+  // Stage 2 (Valhalla map-matching): on unless the user opted out (#264).
+  // The rail-clone probe is the strongest train-vs-car signal available (a
+  // clone match is definitive; the off-road inference recovers sparse
+  // intercity trains), so it stopped being opt-in. Probes fail open — a
+  // deployment without a rail-cloned tileset or a failed trace degrades to
+  // Stage 1 inside confirmWithValhalla — and the per-batch call cap bounds
+  // the extra load.
   let valhallaClient: import('../external/valhalla.service').ValhallaClient | null = null;
   let disabledModes: TransportMode[] = [];
   try {
@@ -93,7 +97,7 @@ export async function decodeAndPersist(
       .select('preferences')
       .eq('id', userId)
       .maybeSingle();
-    const useValhalla = (pref as any)?.preferences?.use_valhalla_transport === true;
+    const useValhalla = (pref as any)?.preferences?.use_valhalla_transport !== false;
     // #220: user-disabled modes are a hard exclusion for the detector.
     const disabledList = (pref as any)?.preferences?.transport_detection?.disabled_modes;
     if (Array.isArray(disabledList) && disabledList.length > 0) {
@@ -112,11 +116,12 @@ export async function decodeAndPersist(
       valhallaClient = {
         traceAttributes: (points, costing) => traceAttributes(points, costing, db as any)
       };
-      console.log(`[valhalla] User ${userId} opted in — Stage-2 map matching enabled`);
+      console.log(`[valhalla] User ${userId} — Stage-2 map matching enabled`);
     }
   } catch (err) {
-    // Preference read failure is non-fatal — Stage-2 stays off.
-    console.warn('[valhalla] Could not read user preference, Stage-2 disabled:', err);
+    // Preference read failure is non-fatal — Stage-2 keeps the default (on);
+    // a failed trace inside confirmWithValhalla degrades to Stage 1 anyway.
+    console.warn('[valhalla] Could not read user preference, Stage-2 keeps defaults:', err);
   }
 
   // Stream tracker_data in batches and decode+persist INCREMENTALLY.

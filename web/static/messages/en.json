@@ -1301,7 +1301,7 @@
     "usingDefault": "Using default:",
     "setCustomRateLimit": "Set custom rate limit",
     "personalRateLimit": "Personal Rate Limit",
-    "transportDetectionHint": "Improve transport mode detection with map matching (sends movement segments to the routing server)",
+    "transportDetectionHint": "Improve transport mode detection with map matching (sends movement segments to the routing server). On by default — turn off to use speed-only detection",
     "transportDetection": "Transport Detection",
     "enableInAppNotifications": "Enable in-app notifications",
     "notifications": "Notifications",

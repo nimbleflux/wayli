@@ -7,11 +7,14 @@ SET
     time_spent = LEAST(ROUND(calc.time_spent::numeric, 2), 9999999999.99),
     speed = LEAST(
         ROUND(
-            (
-                CASE
-                    WHEN calc.time_spent > 0 THEN (calc.distance / calc.time_spent) * 3.6
-                    ELSE 0
-                END
+            COALESCE(
+                t.device_speed,
+                (
+                    CASE
+                        WHEN calc.time_spent > 0 THEN (calc.distance / calc.time_spent) * 3.6
+                        ELSE 0
+                    END
+                )
             )::numeric,
             2
         ),

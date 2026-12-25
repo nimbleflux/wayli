@@ -644,6 +644,10 @@ export async function ingestPoints(
           altitude: point.alt != null ? Number(point.alt) : null,
           accuracy: point.acc != null ? Math.abs(Number(point.acc)) : null,
           speed: point.vel != null ? Number(point.vel) : null,
+          // Device truth (km/h on the OwnTracks wire): the distance trigger
+          // copies it into speed instead of deriving from point geometry,
+          // which measures across devices when two trackers interleave.
+          device_speed: point.vel != null ? Math.abs(Number(point.vel)) : null,
           // ponytail: wrap heading into [0,360) — OwnTracks-Android emits cog=360 for due north, which trips the tracker_data_valid_heading CHECK (heading < 360)
           heading: point.cog != null ? ((Number(point.cog) % 360) + 360) % 360 : null,
           battery_level: point.batt != null ? Math.min(100, Math.max(0, Number(point.batt))) : null,

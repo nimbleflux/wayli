@@ -58,6 +58,8 @@ export interface TrackerDataRecord {
 	altitude: number | null;
 	accuracy: number | null;
 	speed: number | null;
+	/** Speed (km/h) as the importing file reported it; the trigger prefers it. */
+	device_speed: number | null;
 	heading: number | null;
 	activity_type: string | null;
 	tz_diff: number | null;
@@ -327,6 +329,9 @@ export function pointToTrackerRecord(
 		altitude: point.ele ?? null,
 		accuracy: point.accuracy ?? null,
 		speed: point.speed ?? null,
+		// Imports carry km/h (the FIT parser converts); keep the device truth
+		// so the distance trigger prefers it over point-geometry derivation.
+		device_speed: point.speed ?? null,
 		heading: point.heading ?? null,
 		activity_type: point.activity_type ?? null,
 		tz_diff: tzDiff,

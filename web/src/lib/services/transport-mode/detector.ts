@@ -69,9 +69,11 @@ function computeSegmentContext(segment: ModeObservation[]): {
 		}
 	}
 
-	// Water evidence (#220): fraction of geocoded points on open water.
-	// Points without a geocode attempt count toward neither side — an
-	// un-geocoded segment gets fraction 0 and can never trigger boat/swimming.
+	// Water evidence (#220): fraction of the SEGMENT on open water. Points
+	// whose geocode was never attempted count as not-water (#260 fix — the
+	// old geocoded-only denominator let 3 water fixes out of 10 gate boat on
+	// a mostly-unlabelled land run), and an un-geocoded segment keeps
+	// fraction 0 and can never trigger boat/swimming.
 	let geocodedCount = 0;
 	let waterCount = 0;
 	for (let i = 0; i < n; i++) {
@@ -83,7 +85,7 @@ function computeSegmentContext(segment: ModeObservation[]): {
 	return {
 		segCtx: {
 			meanIntervalSec: intervalCount > 0 ? intervalSum / intervalCount : 0,
-			waterFraction: geocodedCount > 0 ? waterCount / geocodedCount : 0,
+			waterFraction: geocodedCount > 0 ? waterCount / n : 0,
 			// #242: single-point segments keep 0 — the running/cycling
 			// discriminators gate on >0 to stay neutral there.
 			meanSpeedKmh: n > 0 ? speedSum / n : 0
@@ -185,20 +187,25 @@ export function detectTransportModes(
 				timestamp: segment[0].timestamp,
 				mode,
 				reason: reasonFor(mode, segment[0].speed),
-				confidence: confidenceForPoint(features[0], bestIdx)
+				confidence: confidenceForPoint(features[0], bestIdx, segCtx, disabledSet)
 			});
 			return;
 		}
 
-		// Multi-point: HMM + Viterbi over the segment.
-		const { path } = viterbi(features, segCtx, disabledSet);
+		// Multi-point: HMM + Viterbi over the segment, with the real inter-point
+		// gaps so persistence scales per unit time (#260).
+		const intervals: number[] = [];
+		for (let i = 1; i < segment.length; i++) {
+			intervals.push((segment[i].timestamp - segment[i - 1].timestamp) / 1000);
+		}
+		const { path } = viterbi(features, segCtx, disabledSet, intervals);
 		for (let i = 0; i < segment.length; i++) {
 			const mode = TRANSPORT_MODES[path[i]];
 			decisions.push({
 				timestamp: segment[i].timestamp,
 				mode,
 				reason: reasonFor(mode, segment[i].speed),
-				confidence: confidenceForPoint(features[i], path[i])
+				confidence: confidenceForPoint(features[i], path[i], segCtx, disabledSet)
 			});
 		}
 	};

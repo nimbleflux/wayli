@@ -2282,6 +2282,11 @@
     "sources": "Quellen",
     "addedToPlan": "{count} zum Plan hinzugefügt",
     "addSomeFailed": "{count} konnten nicht hinzugefügt werden",
+    "confirmationTitle": "Der Assistent möchte {tool} ausführen",
+    "confirmApprove": "Genehmigen",
+    "confirmDecline": "Ablehnen",
+    "truncated": "Die Antwort wurde am Token-Limit des Modells abgeschnitten.",
+    "verifyFailed": "Die Antwort musste nach dem Abgleich mit deinen Daten korrigiert werden.",
     "generationError": "Der Assistent konnte diese Anfrage nicht abschließen.",
     "generationErrorHint": "Wenn das weiterhin passiert, braucht der KI-Anbieter des Assistenten Aufmerksamkeit. Ein Administrator findet die Ursache im Serverprotokoll."
   },

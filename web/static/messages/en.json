@@ -2283,7 +2283,12 @@
     "addAll": "Add all ({count})",
     "sources": "Sources",
     "addedToPlan": "{count} added to the plan",
-    "addSomeFailed": "{count} could not be added"
+    "addSomeFailed": "{count} could not be added",
+    "confirmationTitle": "Assistant wants to run {tool}",
+    "confirmApprove": "Approve",
+    "confirmDecline": "Decline",
+    "truncated": "Response was cut off at the model's token limit.",
+    "verifyFailed": "The response needed a correction after checking it against your data."
   },
   "fitness": {
     "title": "Fitness",

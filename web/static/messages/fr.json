@@ -2282,6 +2282,11 @@
     "sources": "Sources",
     "addedToPlan": "{count} ajoutés au plan",
     "addSomeFailed": "{count} n'ont pas pu être ajoutés",
+    "confirmationTitle": "L'assistant veut exécuter {tool}",
+    "confirmApprove": "Approuver",
+    "confirmDecline": "Refuser",
+    "truncated": "La réponse a été coupée à la limite de tokens du modèle.",
+    "verifyFailed": "La réponse a dû être corrigée après vérification avec vos données.",
     "generationError": "L'assistant n'a pas pu traiter cette demande.",
     "generationErrorHint": "Si cela se reproduit, le fournisseur IA de l'assistant devra être vérifié. Un administrateur trouvera la cause dans le journal du serveur."
   },

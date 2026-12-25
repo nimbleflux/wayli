@@ -32,14 +32,29 @@ sealed interface AssistantChatEvent {
     /** One streamed fragment of the assistant's answer. */
     data class Delta(val delta: String) : AssistantChatEvent
 
+    /** The streamed answer was withdrawn; the next delta starts fresh. */
+    data class ContentReset(val conversationId: String?) : AssistantChatEvent
+
+    /** A proposed write awaiting the user's approve/decline (2026.12.4+). */
+    data class ConfirmationRequired(
+        val confirmationId: String?,
+        val toolName: String?,
+        val reason: String?,
+    ) : AssistantChatEvent
+
     /**
      * The turn finished. [cached] marks a response-cache hit. [dailyQuota] is
      * null when the chatbot declares no request limit or token budget.
+     * [verify] carries the supervisor verifier's verdict on investigative
+     * turns; [truncated] is true when the answer hit the model's token limit
+     * (both Fluxbase 2026.12.4+).
      */
     data class Done(
         val usage: AssistantUsage?,
         val dailyQuota: AssistantDailyQuota?,
         val cached: Boolean,
+        val verify: AssistantVerify? = null,
+        val truncated: Boolean = false,
     ) : AssistantChatEvent
 
     /** Server-side error, classified for the banner. */
@@ -167,6 +182,17 @@ class AssistantChatSession(
         }
     }
 
+    /**
+     * Answer a confirmation_required event: whether the user approves the
+     * proposed write. Without a live connection the answer is dropped — the
+     * server times out the question and does not run the write.
+     */
+    suspend fun confirm(confirmationId: String?, approved: Boolean) {
+        if (!transport.isConnected || confirmationId == null) return
+        val message = AssistantClientMessage.Confirm(conversationId, confirmationId, approved)
+        runCatching { transport.send(AssistantProtocol.encodeClient(message)) }
+    }
+
     /** End the session for good; no reconnects follow. */
     fun close() {
         closedIntentionally = true
@@ -268,8 +294,22 @@ class AssistantChatSession(
                 _events.emit(AssistantChatEvent.Progress(event.step, event.message))
             is AssistantServerEvent.Content ->
                 event.delta?.let { _events.emit(AssistantChatEvent.Delta(it)) }
+            is AssistantServerEvent.ContentReset ->
+                _events.emit(AssistantChatEvent.ContentReset(event.conversationId))
+            is AssistantServerEvent.ConfirmationRequired ->
+                _events.emit(
+                    AssistantChatEvent.ConfirmationRequired(
+                        event.confirmationId, event.toolName, event.reason,
+                    ),
+                )
             is AssistantServerEvent.Done ->
-                _events.emit(AssistantChatEvent.Done(event.usage, event.dailyQuota, event.cached))
+                _events.emit(
+                    AssistantChatEvent.Done(
+                        event.usage, event.dailyQuota, event.cached,
+                        verify = event.verify,
+                        truncated = event.truncated,
+                    ),
+                )
             is AssistantServerEvent.Cancelled ->
                 _events.emit(AssistantChatEvent.Cancelled)
             is AssistantServerEvent.ErrorEvent -> handleError(event.code, event.error)

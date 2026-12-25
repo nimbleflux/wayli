@@ -168,6 +168,42 @@ describe('onDone wrapper — matchedIntentRules', () => {
 	});
 });
 
+describe('onDone wrapper — verify/truncated', () => {
+	it('passes the verifier verdict and truncation flag through (2026.12.4+)', async () => {
+		const onDone = vi.fn();
+		await service.connect({ onDone });
+		mocks.getLastOptions()!.onDone!(undefined, 'c', {
+			truncated: true,
+			verify: {
+				language_ok: true,
+				grounding_ok: false,
+				issues: ['stated 120 km but data shows 95 km'],
+				repaired: true
+			}
+		});
+		expect(onDone).toHaveBeenCalledWith(undefined, {
+			dailyQuota: undefined,
+			matchedIntentRules: undefined,
+			truncated: true,
+			verify: {
+				language_ok: true,
+				grounding_ok: false,
+				issues: ['stated 120 km but data shows 95 km'],
+				repaired: true
+			}
+		});
+	});
+
+	it('omits truncated and verify when the server does not send them', async () => {
+		const onDone = vi.fn();
+		await service.connect({ onDone });
+		mocks.getLastOptions()!.onDone!(undefined, 'c', { matched_intent_rules: [] });
+		const extras = onDone.mock.calls[0][1];
+		expect(extras).toEqual({ dailyQuota: undefined, matchedIntentRules: [] });
+		expect('truncated' in extras).toBe(false);
+	});
+});
+
 describe('other callback wrappers', () => {
 	it('onContent accumulates deltas and forwards (delta, accumulated)', async () => {
 		const onContent = vi.fn();

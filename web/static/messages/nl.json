@@ -2282,6 +2282,11 @@
     "sources": "Bronnen",
     "addedToPlan": "{count} toegevoegd aan het plan",
     "addSomeFailed": "{count} konden niet worden toegevoegd",
+    "confirmationTitle": "De assistent wil {tool} uitvoeren",
+    "confirmApprove": "Goedkeuren",
+    "confirmDecline": "Afwijzen",
+    "truncated": "Het antwoord is afgekapt op het tokenlimiet van het model.",
+    "verifyFailed": "Het antwoord moest na controle met je gegevens worden gecorrigeerd.",
     "generationError": "De assistent kon dit verzoek niet voltooien.",
     "generationErrorHint": "Als dit vaker gebeurt, heeft de AI-provider van de assistent aandacht nodig. Een beheerder vindt de oorzaak in het serverlogboek."
   },

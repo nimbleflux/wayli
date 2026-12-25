@@ -2282,6 +2282,11 @@
     "sources": "Fuentes",
     "addedToPlan": "{count} añadidos al plan",
     "addSomeFailed": "No se pudieron añadir {count}",
+    "confirmationTitle": "El asistente quiere ejecutar {tool}",
+    "confirmApprove": "Aprobar",
+    "confirmDecline": "Rechazar",
+    "truncated": "La respuesta se cortó en el límite de tokens del modelo.",
+    "verifyFailed": "La respuesta necesitó una corrección tras verificarla con tus datos.",
     "generationError": "El asistente no pudo completar esta solicitud.",
     "generationErrorHint": "Si esto sigue ocurriendo, el proveedor de IA del asistente necesita atención. Un administrador encuentra la causa en el registro del servidor."
   },

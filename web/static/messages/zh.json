@@ -2282,6 +2282,11 @@
     "sources": "来源",
     "addedToPlan": "已将 {count} 项添加到计划",
     "addSomeFailed": "有 {count} 项未能添加",
+    "confirmationTitle": "助手想要运行 {tool}",
+    "confirmApprove": "批准",
+    "confirmDecline": "拒绝",
+    "truncated": "回复在模型的 token 上限处被截断。",
+    "verifyFailed": "回复在与你的数据核对后进行了修正。",
     "generationError": "助手无法完成此请求。",
     "generationErrorHint": "如果此问题持续出现，需要检查助手的 AI 提供商。管理员可以在服务器日志中找到原因。"
   },

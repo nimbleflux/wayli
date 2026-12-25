@@ -218,6 +218,60 @@ class AssistantChatSessionTest {
     }
 
     @Test
+    fun `confirm sends an approve frame with the conversation id`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+
+        session.confirm(confirmationId = "c-1", approved = true)
+        runCurrent()
+
+        assertEquals(
+            """{"type":"confirm","conversation_id":"conv-1","confirmation_id":"c-1","approve":true}""",
+            h.transport.sent.last(),
+        )
+    }
+
+    @Test
+    fun `confirm decline sends approve false`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+
+        session.confirm(confirmationId = "c-1", approved = false)
+        runCurrent()
+
+        assertEquals(
+            """{"type":"confirm","conversation_id":"conv-1","confirmation_id":"c-1","approve":false}""",
+            h.transport.sent.last(),
+        )
+    }
+
+    @Test
+    fun `confirm without a connection or id is dropped`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        // Not opened yet: no socket.
+        session.confirm(confirmationId = "c-1", approved = true)
+
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+        // A null id (tolerant decode of a bare frame) must not produce a frame.
+        session.confirm(confirmationId = null, approved = true)
+        runCurrent()
+
+        assertEquals(1, h.transport.sent.size) // only start_chat
+    }
+
+    @Test
     fun `auth required triggers exactly one refresh and a resume reconnect`() = runTest {
         val h = Harness()
         val session = h.session(backgroundScope)
@@ -427,5 +481,61 @@ class AssistantChatSessionTest {
 
         assertTrue(events.isEmpty())
         assertEquals("conv-1", session.conversationId) // unchanged by the ignored frames
+    }
+
+    @Test
+    fun `content reset and confirmation required are forwarded`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        val events = mutableListOf<AssistantChatEvent>()
+        collectEvents(session, events)
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+        events.clear()
+
+        h.transport.serverSend(
+            """{"type":"confirmation_required","conversation_id":"conv-1","confirmation":{"confirmation_id":"c-9","tool_name":"invoke_rpc","reason":"Updates the trip"}}""",
+        )
+        h.transport.serverSend("""{"type":"content_reset","conversation_id":"conv-1"}""")
+        runCurrent()
+
+        assertEquals(
+            listOf<AssistantChatEvent>(
+                AssistantChatEvent.ConfirmationRequired(
+                    confirmationId = "c-9",
+                    toolName = "invoke_rpc",
+                    reason = "Updates the trip",
+                ),
+                AssistantChatEvent.ContentReset("conv-1"),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `done carries the verifier verdict and truncation`() = runTest {
+        val h = Harness()
+        val session = h.session(backgroundScope)
+        val events = mutableListOf<AssistantChatEvent>()
+        collectEvents(session, events)
+        session.open()
+        runCurrent()
+        h.transport.serverSend("""{"type":"chat_started","conversation_id":"conv-1"}""")
+        runCurrent()
+        events.clear()
+
+        h.transport.serverSend(
+            """{"type":"done","conversation_id":"conv-1","truncated":true,"verify":{"language_ok":true,"grounding_ok":false,"repaired":true}}""",
+        )
+        runCurrent()
+
+        val done = events.single() as AssistantChatEvent.Done
+        assertTrue(done.truncated)
+        assertEquals(
+            AssistantVerify(languageOk = true, groundingOk = false, repaired = true, issues = null),
+            done.verify,
+        )
     }
 }

@@ -35,6 +35,11 @@
  * 8 tool rounds is enough for any single specialist turn; Fluxbase caps the web
  * agent at 6 itself.
  * @fluxbase:max-iterations 8
+ * Plan proposals run through the synthesizer with the whole prompt in
+ * context; without a ceiling the JSON block could be cut mid-item by the
+ * provider default (4096) on long plans. 8192 covers a day-by-day proposal
+ * while bounding the cost of the per-specialist prompt re-send.
+ * @fluxbase:max-tokens 8192
  * @fluxbase:rate-limit 20/min
  * @fluxbase:daily-limit 200
  * @fluxbase:token-budget 100000/day

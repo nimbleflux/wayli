@@ -17,7 +17,7 @@ data class TrackingConfig(
     // ---- GPS sampling ----
     val mode: TrackingMode = TrackingMode.MOVE,
     val minIntervalSec: Long = 30,
-    val minDistanceM: Float = 50f,
+    val minDistanceM: Float = 20f,
     val accuracy: AccuracyProfile = AccuracyProfile.BALANCED,
     val stationaryPauseMin: Long = 5,
     val stationaryResumeRadiusM: Float = 100f,
@@ -59,7 +59,10 @@ class TrackingConfigStore(context: Context) {
     fun get(): TrackingConfig = TrackingConfig(
         mode = prefs.getString(KEY_MODE, null)?.let { runCatching { TrackingMode.valueOf(it) }.getOrNull() } ?: TrackingMode.MOVE,
         minIntervalSec = prefs.getLong(KEY_MIN_INTERVAL, 30),
-        minDistanceM = prefs.getFloat(KEY_MIN_DISTANCE, 50f),
+        // 20 m instead of 50 m: at 50 m the displacement filter starves the
+        // detector's speed-variation windows in town and on foot, and the
+        // transport-mode job leans on that signal.
+        minDistanceM = prefs.getFloat(KEY_MIN_DISTANCE, 20f),
         accuracy = prefs.getString(KEY_ACCURACY, null)?.let { runCatching { AccuracyProfile.valueOf(it) }.getOrNull() } ?: AccuracyProfile.BALANCED,
         stationaryPauseMin = prefs.getLong(KEY_STATIONARY_PAUSE, 5),
         stationaryResumeRadiusM = prefs.getFloat(KEY_STATIONARY_RESUME, 100f),
@@ -139,6 +142,15 @@ class TrackingConfigStore(context: Context) {
         get() = prefs.getString(KEY_LAST_ADDRESS, null)
         set(value) = prefs.edit { putString(KEY_LAST_ADDRESS, value) }
 
+    /**
+     * Consecutive times the tracking service could not promote itself to the
+     * foreground (Android 12+ while-in-use denial) since the last success.
+     * The resume worker stops retrying past 3; a successful start resets it.
+     */
+    var blockedStarts: Int
+        get() = prefs.getInt(KEY_BLOCKED_STARTS, 0)
+        set(value) = prefs.edit { putInt(KEY_BLOCKED_STARTS, value) }
+
     companion object {
         private const val KEY_MODE = "mode"
         private const val KEY_MIN_INTERVAL = "min_interval"
@@ -162,5 +174,6 @@ class TrackingConfigStore(context: Context) {
         private const val KEY_STATUS_NOTIFICATION = "status_notification"
         private const val KEY_SHOW_PLACE = "show_place_in_notification"
         private const val KEY_LAST_ADDRESS = "last_notification_address"
+        private const val KEY_BLOCKED_STARTS = "blocked_starts"
     }
 }

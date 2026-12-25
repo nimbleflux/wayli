@@ -263,6 +263,8 @@ fun TrackingSettingsScreen(
                 ) { viewModel.updateShowPlaceInNotification(it) }
             }
 
+            BatteryOptimizationCard(context)
+
             // Data & sync — is tracking data flowing, and where is it stuck?
             DataSyncCard(
                 diag = viewModel.diagnostics,
@@ -274,6 +276,43 @@ fun TrackingSettingsScreen(
             )
 
             Spacer(Modifier.height(io.github.nimbleflux.wayli.designsystem.rememberDockClearance()))
+        }
+    }
+}
+
+/**
+ * Battery optimization: aggressive OEM optimizers kill background location
+ * services outright, which reads as "tracking stopped". Not required — the
+ * resume worker repairs silent deaths — but exempting the app removes the
+ * most common cause. The state re-reads on every recomposition (returning
+ * from the system dialog recomposes).
+ */
+@Composable
+private fun BatteryOptimizationCard(context: android.content.Context) {
+    val powerManager = context.getSystemService(android.content.Context.POWER_SERVICE)
+        as? android.os.PowerManager
+    val ignoring = powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
+    WayliSectionCard(title = "Battery") {
+        DiagRow(
+            "Battery optimization",
+            if (ignoring) "Unrestricted" else "Optimizing",
+        )
+        if (!ignoring) {
+            androidx.compose.material3.Text(
+                "Allow unrestricted battery use so tracking survives aggressive optimizers.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    @android.annotation.SuppressLint("BatteryLife")
+                    val intent = android.content.Intent(
+                        android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        android.net.Uri.parse("package:${context.packageName}"),
+                    )
+                    runCatching { context.startActivity(intent) }
+                },
+            ) { Text("Request exemption") }
         }
     }
 }

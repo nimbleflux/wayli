@@ -41,8 +41,18 @@ class OwnTracksPayloadMapperTest {
         assertEquals("pixel", row["tid"]!!.jsonPrimitive.content)
         assertEquals(12.0, (row["alt"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble())
         assertEquals(8.0, (row["acc"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble())
-        assertEquals(3.5, (row["vel"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble())
+        // vel is km/h on the OwnTracks wire; the stored speed is m/s.
+        assertEquals(12.6, (row["vel"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble(), 0.001)
         assertEquals(88.0, (row["batt"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble())
+    }
+
+    @Test
+    fun `speed converts mps to kmh for vel`() {
+        val payload = OwnTracksPayloadMapper.toPayload(listOf(point(vel = 0f))).jsonObject
+        assertEquals(0.0, (payload["points"]!!.jsonArray[0].jsonObject["vel"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble())
+
+        val highway = OwnTracksPayloadMapper.toPayload(listOf(point(vel = 33f))).jsonObject
+        assertEquals(118.8, (highway["points"]!!.jsonArray[0].jsonObject["vel"] as kotlinx.serialization.json.JsonPrimitive).content.toDouble(), 0.001)
     }
 
     @Test

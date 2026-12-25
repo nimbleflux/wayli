@@ -28,7 +28,8 @@ object OwnTracksPayloadMapper {
         put("tid", deviceId)
         if (altitude != null) put("alt", altitude) else put("alt", JsonNull)
         if (accuracy != null) put("acc", accuracy) else put("acc", JsonNull)
-        if (speed != null) put("vel", speed) else put("vel", JsonNull)
+        // OwnTracks vel is km/h; the pipeline stores speed in m/s.
+        if (speed != null) put("vel", speed * 3.6f) else put("vel", JsonNull)
         if (heading != null) put("cog", ((heading % 360f) + 360f) % 360f) else put("cog", JsonNull)
         if (battery != null) put("batt", battery) else put("batt", JsonNull)
         // Activity-recognition hint (Wayli extension; ignored by real OwnTracks).

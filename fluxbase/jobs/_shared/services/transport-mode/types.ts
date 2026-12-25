@@ -40,17 +40,16 @@ export interface ModeFeatures {
  * threaded into the emission model. These give every point in a segment access
  * to whole-journey context that per-point features can't capture:
  *
- *  - `touchesStation`: true if ANY point in this movement segment was at a train
- *    station. Made segment-contagious (the whole moving segment leans train)
- *    rather than boosting only the single station point — this is what lets a
- *    station visit at the start/end anchor the whole train journey.
  *  - `meanIntervalSec`: mean inter-point interval for the segment. Empirically,
  *    car trips (phone navigation on) produce dense fixes while train trips
  *    (phone idle) produce sparse ones; this is a weak-but-free discriminator
  *    derived from the already-computed time_spent.
+ *
+ *  (The old `touchesStation` flag is gone: station anchoring moved to the
+ *  per-point `stationProximity` weight on ModeFeatures, which decays with
+ *  temporal distance instead of labelling the whole segment.)
  */
 export interface SegmentContext {
-	touchesStation: boolean;
 	meanIntervalSec: number;
 	/** Fraction [0,1] of geocoded points with water evidence (#220); 0 when none attempted. */
 	waterFraction: number;

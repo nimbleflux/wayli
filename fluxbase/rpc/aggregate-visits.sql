@@ -3,6 +3,7 @@
 -- @fluxbase:input { "metric": "text", "group_by": "text", "country?": "text", "city?": "text", "category?": "text", "date_range?": "text", "limit?": "integer" }
 -- @fluxbase:allowed-tables my_place_visits, country_name_aliases
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- ponytail: metric/group_by validated inline via CASE. Invalid → NULL group_value, no rows.
 -- Type casts on every $xxx IS NULL/IS NOT NULL so Postgres can infer param types

@@ -3,6 +3,7 @@
 -- @fluxbase:input {}
 -- @fluxbase:allowed-tables visited_countries
 -- @fluxbase:max-execution-time 5s
+-- @fluxbase:readonly
 
 SELECT
     country_code,

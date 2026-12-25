@@ -3,6 +3,7 @@
 -- @fluxbase:input { "limit?": "integer", "search?": "text" }
 -- @fluxbase:allowed-tables want_to_visit_places
 -- @fluxbase:max-execution-time 15s
+-- @fluxbase:readonly
 
 SELECT
     id,

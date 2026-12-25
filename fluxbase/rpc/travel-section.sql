@@ -3,6 +3,7 @@
 -- @fluxbase:input { "recorded_at": "text" }
 -- @fluxbase:allowed-tables tracker_data
 -- @fluxbase:max-execution-time 10s
+-- @fluxbase:readonly
 
 -- A travel section is found by walking, one point at a time, away from the
 -- tapped point in both directions for as long as the next point is at most

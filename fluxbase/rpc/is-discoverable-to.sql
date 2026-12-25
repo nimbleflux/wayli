@@ -2,5 +2,6 @@
 -- @fluxbase:require-role authenticated
 -- @fluxbase:input { "target_user": "uuid" }
 -- @fluxbase:max-execution-time 5s
+-- @fluxbase:readonly
 
 SELECT is_discoverable_to($target_user::uuid) AS visible;

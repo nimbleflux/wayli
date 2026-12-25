@@ -3,6 +3,7 @@
 -- @fluxbase:input { "country?": "text", "city?": "text", "category?": "text", "amenity?": "text", "cuisine?": "text", "date_range?": "text", "limit?": "integer" }
 -- @fluxbase:allowed-tables my_place_visits, country_name_aliases
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- ponytail: type casts on every $xxx IS NULL/IS NOT NULL — Postgres can't
 -- infer the type from a NULL comparison alone, so without ::text etc. we

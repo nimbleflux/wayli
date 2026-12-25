@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import io.github.nimbleflux.wayli.assistant.AssistantChatEvent
+import io.github.nimbleflux.wayli.assistant.AssistantConfirmationSummary
 import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
 import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
 import io.github.nimbleflux.wayli.designsystem.MarkdownText
@@ -298,14 +299,24 @@ private fun ConfirmationCard(
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         Text(
-            text = request.toolName?.let { "Assistant wants to run $it" }
-                ?: "Assistant wants to run an action",
+            // Says what the call will do — for a plan proposal, which trip and
+            // which items — read from the arguments the model wrote, rather
+            // than naming a tool the user cannot evaluate.
+            text = AssistantConfirmationSummary.headline(request.toolName, request.toolArgsRaw),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onTertiaryContainer,
         )
         request.reason?.let { reason ->
             Text(
                 text = reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        AssistantConfirmationSummary.lines(request.toolName, request.toolArgsRaw).forEach { line ->
+            Text(
+                text = "• $line",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onTertiaryContainer,
                 modifier = Modifier.padding(top = 2.dp),

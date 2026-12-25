@@ -29,6 +29,10 @@
 		type TurnVerify,
 		type ConfirmationRequest
 	} from '$lib/services/chat.service';
+	import {
+		confirmationItemLine,
+		summarizeConfirmation
+	} from '$lib/services/assistant-confirmation';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { linkedSites } from '$lib/utils/sources';
 	import {
@@ -83,6 +87,11 @@
 	// A proposed write awaiting the user's answer (2026.12.4+). Cleared on
 	// done/error/cancel so a stale question can never be answered late.
 	let pendingConfirmation = $state<ConfirmationRequest | null>(null);
+	// What the pending call will concretely do — for a plan proposal, the
+	// items about to be saved — read from the arguments the model wrote.
+	let confirmationSummary = $derived(
+		summarizeConfirmation(pendingConfirmation?.tool_name, pendingConfirmation?.tool_args)
+	);
 	let isConnecting = $state(false);
 	let connectionError = $state<string | null>(null);
 	// Phase 3: live per-user daily quota (seeded on connect, refreshed onDone).
@@ -1917,12 +1926,23 @@
 		{#if pendingConfirmation}
 			<div class="border-border mx-3 mb-2 rounded-lg border bg-amber-500/10 p-3 text-sm">
 				<p class="font-medium">
-					{t('ai.confirmationTitle', {
-						tool: pendingConfirmation.tool_name ?? 'invoke_rpc'
-					})}
+					{#if confirmationSummary}
+						{t(confirmationSummary.key, confirmationSummary.params)}
+					{:else}
+						{t('ai.confirmationTitle', {
+							tool: pendingConfirmation.tool_name ?? 'invoke_rpc'
+						})}
+					{/if}
 				</p>
 				{#if pendingConfirmation.reason}
 					<p class="text-muted-foreground mt-1 text-xs">{pendingConfirmation.reason}</p>
+				{/if}
+				{#if confirmationSummary && confirmationSummary.items.length > 0}
+					<ul class="text-muted-foreground mt-2 list-inside list-disc space-y-0.5 text-xs">
+						{#each confirmationSummary.items as item, idx (idx)}
+							<li>{confirmationItemLine(item, t)}</li>
+						{/each}
+					</ul>
 				{/if}
 				<div class="mt-2 flex gap-2">
 					<button

@@ -4,7 +4,8 @@ Privacy-first location tracking and trip analysis application. SvelteKit fronten
 
 ## Tech Stack
 
-- **Frontend**: SvelteKit 2.70, Svelte 5, TypeScript ~6 (strict), Tailwind CSS 4, Vite 8
+- **Web frontend**: SvelteKit 2.70, Svelte 5, TypeScript ~6 (strict), Tailwind CSS 4, Vite 8
+- **Android app**: Kotlin, Jetpack Compose, Hilt, Gradle (modules: `app`, `data`, `core`, `gps-engine`, `sensors`)
 - **Backend**: Fluxbase SDK, PostgreSQL with pgvector
 - **Testing**: Vitest, Testing Library
 - **Mapping**: Leaflet with MarkerCluster
@@ -20,9 +21,9 @@ web/                      # Main SvelteKit application
 │   │   ├── architecture/  # Architecture documentation
 │   │   ├── components/    # Reusable Svelte components
 │   │   ├── core/          # Configuration docs (see core/config/README.md)
-│   │   ├── i18n/          # Internationalization
-│   │   ├── rules/         # Trip/transport detection rules
+│   │   ├── i18n/          # Internationalization (en.json is the source; parity tests enforce the rest)
 │   │   ├── schemas/       # Zod validation schemas
+│   │   ├── services/transport-mode/  # Detector (mirror of the Deno job tree)
 │   │   ├── services/      # Business logic (trips, profile, statistics, etc.)
 │   │   ├── stores/        # Svelte reactive stores
 │   │   ├── types/         # TypeScript type definitions
@@ -32,14 +33,18 @@ web/                      # Main SvelteKit application
 │   │   └── auth/          # Auth routes (signin, signup, 2FA)
 │   └── shared/            # Shared config, environment, and types
 ├── tests/                 # Unit, integration, e2e tests
-fluxbase/
-├── chatbots/              # Chatbot definitions
-├── functions/             # Edge functions (8: health, wayli-points, owntracks-points, etc.)
-├── jobs/                  # Background jobs (Deno): import, geocoding, trip detection
-└── rpc/                   # Remote procedure calls (incl. ensure-user-profile)
+android/                   # Kotlin Android app (Compose); see android/README.md
+fluxbase/                  # Fluxbase resource tree, synced via `bun run sync:all`
+├── chatbots/              # Chatbot definitions (annotations + prompt template)
+├── functions/             # Edge functions (Deno): discover-places, ingest points, immich, link-preview, …
+├── jobs/                  # Background jobs (Deno): import, geocoding, transport-mode detection
+├── rpc/                   # Remote procedure calls (SQL, annotated)
+└── schema/                # Declarative DB schema (public.sql is the single source of truth)
 deploy/                    # Docker Compose configs
 charts/                    # Helm charts for Kubernetes
 ```
+
+The Fluxbase **server** lives in its own repository (`nimbleflux/fluxbase`); this tree holds only the resources that get synced onto it.
 
 ## Commands (run from /web)
 
@@ -85,10 +90,12 @@ bun install           # Restore dependencies from bun.lock
 
 ### Testing
 
-- Test files: `*.test.ts` or `*.spec.ts`
+- Web test files: `*.test.ts` or `*.spec.ts`, run with `bun run test` (Vitest)
 - Co-locate component tests in `tests/components/`
 - Use Testing Library for component tests
 - Goal: 85%+ coverage (advisory — CI runs coverage report-only)
+- Deno jobs/functions tests run via `deno task test` under `fluxbase/` (CI uses `--no-check`)
+- Android: `./gradlew testDebugUnitTest` from `android/` (kotlin.test; the transport fake is the seam, no MockK)
 
 ## Key Files
 
@@ -97,21 +104,23 @@ bun install           # Restore dependencies from bun.lock
 - `web/src/lib/environment.ts`, `web/src/shared/environment.ts`, `web/src/shared/config/environment.ts` - Environment configuration
 - `web/src/routes/(user)/dashboard/` - Main user dashboard
 - `web/src/lib/services/trips.service.ts` - Core trip service
-- `web/src/lib/rules/` - Trip detection algorithms
+- `web/src/lib/services/transport-mode/` - Detector mirror (the Deno job tree under `fluxbase/jobs/_shared/services/transport-mode/` is the source of truth; keep both in sync when changing detection)
 
 ## Architecture Notes
 
 - **Service pattern**: Business logic in services, not components
 - **RLS**: Row-level security handles authorization for data access; role assignment is server-side only — the `user_roles` INSERT clamp plus the `ensure_user_profile` / `request_user_profile` RPCs (fluxbase/schema/public.sql, fluxbase/rpc/ensure-user-profile.sql) bootstrap the first user as admin; clients cannot send `id` or `role`
-- **Edge functions**: 8 functions (discover-places, export-kb-tables, health, link-preview, owntracks-points, snap-track, trips-suggest-image, wayli-points) — prefer client SDK with RLS where possible
+- **Edge functions**: discover-places, wayli-points, owntracks-points, snap-track, trips-suggest-image, link-preview, immich-search/-test/-thumb, admin-users, delete-account — prefer client SDK with RLS where possible
 - **Jobs**: Deno-based background jobs on the Fluxbase platform (geocoding, import, trip detection)
 - **No MCP tools or boot-time KB exports**: `fluxbase/mcp-tools/` was migrated to RPCs + the discover-places function; `bun run sync:mcp` remains as an opt-in legacy script (points at the removed dir) and is NOT part of `sync:all`. Boot-time KB table exports were removed from startup (the `wayli-pois` KB itself is still ensured by `sync:kb`, and its documents are per-user via `metadata.user_id`).
 
-## Migration Conventions
+## Schema Conventions
 
-- **Views must be DROP'd before CREATE**: `CREATE OR REPLACE VIEW` fails with SQLSTATE 42P16 when the new column list differs from the existing view. Always use `DROP VIEW IF EXISTS` followed by `CREATE VIEW` in migration up files. This is a PostgreSQL limitation, not a Fluxbase issue.
-- **Order matters**: Views that depend on tables or other views must be created after their dependencies. Dropping in the correct order matters too.
-- **`share_token` column**: was removed in migration 076. Do not reference it.
+- **Declarative schema**: `fluxbase/schema/public.sql` is the single source of truth (no migration files). Edit it; `fluxbase schema sync` computes the diff. See `fluxbase/schema/README.md`.
+- **Destructive changes** (DROP) are blocked by default at sync — review carefully.
+- **`share_token` column**: removed; do not reference it.
+- **RPCs** (`fluxbase/rpc/*.sql`) carry `@fluxbase:*` annotations (require-role, input, allowed-tables, readonly…) parsed by the Fluxbase server. SELECT-only procedures should declare `-- @fluxbase:readonly` so the assistant's confirm-actions gate skips them; writers must not.
+- **Transport-mode detection** exists twice on purpose: `fluxbase/jobs/…` (server-side decode) and `web/src/lib/services/transport-mode/` (browser mirror). Change both together; `DETECTOR_VERSION` in `run-helpers.ts` gates full re-decodes.
 
 ## Agent skills
 

@@ -2062,6 +2062,7 @@
     "tripApproved": "Viagem aprovada",
     "tripCreated": "Viagem criada",
     "tripCreatedWithPlan": "Viagem criada com {count} itens de itinerário",
+    "tripCreatedPlanFailed": "Viagem criada, mas o itinerário não foi guardado. Peça-o novamente na página do plano.",
     "tripDeleted": "Viagem excluída",
     "tripTitlePlaceholder": "Título da viagem",
     "tripUpdated": "Viagem atualizada",

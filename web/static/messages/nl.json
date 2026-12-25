@@ -2062,6 +2062,7 @@
     "tripApproved": "Reis goedgekeurd",
     "tripCreated": "Reis gemaakt",
     "tripCreatedWithPlan": "Reis aangemaakt met {count} itinerary-items",
+    "tripCreatedPlanFailed": "Reis aangemaakt, maar het itinerary kon niet worden opgeslagen. Vraag het opnieuw op de planpagina.",
     "tripDeleted": "Reis verwijderd",
     "tripTitlePlaceholder": "Titel van de reis",
     "tripUpdated": "Reis bijgewerkt",

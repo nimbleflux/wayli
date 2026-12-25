@@ -1,0 +1,183 @@
+{
+  "_comment": "Routing intent for the wayli-assistant chatbot, mirrored from the @fluxbase:page-contexts block in fluxbase/chatbots/wayli-assistant.ts. Page profiles are the chatbot's own (kb only on default/plan). Run against Fluxbase's routing harness with FLUXBASE_EVAL_CORPUS pointing at this file; FLUXBASE_EVAL_LIVE=1 with a real provider measures whether the model routes well, deterministic mode measures the plumbing. Add a case whenever a routing mistake is found.",
+  "page_profiles": [
+    { "page": "default", "agents": ["sql", "kb", "action", "chat", "web"] },
+    { "page": "plan", "agents": ["sql", "kb", "action", "chat", "web"] },
+    { "page": "want-to-visit", "agents": ["sql", "action", "chat", "web"] },
+    { "page": "trips", "agents": ["sql", "action", "chat", "web"] },
+    { "page": "statistics", "agents": ["sql", "action", "chat", "web"] }
+  ],
+  "cases": [
+    {
+      "id": "default-visit-count",
+      "message": "How many restaurants did I visit last year?",
+      "page_context": "default",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": ["web"],
+      "category": "data",
+      "notes": "A count over stored visits → sql.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "default-trip-recap",
+      "message": "Summarize my trip to Lisbon",
+      "page_context": "default",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": ["web"],
+      "category": "data",
+      "notes": "Recap of stored trip data → sql (get-trip-summary).",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "default-feed-question",
+      "message": "What have other travelers published about Rome?",
+      "page_context": "default",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": ["web"],
+      "category": "data",
+      "notes": "Feed posts live in stored tables (search-feed-posts) → sql, not web.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "default-conceptual",
+      "message": "What's the best time of year to visit Kyoto?",
+      "page_context": "default",
+      "expected_route_includes": ["kb"],
+      "expected_route_excludes": [],
+      "category": "kb",
+      "notes": "General travel knowledge from the POI knowledge base → kb.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"kb\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":0}"
+    },
+    {
+      "id": "default-wishlist-add",
+      "message": "Add a café called Firmware to my wishlist",
+      "page_context": "default",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": ["web"],
+      "category": "action",
+      "notes": "The user asks to create something → action.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "default-opening-hours",
+      "message": "Is the Van Gogh Museum open right now?",
+      "page_context": "default",
+      "expected_route_includes": ["web"],
+      "expected_route_excludes": [],
+      "category": "web_search",
+      "notes": "Current state (\"right now\") → web.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"web\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "default-greeting",
+      "message": "Hey, what can you help me with?",
+      "page_context": "default",
+      "expected_route_includes": ["chat"],
+      "expected_route_excludes": ["sql"],
+      "category": "chat",
+      "notes": "Small talk → chat, no data lookup.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"chat\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":0}"
+    },
+    {
+      "id": "plan-add-item",
+      "message": "[TRIP CONTEXT] trip_id=11111111-1111-1111-1111-111111111111; trip_title=Lisbon 2027; start=2027-05-01; end=2027-05-05; num_days=5; primary_city=Lisbon; home_city=Berlin; user_language=en\nAdd a seafood restaurant near the Alfama for day 2.",
+      "page_context": "plan",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": [],
+      "category": "action",
+      "notes": "A plan change proposal → action (apply-trip-plan-changes once confirm-actions lands).",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "plan-edit-item",
+      "message": "[TRIP CONTEXT] trip_id=11111111-1111-1111-1111-111111111111; trip_title=Lisbon 2027; start=2027-05-01; end=2027-05-05; num_days=5; primary_city=Lisbon; home_city=Berlin; user_language=en\nMove the Tram 28 ride from day 1 to day 3 and make it at 09:00.",
+      "page_context": "plan",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": [],
+      "category": "action",
+      "notes": "Editing an existing plan item → action.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "plan-what-do-i-have",
+      "message": "[TRIP CONTEXT] trip_id=11111111-1111-1111-1111-111111111111; trip_title=Lisbon 2027; start=2027-05-01; end=2027-05-05; num_days=5; primary_city=Lisbon; home_city=Berlin; user_language=en\nWhat does my current plan look like for day 1?",
+      "page_context": "plan",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": [],
+      "category": "data",
+      "notes": "Reading the stored plan → sql (get-trip-plan).",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "plan-events-this-weekend",
+      "message": "[TRIP CONTEXT] trip_id=11111111-1111-1111-1111-111111111111; trip_title=Lisbon 2027; start=2027-05-01; end=2027-05-05; num_days=5; primary_city=Lisbon; home_city=Berlin; user_language=en\nAny events happening in Lisbon that weekend?",
+      "page_context": "plan",
+      "expected_route_includes": ["web"],
+      "expected_route_excludes": [],
+      "category": "web_search",
+      "notes": "Current events are only on the web → web.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"web\",\"action\"],\"requires_synthesis\":true,\"is_investigative\":true,\"min_tool_calls\":2}"
+    },
+    {
+      "id": "wishlist-remove",
+      "message": "Remove the Eiffel Tower from my wishlist",
+      "page_context": "want-to-visit",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": [],
+      "category": "action",
+      "notes": "A wishlist mutation proposal → action.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "wishlist-kb-dropped",
+      "message": "What is the Louvre and have I bookmarked anything like it?",
+      "page_context": "want-to-visit",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": ["kb"],
+      "category": "page_filter",
+      "notes": "kb is not allowed on the wishlist page — a conceptual ask here must route to sql/action only.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"kb\",\"sql\"],\"requires_synthesis\":true,\"is_investigative\":true,\"min_tool_calls\":1}",
+      "expected_dropped": ["kb"]
+    },
+    {
+      "id": "trips-create",
+      "message": "Create a trip called Alps Hiking for July next year",
+      "page_context": "trips",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": ["web"],
+      "category": "action",
+      "notes": "Trip composition → action.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "statistics-distance",
+      "message": "How far did I travel in 2026?",
+      "page_context": "statistics",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": ["web"],
+      "category": "data",
+      "notes": "A distance total from tracker_daily_activity → sql.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "statistics-top-places",
+      "message": "Where did I spend the most time this year?",
+      "page_context": "statistics",
+      "expected_route_includes": ["sql"],
+      "expected_route_excludes": [],
+      "category": "data",
+      "notes": "An aggregation over visits → sql (aggregate-visits).",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"sql\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
+    },
+    {
+      "id": "statistics-greeting",
+      "message": "Hi there!",
+      "page_context": "statistics",
+      "expected_route_includes": ["chat"],
+      "expected_route_excludes": ["sql"],
+      "category": "chat",
+      "notes": "Greeting → chat.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"chat\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":0}"
+    }
+  ]
+}

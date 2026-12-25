@@ -47,6 +47,10 @@
  * apply-trip-plan-changes (one question per whole proposal), wishlist,
  * detected-trip decisions — which is the point.
  * @fluxbase:confirm-actions true
+ * A plan proposal is a long read: the default two-minute answer window
+ * would drop an approval that arrives while the user is still reading the
+ * items (Fluxbase >= 2026.12.7; older servers ignore this line).
+ * @fluxbase:confirmation-timeout 10m
  * @fluxbase:rate-limit 20/min
  * @fluxbase:daily-limit 200
  * @fluxbase:token-budget 100000/day

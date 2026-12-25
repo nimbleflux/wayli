@@ -1108,13 +1108,19 @@
 				return;
 			}
 			if (item.action === 'create') {
-				const { data, error } = await fluxbase.rpc.invoke('create-trip', {
-					title: item.title,
-					start_date: item.start_date,
-					end_date: item.end_date || item.start_date,
-					description: item.description || null,
-					primary_city: item.primary_city || null
-				});
+				// create-trip is synced into the 'wayli' namespace — invoking
+				// without it would POST to /rpc/default/create-trip and 404.
+				const { data, error } = await fluxbase.rpc.invoke(
+					'create-trip',
+					{
+						title: item.title,
+						start_date: item.start_date,
+						end_date: item.end_date || item.start_date,
+						description: item.description || null,
+						primary_city: item.primary_city || null
+					},
+					{ namespace: 'wayli' }
+				);
 				if (error) throw error;
 				await loadTrips();
 				toast.success(t('travel.tripCreated'));

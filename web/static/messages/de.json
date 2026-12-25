@@ -2061,6 +2061,7 @@
     "trip": "Reise",
     "tripApproved": "Reise genehmigt",
     "tripCreated": "Reise erstellt",
+    "tripCreatedWithPlan": "Trip mit {count} Programmpunkten erstellt",
     "tripDeleted": "Reise gelöscht",
     "tripTitlePlaceholder": "Titel der Reise",
     "tripUpdated": "Reise aktualisiert",

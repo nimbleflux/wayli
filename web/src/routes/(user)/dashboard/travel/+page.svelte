@@ -1122,8 +1122,54 @@
 					{ namespace: 'wayli' }
 				);
 				if (error) throw error;
+				// rpc.invoke row shapes vary (row / [row] / {result}); unwrap.
+				const raw = data as any;
+				const trip = Array.isArray(raw) ? raw[0] : (raw?.result ?? raw);
+				const tripId = trip?.id as string | undefined;
+
+				// The chip can carry the itinerary (plan_items): save it into
+				// the new trip in the same accept, then open the plan page so
+				// the trip never starts life as an empty shell. A failure here
+				// keeps the trip — the itinerary is recoverable on the plan page.
+				let planCount = 0;
+				if (tripId && item.plan_items?.length) {
+					try {
+						const changes = item.plan_items.map((pi) => ({
+							op: 'add',
+							title: pi.title,
+							day_number: pi.day,
+							type: pi.type,
+							start_time: pi.time ?? null,
+							end_time: pi.end_time ?? null,
+							address: pi.address ?? null,
+							end_address: pi.end_address ?? null,
+							description: pi.description ?? null,
+							cost_estimate: pi.cost ?? null,
+							currency: pi.currency ?? null
+						}));
+						const { error: planError } = await fluxbase.rpc.invoke(
+							'apply-trip-plan-changes',
+							{ trip_id: tripId, changes: JSON.stringify(changes) },
+							{ namespace: 'wayli' }
+						);
+						if (planError) throw planError;
+						planCount = changes.length;
+					} catch (planErr) {
+						console.error('AI trip itinerary failed:', planErr);
+					}
+				}
+
 				await loadTrips();
-				toast.success(t('travel.tripCreated'));
+				toast.success(
+					planCount > 0
+						? t('travel.tripCreatedWithPlan', { count: planCount })
+						: t('travel.tripCreated')
+				);
+				if (tripId) {
+					// Eager follow-through: the plan page is where the itinerary
+					// lives; land there instead of leaving the user to find it.
+					goto(`/dashboard/travel/${tripId}/plan`);
+				}
 				return;
 			}
 			if (item.action === 'update' && item.item_id) {

@@ -2061,6 +2061,7 @@
     "trip": "Viagem",
     "tripApproved": "Viagem aprovada",
     "tripCreated": "Viagem criada",
+    "tripCreatedWithPlan": "Viagem criada com {count} itens de itinerário",
     "tripDeleted": "Viagem excluída",
     "tripTitlePlaceholder": "Título da viagem",
     "tripUpdated": "Viagem atualizada",

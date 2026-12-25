@@ -2061,6 +2061,7 @@
     "trip": "旅行",
     "tripApproved": "旅行获批",
     "tripCreated": "行程已创建",
+    "tripCreatedWithPlan": "已创建行程，含 {count} 个日程项目",
     "tripDeleted": "行程已删除",
     "tripTitlePlaceholder": "旅行标题",
     "tripUpdated": "行程已更新",

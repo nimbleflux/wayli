@@ -3025,6 +3025,142 @@ $$;
 COMMENT ON FUNCTION get_public_trip_track(uuid) IS 'Returns the GPS track for a trip, with points inside the owner''s privacy zones (home + trip exclusions) clipped out. Gated by can_see_gps(trip_uuid) (owner, or gps_visible_to permits the caller) OR trips.visibility = ''public'' — public trips always serve their privacy-clipped track. SECURITY DEFINER — bypasses tracker_data RLS, which has no anon/public SELECT policy.';
 
 --
+-- Name: apply_trip_plan_changes(uuid, jsonb); Type: FUNCTION; Schema: -; Owner: -
+--
+
+CREATE OR REPLACE FUNCTION apply_trip_plan_changes(
+    p_trip_id uuid,
+    p_changes jsonb
+)
+RETURNS TABLE(change_index integer, op text, item_id uuid, status text)
+LANGUAGE plpgsql
+VOLATILE
+SET search_path = public
+AS $$
+DECLARE
+    v_caller uuid := auth.uid();
+    v_change jsonb;
+    v_op text;
+    v_item_id uuid;
+    v_status text;
+BEGIN
+    -- Invoker rights: RLS on trips/trip_plan_items applies on top of the
+    -- explicit checks below, so ownership is enforced twice over.
+    IF v_caller IS NULL THEN
+        RAISE EXCEPTION 'authentication required';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM trips WHERE id = p_trip_id AND user_id = v_caller) THEN
+        RAISE EXCEPTION 'trip % not found for caller', p_trip_id;
+    END IF;
+
+    IF p_changes IS NULL OR jsonb_typeof(p_changes) <> 'array' THEN
+        RAISE EXCEPTION 'changes must be a JSON array';
+    END IF;
+    IF jsonb_array_length(p_changes) = 0 THEN
+        RAISE EXCEPTION 'changes must not be empty';
+    END IF;
+    IF jsonb_array_length(p_changes) > 50 THEN
+        RAISE EXCEPTION 'too many changes in one batch (max 50)';
+    END IF;
+
+    FOR v_idx IN 0 .. jsonb_array_length(p_changes) - 1 LOOP
+        v_change := p_changes -> v_idx;
+        v_op := v_change ->> 'op';
+        v_item_id := NULL;
+        v_status := NULL;
+
+        IF v_op NOT IN ('add', 'update', 'delete') THEN
+            RAISE EXCEPTION 'change %: op must be add, update or delete (got %)', v_idx, COALESCE(v_op, 'null');
+        END IF;
+
+        IF v_op IN ('update', 'delete') THEN
+            v_item_id := (v_change ->> 'item_id')::uuid;
+            IF v_item_id IS NULL THEN
+                RAISE EXCEPTION 'change %: % requires item_id', v_idx, v_op;
+            END IF;
+            IF NOT EXISTS (
+                SELECT 1 FROM trip_plan_items
+                WHERE id = v_item_id AND trip_id = p_trip_id AND user_id = v_caller
+            ) THEN
+                RAISE EXCEPTION 'change %: plan item % not found in this trip', v_idx, v_item_id;
+            END IF;
+        END IF;
+
+        IF v_op = 'add' THEN
+            IF COALESCE(v_change ->> 'title', '') = '' THEN
+                RAISE EXCEPTION 'change %: add requires a title', v_idx;
+            END IF;
+            IF v_change -> 'lat' IS NOT NULL AND (
+                (v_change ->> 'lat')::double precision NOT BETWEEN -90 AND 90
+            ) THEN
+                RAISE EXCEPTION 'change %: lat out of range', v_idx;
+            END IF;
+            IF v_change -> 'lng' IS NOT NULL AND (
+                (v_change ->> 'lng')::double precision NOT BETWEEN -180 AND 180
+            ) THEN
+                RAISE EXCEPTION 'change %: lng out of range', v_idx;
+            END IF;
+
+            INSERT INTO trip_plan_items (
+                trip_id, user_id, day_number, sort_order, title, description,
+                type, start_time, end_time, address, cost_estimate, currency,
+                booking_url, location_lat, location_lng, created_by
+            ) VALUES (
+                p_trip_id,
+                v_caller,
+                COALESCE((v_change ->> 'day_number')::integer, 1),
+                COALESCE(
+                    (v_change ->> 'sort_order')::integer,
+                    (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM trip_plan_items
+                     WHERE trip_id = p_trip_id AND user_id = v_caller
+                       AND day_number = COALESCE((v_change ->> 'day_number')::integer, 1))
+                ),
+                (v_change ->> 'title'),
+                NULLIF(v_change ->> 'description', ''),
+                COALESCE(NULLIF(v_change ->> 'type', ''), 'activity'),
+                NULLIF(v_change ->> 'start_time', ''),
+                NULLIF(v_change ->> 'end_time', ''),
+                NULLIF(v_change ->> 'address', ''),
+                (v_change ->> 'cost_estimate')::numeric,
+                COALESCE(NULLIF(v_change ->> 'currency', ''), 'EUR'),
+                NULLIF(v_change ->> 'booking_url', ''),
+                (v_change ->> 'lat')::double precision,
+                (v_change ->> 'lng')::double precision,
+                v_caller
+            ) RETURNING id INTO v_item_id;
+            v_status := 'added';
+        ELSIF v_op = 'update' THEN
+            UPDATE trip_plan_items SET
+                title = COALESCE(NULLIF(v_change ->> 'title', ''), title),
+                day_number = COALESCE((v_change ->> 'day_number')::integer, day_number),
+                sort_order = COALESCE((v_change ->> 'sort_order')::integer, sort_order),
+                description = COALESCE(NULLIF(v_change ->> 'description', ''), description),
+                type = COALESCE(NULLIF(v_change ->> 'type', ''), type),
+                start_time = COALESCE(NULLIF(v_change ->> 'start_time', ''), start_time),
+                end_time = COALESCE(NULLIF(v_change ->> 'end_time', ''), end_time),
+                address = COALESCE(NULLIF(v_change ->> 'address', ''), address),
+                cost_estimate = COALESCE((v_change ->> 'cost_estimate')::numeric, cost_estimate),
+                currency = COALESCE(NULLIF(v_change ->> 'currency', ''), currency),
+                booking_url = COALESCE(NULLIF(v_change ->> 'booking_url', ''), booking_url),
+                location_lat = COALESCE((v_change ->> 'lat')::double precision, location_lat),
+                location_lng = COALESCE((v_change ->> 'lng')::double precision, location_lng),
+                updated_at = now()
+            WHERE id = v_item_id;
+            v_status := 'updated';
+        ELSE
+            DELETE FROM trip_plan_items WHERE id = v_item_id;
+            v_status := 'deleted';
+        END IF;
+
+        RETURN QUERY SELECT v_idx, v_op, v_item_id, v_status;
+    END LOOP;
+END;
+$$;
+
+COMMENT ON FUNCTION apply_trip_plan_changes(uuid, jsonb) IS 'Applies a batch of trip-plan changes (add/update/delete) for one caller-owned trip in a single all-or-nothing transaction. Invoker rights: RLS applies; the trip must belong to auth.uid(). Returns one row per change with its resulting item id. Used by the assistant''s apply-trip-plan-changes RPC so one user confirmation covers a whole proposed plan.';
+
+--
 -- Name: get_public_activity_track(uuid); Type: FUNCTION; Schema: -; Owner: -
 --
 

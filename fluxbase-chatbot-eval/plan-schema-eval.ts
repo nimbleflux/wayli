@@ -161,14 +161,17 @@ const INVOKE_RPC_TOOL = {
     parameters: {
       type: 'object',
       properties: {
-        procedure: { type: 'string' },
+        // The server's InvokeRPCTool input schema, verbatim in shape
+        // (internal/mcp/tools/invoke.go): { name, namespace?, params }.
+        name: { type: 'string', description: 'The name of the RPC procedure to invoke' },
+        namespace: { type: 'string', description: 'Optional namespace for the procedure' },
         params: {
           type: 'object',
           description:
-            'Procedure parameters. For apply-trip-plan-changes: { trip_id, changes } — changes is a JSON ARRAY (as a string) of operations.'
+            'Parameters to pass to the procedure. For apply-trip-plan-changes: { trip_id, changes } — changes is a JSON ARRAY (as a string) of operations.'
         }
       },
-      required: ['procedure', 'params']
+      required: ['name']
     }
   }
 };
@@ -214,7 +217,7 @@ for (const c of cases) {
     continue;
   }
   const problems: string[] = [];
-  if (args.procedure !== 'apply-trip-plan-changes') problems.push(`procedure=${args.procedure}`);
+  if (args.name !== 'apply-trip-plan-changes') problems.push(`name=${args.name}`);
   const { changes, failures } = validateChanges(args.params?.changes);
   problems.push(...failures);
   if (changes) {

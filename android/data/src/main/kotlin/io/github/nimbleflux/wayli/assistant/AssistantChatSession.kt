@@ -40,6 +40,8 @@ sealed interface AssistantChatEvent {
         val confirmationId: String?,
         val toolName: String?,
         val reason: String?,
+        /** The call's arguments as the model wrote them (compact JSON), from Fluxbase 2026.12.7. */
+        val toolArgsRaw: String? = null,
     ) : AssistantChatEvent
 
     /**
@@ -300,6 +302,7 @@ class AssistantChatSession(
                 _events.emit(
                     AssistantChatEvent.ConfirmationRequired(
                         event.confirmationId, event.toolName, event.reason,
+                        toolArgsRaw = event.toolArgsRaw,
                     ),
                 )
             is AssistantServerEvent.Done ->

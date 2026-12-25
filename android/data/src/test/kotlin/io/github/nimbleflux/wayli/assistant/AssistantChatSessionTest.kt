@@ -496,7 +496,7 @@ class AssistantChatSessionTest {
         events.clear()
 
         h.transport.serverSend(
-            """{"type":"confirmation_required","conversation_id":"conv-1","confirmation":{"confirmation_id":"c-9","tool_name":"invoke_rpc","reason":"Updates the trip"}}""",
+            """{"type":"confirmation_required","conversation_id":"conv-1","confirmation":{"confirmation_id":"c-9","tool_name":"invoke_rpc","reason":"Updates the trip","tool_args":{"name":"create-trip","params":{"title":"Paris"}}}}""",
         )
         h.transport.serverSend("""{"type":"content_reset","conversation_id":"conv-1"}""")
         runCurrent()
@@ -507,6 +507,8 @@ class AssistantChatSessionTest {
                     confirmationId = "c-9",
                     toolName = "invoke_rpc",
                     reason = "Updates the trip",
+                    // The card reads the proposal from these (Fluxbase 2026.12.7 sends them).
+                    toolArgsRaw = """{"name":"create-trip","params":{"title":"Paris"}}""",
                 ),
                 AssistantChatEvent.ContentReset("conv-1"),
             ),

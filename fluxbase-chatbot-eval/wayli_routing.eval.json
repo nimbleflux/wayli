@@ -1,11 +1,26 @@
 {
   "_comment": "Routing intent for the wayli-assistant chatbot, mirrored from the @fluxbase:page-contexts block in fluxbase/chatbots/wayli-assistant.ts. Page profiles are the chatbot's own (kb only on default/plan). Run against Fluxbase's routing harness with FLUXBASE_EVAL_CORPUS pointing at this file; FLUXBASE_EVAL_LIVE=1 with a real provider measures whether the model routes well, deterministic mode measures the plumbing. Add a case whenever a routing mistake is found.",
   "page_profiles": [
-    { "page": "default", "agents": ["sql", "kb", "action", "chat", "web"] },
-    { "page": "plan", "agents": ["sql", "kb", "action", "chat", "web"] },
-    { "page": "want-to-visit", "agents": ["sql", "action", "chat", "web"] },
-    { "page": "trips", "agents": ["sql", "action", "chat", "web"] },
-    { "page": "statistics", "agents": ["sql", "action", "chat", "web"] }
+    {
+      "page": "default",
+      "agents": ["sql", "kb", "action", "chat", "web"]
+    },
+    {
+      "page": "plan",
+      "agents": ["sql", "kb", "action", "chat", "web"]
+    },
+    {
+      "page": "want-to-visit",
+      "agents": ["sql", "action", "chat", "web"]
+    },
+    {
+      "page": "trips",
+      "agents": ["sql", "action", "chat", "web"]
+    },
+    {
+      "page": "statistics",
+      "agents": ["sql", "action", "chat", "web"]
+    }
   ],
   "cases": [
     {
@@ -178,6 +193,16 @@
       "category": "chat",
       "notes": "Greeting → chat.",
       "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"chat\"],\"requires_synthesis\":false,\"is_investigative\":false,\"min_tool_calls\":0}"
+    },
+    {
+      "id": "default-plan-save-from-any-page",
+      "message": "Save that itinerary to my Food weekend in Paris trip.",
+      "page_context": "default",
+      "expected_route_includes": ["action"],
+      "expected_route_excludes": [],
+      "category": "action",
+      "notes": "Plan work no longer requires the plan page (rule 15): the action agent resolves the trip via the read-only get-trip-summary RPC and applies changes. Must route to action, not chat, and must not refuse.",
+      "deterministic_plan": "{\"user_language\":\"English\",\"route\":[\"action\"],\"requires_synthesis\":false,\"is_investigative\":true,\"min_tool_calls\":1}"
     }
   ]
 }

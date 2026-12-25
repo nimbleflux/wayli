@@ -16,6 +16,10 @@
 	import { isValhallaBetaEnabled, loadValhallaBeta } from '$lib/stores/valhalla-beta.svelte';
 	import { ServiceAdapter } from '$lib/services/api/service-adapter';
 	import { getTripsService } from '$lib/services/service-layer-adapter';
+	import {
+		createTripFromSuggestion,
+		createdTripOutcome
+	} from '$lib/services/trip-suggestion.service';
 	import { aiDrawer, type PlanSuggestion } from '$lib/stores/ai-drawer';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { storageRefToUrl } from '$lib/utils/inline-media';
@@ -1108,67 +1112,22 @@
 				return;
 			}
 			if (item.action === 'create') {
-				// create-trip is synced into the 'wayli' namespace — invoking
-				// without it would POST to /rpc/default/create-trip and 404.
-				const { data, error } = await fluxbase.rpc.invoke(
-					'create-trip',
-					{
-						title: item.title,
-						start_date: item.start_date,
-						end_date: item.end_date || item.start_date,
-						description: item.description || null,
-						primary_city: item.primary_city || null
-					},
-					{ namespace: 'wayli' }
-				);
-				if (error) throw error;
-				// rpc.invoke row shapes vary (row / [row] / {result}); unwrap.
-				const raw = data as any;
-				const trip = Array.isArray(raw) ? raw[0] : (raw?.result ?? raw);
-				const tripId = trip?.id as string | undefined;
-
-				// The chip can carry the itinerary (plan_items): save it into
-				// the new trip in the same accept, then open the plan page so
-				// the trip never starts life as an empty shell. A failure here
-				// keeps the trip — the itinerary is recoverable on the plan page.
-				let planCount = 0;
-				if (tripId && item.plan_items?.length) {
-					try {
-						const changes = item.plan_items.map((pi) => ({
-							op: 'add',
-							title: pi.title,
-							day_number: pi.day,
-							type: pi.type,
-							start_time: pi.time ?? null,
-							end_time: pi.end_time ?? null,
-							address: pi.address ?? null,
-							end_address: pi.end_address ?? null,
-							description: pi.description ?? null,
-							cost_estimate: pi.cost ?? null,
-							currency: pi.currency ?? null
-						}));
-						const { error: planError } = await fluxbase.rpc.invoke(
-							'apply-trip-plan-changes',
-							{ trip_id: tripId, changes: JSON.stringify(changes) },
-							{ namespace: 'wayli' }
-						);
-						if (planError) throw planError;
-						planCount = changes.length;
-					} catch (planErr) {
-						console.error('AI trip itinerary failed:', planErr);
-					}
-				}
-
+				// One implementation for every page that accepts the trip chip:
+				// create the trip, then save the itinerary the chip carries.
+				const created = await createTripFromSuggestion(item);
 				await loadTrips();
-				toast.success(
-					planCount > 0
-						? t('travel.tripCreatedWithPlan', { count: planCount })
-						: t('travel.tripCreated')
-				);
-				if (tripId) {
-					// Eager follow-through: the plan page is where the itinerary
-					// lives; land there instead of leaving the user to find it.
-					goto(`/dashboard/travel/${tripId}/plan`);
+				const outcome = createdTripOutcome(created);
+				if (outcome.kind === 'warning') {
+					toast.warning(t(outcome.key));
+				} else {
+					toast.success(
+						t(outcome.key, outcome.count !== undefined ? { count: outcome.count } : undefined)
+					);
+				}
+				// Eager follow-through: the plan page is where the itinerary
+				// lives; land there instead of leaving the user to find it.
+				if (created.tripId) {
+					goto(`/dashboard/travel/${created.tripId}/plan`);
 				}
 				return;
 			}

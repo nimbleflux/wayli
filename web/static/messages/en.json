@@ -1954,6 +1954,7 @@
     "tripUpdated": "Trip updated",
     "tripCreated": "Trip created",
     "tripCreatedWithPlan": "Trip created with {count} itinerary items",
+    "tripCreatedPlanFailed": "Trip created, but its itinerary couldn't be saved. Ask for it again on the plan page.",
     "saveTripFailed": "Failed to save trip",
     "saveEntryFailed": "Failed to save entry",
     "confirmDeleteEntry": "Delete this entry?",

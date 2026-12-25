@@ -2062,6 +2062,7 @@
     "tripApproved": "Поездка одобрена",
     "tripCreated": "Поездка создана",
     "tripCreatedWithPlan": "Поездка создана с {count} пунктами маршрута",
+    "tripCreatedPlanFailed": "Поездка создана, но маршрут не удалось сохранить. Запросите его ещё раз на странице плана.",
     "tripDeleted": "Поездка удалена",
     "tripTitlePlaceholder": "Название поездки",
     "tripUpdated": "Поездка обновлена",

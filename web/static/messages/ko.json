@@ -2062,6 +2062,7 @@
     "tripApproved": "여행 승인됨",
     "tripCreated": "여행이 생성되었습니다.",
     "tripCreatedWithPlan": "여행과 일정 항목 {count}개가 생성되었습니다",
+    "tripCreatedPlanFailed": "여행은 생성되었지만 일정을 저장하지 못했습니다. 계획 페이지에서 다시 요청하세요.",
     "tripDeleted": "여행이 삭제되었습니다.",
     "tripTitlePlaceholder": "여행 제목",
     "tripUpdated": "여행이 업데이트되었습니다.",

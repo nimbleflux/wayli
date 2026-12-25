@@ -33,6 +33,11 @@
 		confirmationItemLine,
 		summarizeConfirmation
 	} from '$lib/services/assistant-confirmation';
+	import {
+		createTripFromSuggestion,
+		createdTripOutcome,
+		isTripCreateSuggestion
+	} from '$lib/services/trip-suggestion.service';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { linkedSites } from '$lib/utils/sources';
 	import {
@@ -887,8 +892,47 @@
 			return;
 		}
 		const handler = aiDrawer.getHandlerForSuggestion(sug);
-		if (!handler) return;
-		await handler(sug, opts);
+		if (handler) {
+			await handler(sug, opts);
+			return;
+		}
+		// No page handler: the trip-create chip still goes through, because
+		// creating a trip needs no page.
+		if (isTripCreateSuggestion(sug)) await acceptTripCreate(sug);
+	}
+
+	// Creating a trip from the assistant's chip, on any page. The trips page
+	// has its own handler (it also refreshes its list and handles update /
+	// approve / reject); everywhere else this is what makes the chip the
+	// assistant offers on every page actually work — without it the chip was
+	// parsed and then silently not rendered, leaving "accept the suggestion
+	// below" above nothing.
+	async function acceptTripCreate(sug: ParsedSuggestion) {
+		try {
+			const created = await createTripFromSuggestion(sug);
+			const outcome = createdTripOutcome(created);
+			const message = t(
+				outcome.key,
+				outcome.count !== undefined ? { count: outcome.count } : undefined
+			);
+			if (outcome.kind === 'warning') toast.warning(message);
+			else toast.success(message);
+			// The plan page is where the itinerary lives; land there.
+			if (created.tripId) await goto(`/dashboard/travel/${created.tripId}/plan`);
+		} catch (err) {
+			console.error('AI trip suggestion failed:', err);
+			toast.error(t('travel.saveTripFailed'));
+		}
+	}
+
+	// Whether a suggestion can be acted on here: a navigate chip, a target
+	// this page registered a handler for, or the page-independent trip-create.
+	function isAcceptableSuggestion(sug: ParsedSuggestion): boolean {
+		return (
+			sug.target === 'navigate' ||
+			aiDrawer.getHandlerForSuggestion(sug) !== undefined ||
+			isTripCreateSuggestion(sug)
+		);
 	}
 
 	// A chip that "Add all" can take: a new plan item, on a page that can add it.
@@ -1489,9 +1533,7 @@
 						</div>
 					{:else}
 						{@const rawSuggestions = turnSuggestions(msg)}
-						{@const suggestions = rawSuggestions.filter(
-							(s) => s.target === 'navigate' || aiDrawer.getHandlerForSuggestion(s) !== undefined
-						)}
+						{@const suggestions = rawSuggestions.filter(isAcceptableSuggestion)}
 						{@const displayContent = stripJsonBlocks(msg.content)}
 						{@const hasThoughts = (msg.thoughts?.length ?? 0) > 0}
 						<div class="flex justify-start">

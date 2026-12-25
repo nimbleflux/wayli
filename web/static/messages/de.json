@@ -2062,6 +2062,7 @@
     "tripApproved": "Reise genehmigt",
     "tripCreated": "Reise erstellt",
     "tripCreatedWithPlan": "Trip mit {count} Programmpunkten erstellt",
+    "tripCreatedPlanFailed": "Reise erstellt, aber das Itinerar konnte nicht gespeichert werden. Bitte auf der Planseite erneut anfordern.",
     "tripDeleted": "Reise gelöscht",
     "tripTitlePlaceholder": "Titel der Reise",
     "tripUpdated": "Reise aktualisiert",

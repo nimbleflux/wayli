@@ -2062,6 +2062,7 @@
     "tripApproved": "旅行が承認されました",
     "tripCreated": "旅行が作成されました",
     "tripCreatedWithPlan": "旅行と {count} 件の行程項目を作成しました",
+    "tripCreatedPlanFailed": "旅行は作成されましたが、行程を保存できませんでした。プランページでもう一度依頼してください。",
     "tripDeleted": "旅行が削除されました",
     "tripTitlePlaceholder": "旅行タイトル",
     "tripUpdated": "旅行を更新しました",

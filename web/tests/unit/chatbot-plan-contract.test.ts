@@ -18,7 +18,7 @@ const read = (rel: string) => readFileSync(resolve(repoRoot, rel), 'utf8');
 const chatbot = read('fluxbase/chatbots/wayli-assistant.ts');
 const schema = read('fluxbase/schema/public.sql');
 const drawerStore = read('web/src/lib/stores/ai-drawer.ts');
-const travelPage = read('web/src/routes/(user)/dashboard/travel/+page.svelte');
+const tripSuggestionService = read('web/src/lib/services/trip-suggestion.service.ts');
 
 function between(text: string, from: string, to: string): string {
 	const start = text.indexOf(from);
@@ -90,13 +90,16 @@ describe('trip chip contract: prompt ↔ client', () => {
 			.match(/"([a-z_]+)"/g)!
 			.map((quoted) => quoted.replace(/"/g, ''))
 	);
-	// What the client type accepts, and what its accept handler reads.
+	// What the client type accepts, and what the accept handler reads (the
+	// page-independent service every page's trip chip goes through).
 	const typeFields = new Set(
 		[...between(drawerStore, 'plan_items?: Array<{', '}>;').matchAll(/^\s*([a-z_]+)\??:/gm)].map(
 			(m) => m[1]
 		)
 	);
-	const handlerFields = new Set([...travelPage.matchAll(/\bpi\.([a-z_]+)\b/g)].map((m) => m[1]));
+	const handlerFields = new Set(
+		[...tripSuggestionService.matchAll(/\bpi\.([a-z_]+)\b/g)].map((m) => m[1])
+	);
 
 	it('every field the prompt offers the chip is one the client type accepts', () => {
 		expect([...promptFields]).not.toHaveLength(0);

@@ -3105,7 +3105,7 @@ BEGIN
             INSERT INTO trip_plan_items (
                 trip_id, user_id, day_number, sort_order, title, description,
                 type, start_time, end_time, address, cost_estimate, currency,
-                booking_url, location_lat, location_lng, created_by
+                booking_url, location_lat, location_lng, created_by, metadata
             ) VALUES (
                 p_trip_id,
                 v_caller,
@@ -3127,7 +3127,13 @@ BEGIN
                 NULLIF(v_change ->> 'booking_url', ''),
                 (v_change ->> 'lat')::double precision,
                 (v_change ->> 'lng')::double precision,
-                v_caller
+                v_caller,
+                -- end_address (transport destination) rides in metadata, the
+                -- same place the web planner's edit path keeps it.
+                CASE
+                    WHEN NULLIF(v_change ->> 'end_address', '') IS NULL THEN NULL
+                    ELSE jsonb_build_object('end_address', v_change ->> 'end_address')
+                END
             ) RETURNING id INTO v_item_id;
             v_status := 'added';
         ELSIF v_op = 'update' THEN
@@ -3145,6 +3151,11 @@ BEGIN
                 booking_url = COALESCE(NULLIF(v_change ->> 'booking_url', ''), booking_url),
                 location_lat = COALESCE((v_change ->> 'lat')::double precision, location_lat),
                 location_lng = COALESCE((v_change ->> 'lng')::double precision, location_lng),
+                metadata = CASE
+                    WHEN NULLIF(v_change ->> 'end_address', '') IS NULL THEN metadata
+                    ELSE COALESCE(metadata, '{}'::jsonb)
+                        || jsonb_build_object('end_address', v_change ->> 'end_address')
+                END,
                 updated_at = now()
             WHERE id = v_item_id;
             v_status := 'updated';

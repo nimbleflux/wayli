@@ -32,6 +32,13 @@ export const SPEED_CV_THRESHOLDS = {
 	CAR_LIKE: 0.25
 } as const;
 
+/**
+ * The inter-point interval the transition matrix is calibrated for (#260):
+ * a switching probability measured against it scales linearly in log space
+ * with the real gap, so persistence is per unit time rather than per point.
+ */
+export const TRANSITION_REF_SEC = 30;
+
 export const MODE_CONTINUITY_LIMITS = {
 	stationary: { maxSpeedDiff: 3 },
 	walking: { maxSpeedDiff: 5 },

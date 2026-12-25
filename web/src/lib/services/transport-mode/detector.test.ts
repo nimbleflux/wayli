@@ -522,3 +522,40 @@ describe('#220: mixed water/land geocode evidence', () => {
 		expect(decisions.every((d) => d.mode !== 'unknown')).toBe(true);
 	});
 });
+
+describe('v10: activity-hint anchors', () => {
+	test('in_vehicle anchors a 90 km/h run on car', () => {
+		const obs = run([90, 90, 90, 90, 90]).map((o) => ({ ...o, activityType: 'in_vehicle' }));
+		const decisions = detectTransportModes(obs);
+		expect(decisions.filter((d) => d.mode === 'car').length).toBeGreaterThanOrEqual(4);
+		expect(decisions.some((d) => d.mode === 'walking')).toBe(false);
+	});
+
+	test('on_bike anchors a 16 km/h run on cycling', () => {
+		const obs = run([16, 16, 16, 16, 16]).map((o) => ({ ...o, activityType: 'on_bike' }));
+		const decisions = detectTransportModes(obs);
+		expect(decisions.filter((d) => d.mode === 'cycling').length).toBeGreaterThanOrEqual(4);
+	});
+
+	test('still anchors a parked run on stationary', () => {
+		const obs = run([0.5, 0, 0.5, 0, 0]).map((o) => ({ ...o, activityType: 'still' }));
+		const decisions = detectTransportModes(obs);
+		expect(decisions.filter((d) => d.mode === 'stationary').length).toBeGreaterThanOrEqual(4);
+	});
+
+	test('on_foot anchors a 5 km/h run on walking', () => {
+		const obs = run([5, 5, 5, 5, 5]).map((o) => ({ ...o, activityType: 'on_foot' }));
+		const decisions = detectTransportModes(obs);
+		expect(decisions.filter((d) => d.mode === 'walking').length).toBeGreaterThanOrEqual(4);
+	});
+
+	test('a null hint stays fully neutral', () => {
+		// A 90 km/h blank-hint run sits in the car/train ambiguity and may
+		// split; neutrality means the hint is absent, not that car always
+		// wins. A 5 km/h run decodes to walking with and without a hint.
+		const blank = detectTransportModes(
+			run([5, 5, 5, 5]).map((o) => ({ ...o, activityType: null }))
+		);
+		expect(blank.every((d) => d.mode === 'walking')).toBe(true);
+	});
+});

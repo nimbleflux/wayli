@@ -19,8 +19,13 @@ const UPDATE_BATCH = 500;
  * stored version makes the next run re-decode the full MAX_FIRST_RUN_HOURS
  * window (3 years) once, then stamps the new version. Manual overrides
  * (transport_mode_manual = true) are never overwritten.
+ *
+ * v10: every activity-recognition hint anchors the emission model (not just
+ * running); transitions are per unit time rather than per point; accuracy
+ * shapes evidence contrast instead of cancelling out; confidence is computed
+ * under the same segment context and disabled set the decoder used.
  */
-export const DETECTOR_VERSION = 9;
+export const DETECTOR_VERSION = 10;
 
 /**
  * Resume point after persisting a batch: the batch's last timestamp minus the

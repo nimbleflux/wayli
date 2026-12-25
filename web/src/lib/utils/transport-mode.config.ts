@@ -89,6 +89,13 @@ export const SPEED_CV_THRESHOLDS = {
 } as const;
 
 /**
+ * The inter-point interval the transition matrix is calibrated for (#260):
+ * a switching probability measured against it scales linearly in log space
+ * with the real gap, so persistence is per unit time rather than per point.
+ */
+export const TRANSITION_REF_SEC = 30;
+
+/**
  * Map a speed (km/h) to a transport mode using SPEED_BRACKETS (first match wins,
  * so car takes precedence over train in the 60-110 overlap). Single source of truth
  * for speed→mode lookup; prefer this over re-implementing bracket logic per call site.

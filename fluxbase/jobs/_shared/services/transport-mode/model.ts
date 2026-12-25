@@ -3,7 +3,8 @@
 import {
 	MODE_PHYSICAL_LIMITS,
 	MODE_CONTINUITY_LIMITS,
-	SPEED_CV_THRESHOLDS
+	SPEED_CV_THRESHOLDS,
+	TRANSITION_REF_SEC
 } from './config.ts';
 import { NUM_MODES, TRANSPORT_MODES, MODE_INDEX, type TransportMode } from './states.ts';
 import type { ModeFeatures, SegmentContext } from './types.ts';
@@ -129,14 +130,36 @@ export function emissionScores(
 		if (mode === 'cycling' && segCtx && segCtx.meanSpeedKmh > 0 && segCtx.meanSpeedKmh < 12.5) {
 			s *= 0.6;
 		}
-		// #255: activity-recognition anchor. Only the gplay Android driver can
-		// emit 'running' (GMS DetectedActivity.RUNNING kept distinct instead of
-		// folded into on_foot), so treat it like the station/airport anchors:
-		// strong boost + competitor damping, and fully neutral when absent
-		// (OwnTracks, foss builds, all historical data).
+		// #255/#260: activity-recognition anchors. Only the gplay Android
+		// driver emits hints (OwnTracks, foss builds and all history carry
+		// null → fully neutral). RUNNING keeps its #255 semantics exactly;
+		// the other GMS buckets anchor their mode and damp the competitors,
+		// the same shape as the station/airport anchors.
 		if (f.activityType === 'running') {
 			if (mode === 'running') s *= 3.5;
 			if (mode === 'walking') s *= 0.4;
+		}
+		if (f.activityType === 'in_vehicle') {
+			// GMS IN_VEHICLE covers car AND rail (bus/train/tram).
+			if (mode === 'car') s *= 2.0;
+			if (mode === 'train') s *= 1.5;
+			if (mode === 'walking' || mode === 'cycling' || mode === 'running') s *= 0.3;
+			if (mode === 'stationary') s *= 0.2;
+		}
+		if (f.activityType === 'on_bike') {
+			if (mode === 'cycling') s *= 3.0;
+			if (mode === 'walking' || mode === 'running') s *= 0.3;
+			if (mode === 'car' || mode === 'train') s *= 0.3;
+		}
+		if (f.activityType === 'on_foot') {
+			// ON_FOOT is the generic bucket (WALKING folds into it).
+			if (mode === 'walking') s *= 2.0;
+			if (mode === 'running') s *= 1.5;
+			if (mode === 'car' || mode === 'cycling' || mode === 'train') s *= 0.4;
+		}
+		if (f.activityType === 'still') {
+			if (mode === 'stationary') s *= 3.0;
+			else s *= 0.2;
 		}
 
 		// Per-point rail anchor: nearer a station -> more train, less car.
@@ -168,7 +191,12 @@ export function emissionScores(
 			if (f.speed >= 5 && (mode === 'cycling' || mode === 'car')) s *= 0.5;
 			if (f.speed >= 0.5 && f.speed <= 8 && mode === 'walking') s *= 0.35;
 		}
-		s = s * (0.3 + 0.7 * f.accuracyWeight);
+		// Accuracy shapes CONTRAST, not every score equally (the old uniform
+		// factor cancelled out in the per-point argmax and changed nothing). A
+		// low-quality fix compresses the evidence toward 1 so priors and
+		// segment context decide; a clean fix (weight 1) keeps full contrast.
+		// Disabled modes keep their exact zero.
+		s = s === 0 ? 0 : Math.pow(s, 0.3 + 0.7 * f.accuracyWeight);
 		s *= PRIOR[mode] ?? 1;
 		// Hard exclusion of user-disabled modes (#220): zero emission
 		// probability, Viterbi can never choose them.
@@ -186,7 +214,8 @@ export interface ViterbiResult {
 export function viterbi(
 	features: ModeFeatures[],
 	segCtx?: SegmentContext,
-	disabledModes?: ReadonlySet<TransportMode>
+	disabledModes?: ReadonlySet<TransportMode>,
+	intervalsSec?: number[]
 ): ViterbiResult {
 	const n = features.length;
 	if (n === 0) return { path: [], logProbs: [] };
@@ -199,11 +228,22 @@ export function viterbi(
 	for (let s = 0; s < NUM_MODES; s++) dp[0][s] = start[s] + safeLog(e0[s]);
 	for (let t = 1; t < n; t++) {
 		const et = emissionScores(features[t], segCtx, disabledModes);
+		// Persistence is per unit TIME, not per point (#260): the matrix is
+		// calibrated for the 30 s reference interval, so its log-probabilities
+		// scale linearly with the real gap. At 1 s sampling a switch is ~30x
+		// cheaper per step (flicker can happen); at 2 min it is 4x more
+		// expensive (sparse runs hold their mode). Bounded for pathological
+		// in-segment gaps.
+		let dtScale = 1;
+		const dtSec = intervalsSec?.[t - 1];
+		if (typeof dtSec === 'number' && Number.isFinite(dtSec) && dtSec > 0) {
+			dtScale = Math.min(10, Math.max(0.1, dtSec / TRANSITION_REF_SEC));
+		}
 		for (let s = 0; s < NUM_MODES; s++) {
 			let best = LOG_ZERO;
 			let bestPrev = 0;
 			for (let p = 0; p < NUM_MODES; p++) {
-				const val = dp[t - 1][p] + logT[p][s];
+				const val = dp[t - 1][p] + logT[p][s] * dtScale;
 				if (val > best) {
 					best = val;
 					bestPrev = p;
@@ -228,8 +268,20 @@ export function viterbi(
 	return { path, logProbs };
 }
 
-export function confidenceForPoint(f: ModeFeatures, modeIndex: number): number {
-	const scores = emissionScores(f).map(Math.log);
+/**
+ * Softmax confidence for one point under the SAME evidence the decoder saw:
+ * segment context and disabled modes change the score landscape, so a
+ * confidence computed without them (the old shape) disagreed with the choice
+ * it justified — a disabled mode could score as a confident winner, and the
+ * Valhalla stage gates on these numbers.
+ */
+export function confidenceForPoint(
+	f: ModeFeatures,
+	modeIndex: number,
+	segCtx?: SegmentContext,
+	disabledModes?: ReadonlySet<TransportMode>
+): number {
+	const scores = emissionScores(f, segCtx, disabledModes).map(Math.log);
 	const max = Math.max(...scores);
 	const sumExp = scores.reduce((a, s) => a + Math.exp(s - max), 0);
 	const softmax = Math.exp(scores[modeIndex] - max) / sumExp;

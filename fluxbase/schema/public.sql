@@ -531,6 +531,7 @@ CREATE TABLE IF NOT EXISTS tracker_data (
     altitude numeric(8,2),
     accuracy numeric(8,2),
     speed numeric(12,2),
+    device_speed numeric(12,2),
     distance numeric(12,2),
     time_spent numeric(12,2),
     heading numeric(5,2),
@@ -554,6 +555,9 @@ CREATE TABLE IF NOT EXISTS tracker_data (
 
 
 COMMENT ON COLUMN tracker_data.distance IS 'Distance in meters from the previous chronological point for this user';
+
+
+COMMENT ON COLUMN tracker_data.device_speed IS 'Speed (km/h) as reported by the tracker device, when it sent one. The distance trigger copies it into speed; NULL for devices that do not report speed or imports without one.';
 
 
 COMMENT ON COLUMN tracker_data.time_spent IS 'Time spent in seconds from the previous chronological point for this user';
@@ -3808,11 +3812,14 @@ SET distance = LEAST(ROUND(c.distance::numeric, 2), 9999999999.99),
     time_spent = LEAST(ROUND(c.time_spent::numeric, 2), 9999999999.99),
     speed = LEAST(
         ROUND(
-            (
-                CASE
-                    WHEN c.time_spent > 0 THEN (c.distance / c.time_spent) * 3.6 -- Convert m/s to km/h
-                    ELSE 0
-                END
+            COALESCE(
+                t.device_speed,
+                (
+                    CASE
+                        WHEN c.time_spent > 0 THEN (c.distance / c.time_spent) * 3.6 -- Convert m/s to km/h
+                        ELSE 0
+                    END
+                )
             )::numeric,
             2
         ),
@@ -4388,7 +4395,16 @@ BEGIN
             calculated_time_spent := EXTRACT(EPOCH FROM (NEW.recorded_at - prev_point.recorded_at));
             NEW.time_spent := calculated_time_spent;
 
-            IF calculated_time_spent >= min_time_spent THEN
+            -- Device truth first: when the tracker reported a speed (km/h on
+            -- the OwnTracks wire), that is Doppler-measured and beats any
+            -- derivation. The derivation measures across "the previous point
+            -- for this user", whichever device logged it — with two trackers
+            -- interleaved (a phone app plus an OwnTracks device) a stationary
+            -- point picks up the other device's movement. Clamped like the
+            -- derived value.
+            IF NEW.device_speed IS NOT NULL THEN
+                stable_speed := NEW.device_speed;
+            ELSIF calculated_time_spent >= min_time_spent THEN
                 stable_speed := (calculated_distance / calculated_time_spent) * 3.6;
             ELSE
                 -- Sub-second gap: the division is unreliable. Keep distance/
@@ -4404,7 +4420,7 @@ BEGIN
             -- First point for this user.
             NEW.distance := 0;
             NEW.time_spent := 0;
-            NEW.speed := 0;
+            NEW.speed := COALESCE(NEW.device_speed, 0);
         END IF;
 
         NEW.updated_at := NOW();
@@ -4418,7 +4434,7 @@ $$;
 -- Name: trigger_calculate_distance(); Type: FUNCTION; Schema: -; Owner: -
 --
 
-COMMENT ON FUNCTION trigger_calculate_distance() IS 'Computes distance/time_spent/speed from the previous chronological point. Speed is only derived when the inter-point gap is >= 1s (sub-second gaps are untrusted) and is clamped to 1000 km/h.';
+COMMENT ON FUNCTION trigger_calculate_distance() IS 'Computes distance/time_spent/speed from the previous chronological point. Speed prefers the tracker-reported device_speed (km/h) and only derives from point geometry when it is absent, with a >= 1s gap (sub-second gaps are untrusted) and a 1000 km/h clamp.';
 
 --
 -- Name: notify_job_terminal(); Type: FUNCTION; Schema: -; Owner: -
@@ -4636,16 +4652,19 @@ SET distance = LEAST(
         ROUND(dc.calculated_time_spent::numeric, 2),
         9999999999.99
     ),
-    -- Calculate simple speed (distance / time)
+    -- Calculate simple speed (distance / time), preferring device truth
     speed = LEAST(
         ROUND(
-            (
-                CASE
-                    WHEN dc.calculated_time_spent > 0 THEN (
-                        dc.calculated_distance / dc.calculated_time_spent
-                    ) * 3.6
-                    ELSE 0
-                END
+            COALESCE(
+                td.device_speed,
+                (
+                    CASE
+                        WHEN dc.calculated_time_spent > 0 THEN (
+                            dc.calculated_distance / dc.calculated_time_spent
+                        ) * 3.6
+                        ELSE 0
+                    END
+                )
             )::numeric,
             2
         ),
@@ -4794,13 +4813,16 @@ SET distance = LEAST(
     ),
     speed = LEAST(
         ROUND(
-            (
-                CASE
-                    WHEN dc.calculated_time_spent > 0 THEN (
-                        dc.calculated_distance / dc.calculated_time_spent
-                    )
-                    ELSE 0
-                END
+            COALESCE(
+                td.device_speed,
+                (
+                    CASE
+                        WHEN dc.calculated_time_spent > 0 THEN (
+                            dc.calculated_distance / dc.calculated_time_spent
+                        )
+                        ELSE 0
+                    END
+                )
             )::numeric,
             2
         ),
@@ -4917,16 +4939,19 @@ SET distance = LEAST(
         ROUND(dc.calculated_time_spent::numeric, 2),
         9999999999.99
     ),
-    -- Calculate simple speed (distance / time)
+    -- Calculate simple speed (distance / time), preferring device truth
     speed = LEAST(
         ROUND(
-            (
-                CASE
-                    WHEN dc.calculated_time_spent > 0 THEN (
-                        dc.calculated_distance / dc.calculated_time_spent
-                    ) * 3.6
-                    ELSE 0
-                END
+            COALESCE(
+                td.device_speed,
+                (
+                    CASE
+                        WHEN dc.calculated_time_spent > 0 THEN (
+                            dc.calculated_distance / dc.calculated_time_spent
+                        ) * 3.6
+                        ELSE 0
+                    END
+                )
             )::numeric,
             2
         ),

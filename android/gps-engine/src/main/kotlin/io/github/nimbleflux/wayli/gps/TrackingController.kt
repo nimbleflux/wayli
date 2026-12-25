@@ -11,6 +11,16 @@ package io.github.nimbleflux.wayli.gps
  * foreground-notification shell that keeps the process alive.
  */
 interface TrackingController {
+    /**
+     * Why capture is paused while the service still runs: "battery" after the
+     * battery gate stopped updates, or null when capture is live. The resume
+     * worker reads this to restart the right thing.
+     */
+    val capturePausedReason: String?
+
+    /** True between a stationary pause and its resume (geofence or backstop). */
+    val stationaryPaused: Boolean
+
     /** Begin collecting points. Idempotent — safe to call on every service start. */
     fun onServiceStarted()
 

@@ -26,6 +26,7 @@ import io.github.nimbleflux.wayli.gps.StationaryTracker
 import io.github.nimbleflux.wayli.gps.TrackingConfig
 import io.github.nimbleflux.wayli.gps.TrackingConfigStore
 import io.github.nimbleflux.wayli.gps.TrackingController
+import io.github.nimbleflux.wayli.gps.TrackingService
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -87,6 +88,14 @@ class TrackingControllerImpl @Inject constructor(
     /** Guards the once-per-episode battery-gate event (see [maybeStopForBattery]). */
     private var batteryGateLogged = false
 
+    @Volatile
+    override var capturePausedReason: String? = null
+        private set
+
+    @Volatile
+    override var stationaryPaused: Boolean = false
+        private set
+
     override fun onServiceStarted() {
         maybeStartActivityDriver()
         if (job?.isActive == true) return // already collecting (service restart)
@@ -124,7 +133,17 @@ class TrackingControllerImpl @Inject constructor(
 
     private fun startCollection() {
         stationaryTracker.reset()
+        stationaryPaused = false
+        capturePausedReason = null
         batteryGateLogged = false
+        TrackingService.refreshStatus(context)
+        // The periodic resume worker is the safety net for every silent death
+        // the boot/update receiver misses: a foreground-promotion denial after
+        // an update, a sticky start the system never redelivered, a battery
+        // gate that never lifted, a stationary pause whose geofence never
+        // fired. KEEP policy makes re-enqueueing free; each run is a no-op
+        // while tracking is healthy.
+        TrackingResumeWorker.schedule(context)
         val config = configStore.get()
         job = scope.launch {
             provider.startUpdates(config).collect { point ->
@@ -207,6 +226,7 @@ class TrackingControllerImpl @Inject constructor(
                     "paused after ${config.stationaryPauseMin} min within ${config.stationaryResumeRadiusM.toInt()} m",
                 )
             }
+            stationaryPaused = true
             job?.cancel()
             job = null
             provider.stopUpdates()
@@ -221,29 +241,29 @@ class TrackingControllerImpl @Inject constructor(
     /** True when the current battery state allows recording. */
     private fun passesBatteryRules(config: TrackingConfig): Boolean {
         val (level, charging) = batteryState()
-        if (config.onlyWhileCharging && !charging) return false
-        if (level != null && level <= config.batteryStopThreshold) return false
-        return true
+        return BatteryRules.allows(config.batteryStopThreshold, config.onlyWhileCharging, level, charging)
     }
 
     /**
      * Battery gating used to keep the foreground service requesting at full
      * rate while silently discarding every fix — GPS hot, notification
-     * claiming an active session, nothing recorded. Now the first drop of a
-     * gating episode is logged and updates stop (notification unchanged).
-     * Deliberately no auto-resume: the user restarts via the drawer toggle
-     * or the app; a resumed session re-reads the config.
+     * claiming an active session, nothing recorded. The first drop of a
+     * gating episode is logged, updates stop, and the notification says so;
+     * the periodic resume worker lifts the gate once the battery rules pass
+     * again (plugged in, or above the threshold).
      */
     private fun maybeStopForBattery(config: TrackingConfig) {
         if (batteryGateLogged) return
         batteryGateLogged = true
+        capturePausedReason = "battery"
         scope.launch {
             diagnostics.logEvent(
                 "battery_gate",
                 "battery rules failed (threshold ${config.batteryStopThreshold}%, " +
-                    "charging-only=${config.onlyWhileCharging}) — capture paused",
+                    "charging-only=${config.onlyWhileCharging}) — capture paused until the rules pass again",
             )
         }
+        TrackingService.refreshStatus(context, "Tracking paused — battery low")
         job?.cancel()
         job = null
         provider.stopUpdates()

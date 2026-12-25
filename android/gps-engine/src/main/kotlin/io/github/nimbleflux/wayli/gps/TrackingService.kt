@@ -50,7 +50,8 @@ class TrackingService : Service() {
         // A START_STICKY restart can land while the app is backgrounded, where
         // Android 12+/15 denies the foreground promotion (while-in-use rules).
         // Crashing there loop-kills the app — stop gracefully instead; the
-        // user (or boot receiver / notification toggle) restarts tracking.
+        // resume worker retries a bounded number of times, and the user (or
+        // boot receiver / notification toggle) restarts tracking.
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
@@ -58,9 +59,14 @@ class TrackingService : Service() {
                 startForeground(NOTIFICATION_ID, notification)
             }
         } catch (_: Exception) {
+            // Count the denial; the periodic resume worker retries a bounded
+            // number of times and the user (or boot receiver / notification
+            // toggle / next app open) restarts tracking.
+            TrackingConfigStore(this).blockedStarts++
             stopSelf()
             return START_NOT_STICKY
         }
+        TrackingConfigStore(this).blockedStarts = 0
         configStore.isTracking = true
         // The persistent "tracking off" toggle is replaced by this FGS
         // notification; a stale paused notification is equally obsolete.
@@ -113,12 +119,25 @@ class TrackingService : Service() {
                 ?.notify(NOTIFICATION_ID, buildStatusNotification(context, address))
         }
 
-        /** Address text for a fresh service start — restores the last known place. */
-        private fun currentNotificationText(context: Context): String {
-            val store = TrackingConfigStore(context)
-            return if (store.showPlaceInNotification) store.lastNotificationAddress ?: "Wayli tracking active"
-            else "Wayli tracking active"
-        }
+    /** Address text for a fresh service start — restores the last known place. */
+    private fun currentNotificationText(context: Context): String {
+        val store = TrackingConfigStore(context)
+        return if (store.showPlaceInNotification) store.lastNotificationAddress ?: "Wayli tracking active"
+        else "Wayli tracking active"
+    }
+
+    /**
+     * Repost the foreground notification with [override] as its text, or with
+     * the regular status text when null. The capture pipeline uses this to
+     * keep the drawer honest while a battery gate pauses updates — an
+     * "active" notification over a paused session read as a tracking bug.
+     */
+    fun refreshStatus(context: Context, override: String? = null) {
+        if (!running) return
+        val text = override ?: currentNotificationText(context)
+        context.getSystemService(NotificationManager::class.java)
+            ?.notify(NOTIFICATION_ID, buildStatusNotification(context, text))
+    }
 
         fun buildStatusNotification(context: Context, text: String): Notification {
             val store = TrackingConfigStore(context)

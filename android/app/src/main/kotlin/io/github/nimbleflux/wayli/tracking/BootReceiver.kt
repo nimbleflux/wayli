@@ -10,33 +10,37 @@ import io.github.nimbleflux.wayli.gps.TrackingActionReceiver
 import io.github.nimbleflux.wayli.gps.TrackingService
 
 /**
- * Restarts tracking after a reboot or an app update when the user enabled
- * "Start on boot" and their tracking intent is on. The intent (not the
- * service-liveness flag) is checked because a clean shutdown runs onDestroy,
- * which flips [TrackingConfigStore.isTracking] off — only a hard crash leaves
- * it true. When tracking isn't being restarted, the persistent status
- * notification (tracking toggle) is re-posted instead.
+ * Restarts tracking after a reboot or an app update. The reboot path keeps
+ * its "Start on boot" opt-in (some devices reboot routinely); a package
+ * replacement is something the user chose, so tracking resumes whenever
+ * their tracking intent is on — with the opt-in off (the default) an update
+ * used to end tracking until the next app open.
  *
- * ACCESS_FINE_LOCATION is checked before starting the service: a revoked
- * permission would make the foreground promotion throw SecurityException, and
- * START_STICKY would restart straight into the same crash loop.
+ * Both paths require the location permissions a background start depends on:
+ * a revoked permission would make the foreground promotion throw
+ * SecurityException, and START_STICKY would restart straight into the same
+ * crash loop. When tracking isn't being restarted, the persistent status
+ * notification (tracking toggle) is re-posted instead.
  */
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
-            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
-        ) {
-            return
-        }
+        val action = intent.action ?: return
+        if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         val store = TrackingConfigStore(context)
-        if (store.get().startOnBoot && store.trackingDesired && hasFineLocation(context)) {
+        val restart = BootRestartPolicy.shouldRestart(
+            action = action,
+            startOnBoot = store.get().startOnBoot,
+            trackingDesired = store.trackingDesired,
+            hasFineLocation = hasPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION),
+            hasBackgroundLocation = hasPermission(context, android.Manifest.permission.ACCESS_BACKGROUND_LOCATION),
+        )
+        if (restart) {
             TrackingService.start(context)
         } else {
             TrackingActionReceiver.syncNotifications(context)
         }
     }
 
-    private fun hasFineLocation(context: Context): Boolean =
-        ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
+    private fun hasPermission(context: Context, permission: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 }

@@ -3,6 +3,7 @@
 -- @fluxbase:input { "trip_id?": "uuid", "trip_title?": "text", "search_text?": "text", "date_range?": "text", "limit?": "integer" }
 -- @fluxbase:allowed-tables my_trip_entries
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- ponytail: type casts on every $xxx IS NULL/IS NOT NULL so Postgres can
 -- infer param types when the caller sends NULL.

@@ -3,6 +3,7 @@
 -- @fluxbase:input { "trip_id?": "uuid", "trip_title?": "text" }
 -- @fluxbase:allowed-tables my_trips, my_trip_entries, my_place_visits
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- ponytail: trips, place_visits and trip_entries all share only user_id
 -- (RLS-scoped via the my_* views); place_visits has no FK to trips. We resolve

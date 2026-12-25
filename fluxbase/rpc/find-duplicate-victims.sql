@@ -3,6 +3,7 @@
 -- @fluxbase:input { "keeper_key": "text", "loser_key": "text", "window_start": "text", "window_end": "text", "time_window_s?": "integer", "distance_m?": "integer" }
 -- @fluxbase:allowed-tables tracker_data
 -- @fluxbase:max-execution-time 1800s
+-- @fluxbase:readonly
 
 -- Session keys are parsed back to raw predicates so the keeper lookup can use
 -- the (user_id, recorded_at) index; manual points are hard-excluded from the

@@ -3,6 +3,7 @@
 -- @fluxbase:input { "poi_name?": "text", "category?": "text" }
 -- @fluxbase:allowed-tables my_place_visits
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- Returns a single JSON blob combining summary + top_cities + top_pois so the
 -- supervisor can read it as one tool result instead of three queries.

@@ -3,5 +3,6 @@
 -- @fluxbase:input { "trip_uuid": "uuid" }
 -- @fluxbase:allowed-tables trips, tracker_data
 -- @fluxbase:max-execution-time 15s
+-- @fluxbase:readonly
 
 SELECT lat, lng, recorded_at FROM get_public_trip_track($trip_uuid::uuid);

@@ -3,6 +3,7 @@
 -- @fluxbase:input { "import_id?": "text", "start_date?": "text", "end_date?": "text", "time_window_s?": "integer", "distance_m?": "integer", "merge_gap_min?": "integer", "min_pairs?": "integer" }
 -- @fluxbase:allowed-tables tracker_data
 -- @fluxbase:max-execution-time 1800s
+-- @fluxbase:readonly
 
 -- ponytail: the pair search is a LATERAL index probe per initiating point —
 -- the inner side scans tracker_data directly (single-ref CTEs stay inlined) so

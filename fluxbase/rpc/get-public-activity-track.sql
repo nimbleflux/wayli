@@ -3,5 +3,6 @@
 -- @fluxbase:input { "activity_uuid": "uuid" }
 -- @fluxbase:allowed-tables fitness_activities, tracker_data
 -- @fluxbase:max-execution-time 15s
+-- @fluxbase:readonly
 
 SELECT lat, lng, recorded_at, speed FROM get_public_activity_track($activity_uuid::uuid);

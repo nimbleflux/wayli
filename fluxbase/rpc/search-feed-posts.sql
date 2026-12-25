@@ -3,6 +3,7 @@
 -- @fluxbase:input { "author?": "text", "trip_title?": "text", "search_text?": "text", "date_range?": "text", "limit?": "integer" }
 -- @fluxbase:allowed-tables public_trip_entries,public_profiles
 -- @fluxbase:max-execution-time 30s
+-- @fluxbase:readonly
 
 -- Feed posts: published entries visible to the caller (own + public + shared
 -- with caller), enriched with the author's display name so the AI can answer

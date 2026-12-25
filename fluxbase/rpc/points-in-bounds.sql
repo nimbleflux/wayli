@@ -3,6 +3,7 @@
 -- @fluxbase:input { "min_lng": "numeric", "min_lat": "numeric", "max_lng": "numeric", "max_lat": "numeric", "start_date": "text", "end_date": "text", "max_points?": "integer" }
 -- @fluxbase:allowed-tables tracker_data
 -- @fluxbase:max-execution-time 15s
+-- @fluxbase:readonly
 
 -- Viewport query for the fullscreen map. The bbox predicate rides the GiST
 -- index on tracker_data.location (idx_tracker_data_location). Coordinates are

@@ -3,6 +3,7 @@
 -- @fluxbase:input {}
 -- @fluxbase:allowed-tables device_tokens
 -- @fluxbase:max-execution-time 10s
+-- @fluxbase:readonly
 
 SELECT
     id,

@@ -3,6 +3,7 @@
 -- @fluxbase:input { "trip_id?": "uuid", "trip_title?": "text" }
 -- @fluxbase:allowed-tables my_trips, trip_plan_items
 -- @fluxbase:max-execution-time 15s
+-- @fluxbase:readonly
 
 -- ponytail: my_trips is RLS-scoped to the caller, so the implicit JOIN through
 -- trip_id is safe — users only see plan items for trips they can read.

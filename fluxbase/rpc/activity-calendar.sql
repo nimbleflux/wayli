@@ -3,6 +3,7 @@
 -- @fluxbase:input { "days?": "integer" }
 -- @fluxbase:allowed-tables tracker_daily_activity
 -- @fluxbase:max-execution-time 5s
+-- @fluxbase:readonly
 
 -- Read directly from the cached daily-activity table. The refresh-daily-activity
 -- job populates this incrementally. No live fallback (the live aggregation over

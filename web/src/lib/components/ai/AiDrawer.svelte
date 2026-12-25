@@ -25,7 +25,9 @@
 		type AgentThought,
 		type UsageStats,
 		type DailyQuotaSnapshot,
-		type QueryResultData
+		type QueryResultData,
+		type TurnVerify,
+		type ConfirmationRequest
 	} from '$lib/services/chat.service';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import { linkedSites } from '$lib/utils/sources';
@@ -69,11 +71,18 @@
 		// final message is then a rewrite of theirs). Populated after the turn
 		// and on reload, assistant turns only.
 		agentOutputs?: Record<string, string>;
+		// 2026.12.4 verdicts: the answer hit the model's token limit, and the
+		// verifier's language/grounding result (a repaired answer says so).
+		truncated?: boolean;
+		verify?: TurnVerify;
 	};
 
 	let messages = $state<ChatTurn[]>([]);
 	let input = $state('');
 	let isSending = $state(false);
+	// A proposed write awaiting the user's answer (2026.12.4+). Cleared on
+	// done/error/cancel so a stale question can never be answered late.
+	let pendingConfirmation = $state<ConfirmationRequest | null>(null);
 	let isConnecting = $state(false);
 	let connectionError = $state<string | null>(null);
 	// Phase 3: live per-user daily quota (seeded on connect, refreshed onDone).
@@ -250,6 +259,18 @@
 						scrollToBottom();
 					}
 				},
+				onContentReset: () => {
+					// The server withdrew the streamed answer (supervisor fallback
+					// or a failed-verification repair, Fluxbase 2026.12.4+). The
+					// service cleared its accumulator; clear the bubble so the
+					// replacement streams into an empty one instead of mixing.
+					const lastIdx = messages.length - 1;
+					if (messages[lastIdx]?.role === 'assistant' && !isSending) return;
+					if (messages[lastIdx]?.role === 'assistant') {
+						messages[lastIdx].content = '';
+						messages = [...messages];
+					}
+				},
 				onAgentThought: (thought) => {
 					// ponytail: append directly to the in-flight assistant message so
 					// the reasoning panel updates live (collapsed by default — user
@@ -282,8 +303,13 @@
 						messages = [...messages];
 					}
 				},
+				onConfirmationRequired: (request) => {
+					pendingConfirmation = request;
+					scrollToBottom();
+				},
 				onDone: (usage, extras) => {
 					isSending = false;
+					pendingConfirmation = null;
 					errorKind = null;
 					errorReason = null;
 					// Clear the streaming step indicator and capture per-turn usage +
@@ -296,6 +322,14 @@
 					}
 					if (extras?.dailyQuota) {
 						dailyQuota = extras.dailyQuota;
+					}
+					// Surface the 2026.12.4 turn verdicts on the bubble: a
+					// token-truncated answer (plan blocks cut mid-item) and the
+					// verifier's grounding result — a repaired answer says so
+					// instead of silently rewriting itself.
+					if (messages[lastIdx]?.role === 'assistant') {
+						messages[lastIdx].truncated = extras?.truncated === true;
+						messages[lastIdx].verify = extras?.verify;
 					}
 					// The stored turn may hold proposals the final message lacks.
 					if (lastIdx >= 0 && messages[lastIdx]?.role === 'assistant') {
@@ -393,6 +427,7 @@
 			console.error('Stop failed:', err);
 		}
 		isSending = false;
+		pendingConfirmation = null;
 		// Remove the trailing '...' placeholder if it's still there, and clear
 		// any lingering step indicator on the last assistant turn.
 		messages = messages.filter((m, idx) => !(idx === messages.length - 1 && m.content === '...'));
@@ -486,6 +521,18 @@
 		requestAnimationFrame(() => {
 			if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
 		});
+	}
+
+	/** Answer the pending confirmation_required event (approve or decline). */
+	function answerConfirmation(approved: boolean) {
+		const request = pendingConfirmation;
+		if (!request || !chatService) return;
+		try {
+			chatService.confirm(request.confirmation_id, approved);
+		} catch (err) {
+			console.error('Confirmation failed:', err);
+		}
+		pendingConfirmation = null;
 	}
 
 	function copyMessage(idx: number) {
@@ -1832,6 +1879,16 @@
 										{t('ai.parseFailed')}
 									</p>
 								{/if}
+								{#if msg.truncated}
+									<p class="text-muted-foreground mt-1.5 text-xs italic">
+										{t('ai.truncated')}
+									</p>
+								{/if}
+								{#if msg.verify && msg.verify.grounding_ok === false}
+									<p class="text-muted-foreground mt-1.5 text-xs italic">
+										{t('ai.verifyFailed')}
+									</p>
+								{/if}
 								{#if msg.content !== '...'}
 									<div class="mt-1 flex items-center gap-2">
 										<button
@@ -1853,6 +1910,38 @@
 				{/each}
 			{/if}
 		</div>
+
+		<!-- A proposed write awaiting the user's answer (Fluxbase
+			     2026.12.4+, chatbot @fluxbase:confirm-actions). Nothing runs
+			     until the user approves here. -->
+		{#if pendingConfirmation}
+			<div class="border-border mx-3 mb-2 rounded-lg border bg-amber-500/10 p-3 text-sm">
+				<p class="font-medium">
+					{t('ai.confirmationTitle', {
+						tool: pendingConfirmation.tool_name ?? 'invoke_rpc'
+					})}
+				</p>
+				{#if pendingConfirmation.reason}
+					<p class="text-muted-foreground mt-1 text-xs">{pendingConfirmation.reason}</p>
+				{/if}
+				<div class="mt-2 flex gap-2">
+					<button
+						type="button"
+						class="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 text-xs font-medium"
+						onclick={() => answerConfirmation(true)}
+					>
+						{t('ai.confirmApprove')}
+					</button>
+					<button
+						type="button"
+						class="border-border text-muted-foreground rounded-lg border px-3 py-1.5 text-xs"
+						onclick={() => answerConfirmation(false)}
+					>
+						{t('ai.confirmDecline')}
+					</button>
+				</div>
+			</div>
+		{/if}
 
 		<!-- Input -->
 		<div

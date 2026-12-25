@@ -1,6 +1,7 @@
 package io.github.nimbleflux.wayli.assistant
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -51,11 +52,27 @@ sealed interface AssistantClientMessage {
 
     /** Cancel the generation in progress. */
     data class Cancel(val conversationId: String? = null) : AssistantClientMessage
+
+    /** Answer a confirmation_required event (2026.12.4+). */
+    data class Confirm(
+        val conversationId: String? = null,
+        val confirmationId: String,
+        val approve: Boolean,
+    ) : AssistantClientMessage
 }
 
 //endregion
 
 //region server events
+
+/** The supervisor verifier's verdict on one turn (2026.12.4+). */
+data class AssistantVerify(
+    val languageOk: Boolean?,
+    val groundingOk: Boolean?,
+    val repaired: Boolean?,
+    val issues: List<String>?,
+)
+
 
 /** Token usage reported with a completed turn. */
 data class AssistantUsage(
@@ -115,6 +132,18 @@ sealed interface AssistantServerEvent {
 
     data class Content(val conversationId: String?, val delta: String?) : AssistantServerEvent
 
+    /** The streamed answer was withdrawn; the next content starts a clean buffer. */
+    data class ContentReset(val conversationId: String?) : AssistantServerEvent
+
+    /** A write the action agent wants to run, awaiting the user's answer. */
+    data class ConfirmationRequired(
+        val conversationId: String?,
+        val confirmationId: String?,
+        val toolName: String?,
+        val reason: String?,
+        val toolArgsRaw: String?,
+    ) : AssistantServerEvent
+
     data class QueryResult(
         val conversationId: String?,
         val query: String?,
@@ -150,7 +179,12 @@ sealed interface AssistantServerEvent {
         val dailyQuota: AssistantDailyQuota?,
         val matchedIntentRulesRaw: String?,
         val pageContext: String?,
+        /** Verifier verdict on investigative turns (null when not checked). */
+        val verify: AssistantVerify? = null,
+        /** True when the answer hit the model's token limit. */
+        val truncated: Boolean = false,
     ) : AssistantServerEvent
+
 
     data class ErrorEvent(val conversationId: String?, val code: String?, val error: String?) : AssistantServerEvent
 
@@ -211,6 +245,16 @@ object AssistantProtocol {
                 appendField("type", "cancel")
                 message.conversationId?.let { appendField("conversation_id", it) }
             }
+            is AssistantClientMessage.Confirm -> {
+                appendField("type", "confirm")
+                message.conversationId?.let { appendField("conversation_id", it) }
+                appendField("confirmation_id", message.confirmationId)
+                // The server reads a JSON boolean, not a string; raw append
+                // because appendField only writes strings.
+                if (length > 1) append(',')
+                append("\"approve\":")
+                append(if (message.approve) "true" else "false")
+            }
         }
         append('}')
     }
@@ -238,6 +282,19 @@ object AssistantProtocol {
                 conversationId = root.str("conversation_id"),
                 delta = root.str("delta"),
             )
+            "content_reset" -> AssistantServerEvent.ContentReset(
+                conversationId = root.str("conversation_id"),
+            )
+            "confirmation_required" -> {
+                val confirmation = root.obj("confirmation")
+                AssistantServerEvent.ConfirmationRequired(
+                    conversationId = root.str("conversation_id"),
+                    confirmationId = confirmation?.str("confirmation_id"),
+                    toolName = confirmation?.str("tool_name"),
+                    reason = confirmation?.str("reason"),
+                    toolArgsRaw = confirmation?.raw("tool_args"),
+                )
+            }
             "query_result" -> AssistantServerEvent.QueryResult(
                 conversationId = root.str("conversation_id"),
                 query = root.str("query"),
@@ -312,6 +369,15 @@ object AssistantProtocol {
                 },
                 matchedIntentRulesRaw = root.raw("matched_intent_rules"),
                 pageContext = root.str("page_context"),
+                verify = root.obj("verify")?.let { v ->
+                    AssistantVerify(
+                        languageOk = v.boolean("language_ok"),
+                        groundingOk = v.boolean("grounding_ok"),
+                        repaired = v.boolean("repaired"),
+                        issues = (v["issues"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
+                    )
+                },
+                truncated = root.boolean("truncated") ?: false,
             )
             "error" -> AssistantServerEvent.ErrorEvent(
                 conversationId = root.str("conversation_id"),

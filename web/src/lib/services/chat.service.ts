@@ -118,10 +118,31 @@ export interface MatchedIntentRule {
 	forbiddenTool?: string;
 }
 
+/** Verdict of the supervisor's verifier on an investigative turn (2026.12.4+). */
+export interface TurnVerify {
+	language_ok?: boolean;
+	grounding_ok?: boolean;
+	issues?: string[];
+	repaired?: boolean;
+}
+
 /** Turn metadata surfaced through onDone (Fluxbase 2026.6.3+). */
 export interface TurnExtras {
 	dailyQuota?: DailyQuotaSnapshot;
 	matchedIntentRules?: MatchedIntentRule[];
+	/** True when the answer hit the model's token limit mid-sentence. */
+	truncated?: boolean;
+	/** Verifier verdict; present on investigative turns only. */
+	verify?: TurnVerify;
+}
+
+/** A write the action agent wants to run, awaiting the user's answer (2026.12.4+). */
+export interface ConfirmationRequest {
+	confirmation_id: string;
+	agent?: string;
+	tool_name?: string;
+	tool_args?: unknown;
+	reason?: string;
 }
 
 /** One discrete piece of agent reasoning (mirrors SDK AIAgentThought). */
@@ -147,6 +168,14 @@ export interface ChatCallbacks {
 	onQueryResult?: (result: QueryResultData) => void;
 	onAgentThought?: (thought: AgentThought) => void;
 	onDone?: (usage: UsageStats | undefined, extras?: TurnExtras) => void;
+	/**
+	 * A streamed answer was withdrawn (supervisor fallback or failed
+	 * verification repair, Fluxbase 2026.12.4+). The accumulator is cleared
+	 * so the replacement cannot mix with the withdrawn text.
+	 */
+	onContentReset?: () => void;
+	/** A write awaits the user's answer; pass it to confirm(). */
+	onConfirmationRequired?: (request: ConfirmationRequest) => void;
 	// detail is the cause of a server-side failure, which the server attaches
 	// for instance admins only.
 	onError?: (error: string, code?: string, detail?: string) => void;
@@ -217,6 +246,23 @@ class ChatService {
 					plan: thought.plan
 				});
 			},
+			// A withdrawn answer must not survive in the accumulator: the
+			// fallback/repair that follows streams into a clean buffer, and the
+			// drawer clears its placeholder (SDK ≥ 2026.12.4 sends this; the
+			// optional call keeps older SDK installs working).
+			onContentReset: (_conversationId) => {
+				this.accumulatedContent = '';
+				this.currentCallbacks?.onContentReset?.();
+			},
+			onConfirmationRequired: (request, _conversationId) => {
+				this.currentCallbacks?.onConfirmationRequired?.({
+					confirmation_id: request.confirmation_id,
+					agent: request.agent,
+					tool_name: request.tool_name,
+					tool_args: request.tool_args,
+					reason: request.reason
+				});
+			},
 			onDone: (usage, conversationId, extras) => {
 				const usageStats = usage
 					? {
@@ -241,7 +287,19 @@ class ChatService {
 								forbiddenTable: r.forbidden_table,
 								requiredTool: r.required_tool,
 								forbiddenTool: r.forbidden_tool
-							}))
+							})),
+							// Optional-field discipline like dailyQuota above: absent
+							// unless the server flagged it, so turn extras stay
+							// comparable across SDK versions.
+							...(extras.truncated === true ? { truncated: true } : {}),
+							verify: extras.verify
+								? {
+										language_ok: extras.verify.language_ok,
+										grounding_ok: extras.verify.grounding_ok,
+										issues: extras.verify.issues,
+										repaired: extras.verify.repaired
+									}
+								: undefined
 						}
 					: undefined;
 				this.currentCallbacks?.onDone?.(usageStats, turnExtras);
@@ -374,6 +432,18 @@ class ChatService {
 		if (this.chat && this.conversationId) {
 			this.chat.cancel(this.conversationId);
 		}
+	}
+
+	/**
+	 * Answer a confirmation_required event (Fluxbase 2026.12.4+): whether the
+	 * user approves the write the action agent proposed. The server tells the
+	 * model the action was not performed on decline or timeout.
+	 */
+	confirm(confirmationId: string, approved: boolean): void {
+		if (!this.chat || !this.conversationId) {
+			throw new Error('Not connected. Call connect() and startChat() first.');
+		}
+		this.chat.confirm(confirmationId, approved);
 	}
 
 	/**

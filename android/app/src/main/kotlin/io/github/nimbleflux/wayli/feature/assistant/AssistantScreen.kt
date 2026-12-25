@@ -45,6 +45,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import io.github.nimbleflux.wayli.assistant.AssistantChatEvent
 import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
 import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
 import io.github.nimbleflux.wayli.designsystem.MarkdownText
@@ -67,6 +68,7 @@ fun AssistantScreen(
     val isTurnActive by viewModel.isTurnActive.collectAsState()
     val error by viewModel.error.collectAsState()
     val dailyQuota by viewModel.dailyQuota.collectAsState()
+    val pendingConfirmation by viewModel.pendingConfirmation.collectAsState()
 
     val listState = rememberLazyListState()
     // Follow the stream: jump to the newest item whenever the list grows or
@@ -148,6 +150,19 @@ fun AssistantScreen(
                             }
                         }
                     }
+                }
+            }
+
+            // A proposed write awaiting the user's answer (Fluxbase
+            // 2026.12.4+, chatbot @fluxbase:confirm-actions). Nothing runs
+            // until the user answers here.
+            AnimatedVisibility(visible = pendingConfirmation != null) {
+                pendingConfirmation?.let {
+                    ConfirmationCard(
+                        request = it,
+                        onApprove = { viewModel.confirm(true) },
+                        onDecline = { viewModel.confirm(false) },
+                    )
                 }
             }
 
@@ -261,6 +276,56 @@ private fun ChatErrorBanner(
     }
 }
 
+/**
+ * Approve/decline card for a confirmation_required event: the action agent
+ * proposed a write and will run it only once the user answers. Mirrors the
+ * web drawer's amber card above the composer.
+ */
+@Composable
+private fun ConfirmationCard(
+    request: AssistantChatEvent.ConfirmationRequired,
+    onApprove: () -> Unit,
+    onDecline: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .background(
+                MaterialTheme.colorScheme.tertiaryContainer,
+                RoundedCornerShape(12.dp),
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+    ) {
+        Text(
+            text = request.toolName?.let { "Assistant wants to run $it" }
+                ?: "Assistant wants to run an action",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onTertiaryContainer,
+        )
+        request.reason?.let { reason ->
+            Text(
+                text = reason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onTertiaryContainer,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Row(modifier = Modifier.padding(top = 8.dp)) {
+            TextButton(onClick = onApprove) {
+                Text("Approve", color = MaterialTheme.colorScheme.onTertiaryContainer)
+            }
+            TextButton(onClick = onDecline) {
+                Text(
+                    "Decline",
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun MessageBubble(message: AssistantUiMessage) {
     val isUser = message.role == AssistantUiMessage.Role.USER
@@ -313,6 +378,24 @@ private fun MessageBubble(message: AssistantUiMessage) {
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
+                    }
+                    // 2026.12.4 turn verdicts, mirroring the web drawer's
+                    // italic notes on the bubble.
+                    if (message.truncated) {
+                        Text(
+                            text = "Response was cut off at the model's token limit.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    if (message.verify?.groundingOk == false) {
+                        Text(
+                            text = "The response needed a correction after checking it against your data.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
                     }
                 }
             }

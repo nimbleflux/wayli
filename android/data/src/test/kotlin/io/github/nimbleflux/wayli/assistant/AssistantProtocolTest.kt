@@ -2,6 +2,7 @@ package io.github.nimbleflux.wayli.assistant
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /**
@@ -86,6 +87,28 @@ class AssistantProtocolTest {
         )
     }
 
+    @Test
+    fun `encodes confirm approve and decline`() {
+        // The server reads approve as a JSON boolean, not a string
+        // (internal/ai/chat_handler.go ClientMessage.Approve *bool).
+        assertEquals(
+            """{"type":"confirm","conversation_id":"conv-1","confirmation_id":"c-1","approve":true}""",
+            AssistantProtocol.encodeClient(
+                AssistantClientMessage.Confirm(
+                    conversationId = "conv-1",
+                    confirmationId = "c-1",
+                    approve = true,
+                ),
+            ),
+        )
+        assertEquals(
+            """{"type":"confirm","confirmation_id":"c-2","approve":false}""",
+            AssistantProtocol.encodeClient(
+                AssistantClientMessage.Confirm(confirmationId = "c-2", approve = false),
+            ),
+        )
+    }
+
     //endregion
 
     //region server decoding
@@ -133,6 +156,52 @@ class AssistantProtocolTest {
             """{"type":"content","conversation_id":"conv-1","delta":"Hello "}""",
         )
         assertEquals(AssistantServerEvent.Content(conversationId = "conv-1", delta = "Hello "), event)
+    }
+
+    @Test
+    fun `decodes content reset`() {
+        val event = AssistantProtocol.decodeServer(
+            """{"type":"content_reset","conversation_id":"conv-1"}""",
+        )
+        assertEquals(AssistantServerEvent.ContentReset(conversationId = "conv-1"), event)
+    }
+
+    @Test
+    fun `decodes confirmation required`() {
+        // The server nests the question under `confirmation`
+        // (internal/ai/chat_handler.go ServerMessage.Confirmation).
+        val event = AssistantProtocol.decodeServer(
+            """{"type":"confirmation_required","conversation_id":"conv-1","confirmation":{"confirmation_id":"c-1","agent":"action","tool_name":"invoke_rpc","tool_args":{"procedure":"update-trip","args":{"mode":"train"}},"reason":"Updates the trip's transport mode"}}""",
+        )
+        assertEquals(
+            AssistantServerEvent.ConfirmationRequired(
+                conversationId = "conv-1",
+                confirmationId = "c-1",
+                toolName = "invoke_rpc",
+                reason = "Updates the trip's transport mode",
+                toolArgsRaw = """{"procedure":"update-trip","args":{"mode":"train"}}""",
+            ),
+            event,
+        )
+    }
+
+    @Test
+    fun `decodes confirmation required without a confirmation object`() {
+        // Tolerant: a bare frame must not throw — the session drops it when
+        // the confirmation id is absent.
+        val event = AssistantProtocol.decodeServer(
+            """{"type":"confirmation_required","conversation_id":"conv-1"}""",
+        )
+        assertEquals(
+            AssistantServerEvent.ConfirmationRequired(
+                conversationId = "conv-1",
+                confirmationId = null,
+                toolName = null,
+                reason = null,
+                toolArgsRaw = null,
+            ),
+            event,
+        )
     }
 
     @Test
@@ -342,6 +411,40 @@ class AssistantProtocolTest {
             ),
             event,
         )
+    }
+
+    @Test
+    fun `decodes done with verifier verdict and truncation`() {
+        val event = AssistantProtocol.decodeServer(
+            """{"type":"done","conversation_id":"conv-1","truncated":true,"verify":{"language_ok":true,"grounding_ok":false,"issues":["stated 120 km but data shows 95 km"],"repaired":true}}""",
+        )
+        assertEquals(
+            AssistantServerEvent.Done(
+                conversationId = "conv-1",
+                usage = null,
+                cached = false,
+                dailyQuota = null,
+                matchedIntentRulesRaw = null,
+                pageContext = null,
+                verify = AssistantVerify(
+                    languageOk = true,
+                    groundingOk = false,
+                    repaired = true,
+                    issues = listOf("stated 120 km but data shows 95 km"),
+                ),
+                truncated = true,
+            ),
+            event,
+        )
+    }
+
+    @Test
+    fun `done defaults verify and truncated when absent`() {
+        val event = AssistantProtocol.decodeServer(
+            """{"type":"done","conversation_id":"conv-1"}""",
+        ) as AssistantServerEvent.Done
+        assertNull(event.verify)
+        assertFalse(event.truncated)
     }
 
     @Test

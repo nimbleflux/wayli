@@ -12,6 +12,7 @@ import io.github.nimbleflux.wayli.assistant.AssistantConversationRepository
 import io.github.nimbleflux.wayli.assistant.AssistantDailyQuota
 import io.github.nimbleflux.wayli.assistant.AssistantErrorCategory
 import io.github.nimbleflux.wayli.assistant.AssistantUsageRepository
+import io.github.nimbleflux.wayli.assistant.AssistantVerify
 import io.github.nimbleflux.wayli.session.InstanceManager
 import io.github.nimbleflux.wayli.session.SessionExpiryBus
 import io.github.nimbleflux.wayli.session.isSessionDeadError
@@ -32,6 +33,10 @@ data class AssistantUiMessage(
     val role: Role,
     val text: String,
     val streaming: Boolean = false,
+    /** True when the answer hit the model's token limit (2026.12.4+). */
+    val truncated: Boolean = false,
+    /** Verifier verdict on investigative turns; null when not checked. */
+    val verify: AssistantVerify? = null,
 ) {
     enum class Role { USER, ASSISTANT }
 }
@@ -108,6 +113,24 @@ class AssistantChatViewModel @Inject constructor(
     private val _dailyQuota = MutableStateFlow<AssistantDailyQuota?>(null)
     val dailyQuota: StateFlow<AssistantDailyQuota?> = _dailyQuota.asStateFlow()
 
+    /**
+     * A proposed write awaiting the user's approve/decline (Fluxbase
+     * 2026.12.4+, chatbot @fluxbase:confirm-actions). Cleared when the turn
+     * ends so a stale question can never be answered late.
+     */
+    private val _pendingConfirmation = MutableStateFlow<AssistantChatEvent.ConfirmationRequired?>(null)
+    val pendingConfirmation: StateFlow<AssistantChatEvent.ConfirmationRequired?> =
+        _pendingConfirmation.asStateFlow()
+
+    /** Answer the pending confirmation; the server runs the write only on approve. */
+    fun confirm(approved: Boolean) {
+        val request = _pendingConfirmation.value ?: return
+        viewModelScope.launch {
+            session.confirm(request.confirmationId, approved)
+            _pendingConfirmation.value = null
+        }
+    }
+
     /** The last user message, for the retry affordance. */
     private var lastSentContent: String? = null
 
@@ -169,6 +192,7 @@ class AssistantChatViewModel @Inject constructor(
 
     fun stop() {
         viewModelScope.launch { session.cancel() }
+        _pendingConfirmation.value = null
     }
 
     override fun onCleared() {
@@ -198,11 +222,47 @@ class AssistantChatViewModel @Inject constructor(
                     }
                 }
             }
+            is AssistantChatEvent.ContentReset -> {
+                // The server withdrew the streamed answer (fallback or a
+                // failed-verification repair). Clear the in-flight bubble so
+                // the replacement streams into an empty one.
+                _messages.update { list ->
+                    val last = list.lastOrNull()
+                    if (last != null && last.role == AssistantUiMessage.Role.ASSISTANT && last.streaming) {
+                        list.dropLast(1) + last.copy(text = "")
+                    } else {
+                        list
+                    }
+                }
+            }
+            is AssistantChatEvent.ConfirmationRequired -> {
+                _pendingConfirmation.value = event
+            }
             is AssistantChatEvent.Done -> {
                 event.dailyQuota?.let { _dailyQuota.value = it }
+                _pendingConfirmation.value = null
+                // Surface the 2026.12.4 turn verdicts on the bubble: a
+                // token-truncated answer and the verifier's grounding result
+                // (a repaired answer says so instead of silently rewriting).
+                if (event.truncated || event.verify != null) {
+                    _messages.update { list ->
+                        val last = list.lastOrNull()
+                        if (last != null && last.role == AssistantUiMessage.Role.ASSISTANT) {
+                            list.dropLast(1) + last.copy(
+                                truncated = event.truncated,
+                                verify = event.verify,
+                            )
+                        } else {
+                            list
+                        }
+                    }
+                }
                 endTurn()
             }
-            is AssistantChatEvent.Cancelled -> endTurn()
+            is AssistantChatEvent.Cancelled -> {
+                _pendingConfirmation.value = null
+                endTurn()
+            }
             is AssistantChatEvent.Failure -> {
                 if (event.code == "FORBIDDEN" && resumedConversationId != null) {
                     // Ownership mismatch (e.g. signed in as another user

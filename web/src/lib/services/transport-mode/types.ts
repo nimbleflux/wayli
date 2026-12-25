@@ -74,9 +74,9 @@ export interface SegmentContext {
 	/** Mean inter-point interval for the segment (the measurement-density signal). */
 	meanIntervalSec: number;
 	/**
-	 * Fraction [0,1] of the segment's geocoded points with water evidence
-	 * (#220). 0 when no point in the segment carries a geocode attempt — an
-	 * un-geocoded segment must never trigger the water modes.
+	 * Fraction [0,1] of the segment's points with water evidence (#220).
+	 * Points without a geocode attempt count as not-water; 0 when none
+	 * attempted — an un-geocoded segment must never trigger the water modes.
 	 */
 	waterFraction: number;
 	/**

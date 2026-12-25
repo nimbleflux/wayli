@@ -1,24 +1,28 @@
 /**
  * Scheduled transport-mode detection for all users.
  *
- * Runs daily to decode transport modes incrementally for every user that has
- * tracker_data. Each user is processed from their own watermark. This is the
- * backfill + keep-fresh path; users can also trigger detect-transport-mode.ts
- * on-demand for their own account.
+ * Runs HOURLY (#263): the per-user watermark makes an incremental pass over
+ * the last hour's points cheap, so today's travel gets labelled within the
+ * hour instead of up to 24 h late. Full windows (3 years) still only decode
+ * on a detector-version bump or an admin `reprocess_all`.
+ *
+ * Users are enumerated by the `transport-decode-users` RPC — an index walk
+ * over (user_id, recorded_at) for the window — replacing the old full-table
+ * page-and-dedupe that dominated the run. Each user is processed from their
+ * own watermark; this is the keep-fresh path, users can also trigger
+ * detect-transport-mode.ts on-demand for their own account.
  *
  * @fluxbase:require-role admin, service_role
  * @fluxbase:timeout 21600
  * @fluxbase:progress-timeout 21600
  * @fluxbase:allow-net true
  * @fluxbase:allow-env true
- * @fluxbase:schedule 0 4 * * *
+ * @fluxbase:schedule 5 * * * *
  */
 
 import type { FluxbaseClient, JobUtils } from './types';
 import { decodeAndPersist } from './_shared/services/transport-mode/run-helpers.ts';
 import { detectTransportModes } from './_shared/services/transport-mode/detector.ts';
-
-const USERS_RANGE = 1000;
 
 export async function handler(
 	_req: Request,
@@ -32,33 +36,29 @@ export async function handler(
 	// The per-user detector-version bump (DETECTOR_VERSION) triggers the same
 	// full window automatically after detection-logic changes.
 	const reprocessAll = (job.getJobContext().payload as any)?.reprocess_all === true;
-	console.log(`🌐 Scheduled transport-mode detection for all users (reprocess_all=${reprocessAll})`);
-	job.reportProgress(0, 'Enumerating users with tracker data...');
+	console.log(`🌐 Scheduled transport-mode detection (reprocess_all=${reprocessAll})`);
+	job.reportProgress(0, 'Enumerating users with new tracker data...');
 
-	// Distinct users that have tracker_data. We page through tracker_data and
-	// collect unique user_ids (RLS-free service-role read). A dedicated
-	// distinct() helper isn't on the client, so we dedupe in JS.
-	const userIds = new Set<string>();
-	let offset = 0;
-	while (true) {
-		const { data, error } = await db
-			.from('tracker_data')
-			.select('user_id')
-			.range(offset, offset + USERS_RANGE - 1);
-		if (error) {
-			console.error('❌ Failed to enumerate users:', error);
-			return { success: false, error: `Enumerate failed: ${(error as any).message}` };
-		}
-		if (!data || data.length === 0) break;
-		for (const row of data) {
-			const uid = (row as any).user_id;
-			if (uid) userIds.add(uid);
-		}
-		offset += USERS_RANGE;
-		if (data.length < USERS_RANGE) break;
+	// Only users with points in the window need a pass: a full re-decode
+	// looks back MAX_FIRST_RUN_HOURS, an incremental one just the lookback
+	// before the earliest watermark — bounded below by one hour so the
+	// hourly cadence never skips.
+	const since = reprocessAll
+		? new Date(Date.now() - 24 * 365 * 3 * 3600 * 1000)
+		: new Date(Date.now() - 26 * 3600 * 1000);
+	const { data, error } = await (db.rpc as any).invoke(
+		'transport-decode-users',
+		{ since: since.toISOString() },
+		{ namespace: 'wayli' }
+	);
+	if (error) {
+		console.error('❌ Failed to enumerate users:', error);
+		return { success: false, error: `Enumerate failed: ${(error as any).message}` };
 	}
+	const unique: string[] = ((data as any[]) ?? [])
+		.map((row) => (row as any).user_id)
+		.filter((uid): uid is string => typeof uid === 'string');
 
-	const unique = Array.from(userIds);
 	console.log(`👥 Processing ${unique.length} users`);
 
 	const now = new Date();

@@ -124,7 +124,9 @@
 	let preferredUnit = $state('metric');
 	let preferredTimezone = $state('');
 	let notificationsEnabled = $state(false);
-	let valhallaEnabled = $state(false);
+	// Default on (#264): the job treats an absent preference as opted-in, so
+	// the toggle starts true and only a saved false turns it off.
+	let valhallaEnabled = $state(true);
 	// #220: modes the user switched off — hard-excluded from detection.
 	let disabledTransportModes = $state<TransportMode[]>([]);
 
@@ -541,7 +543,7 @@
 				preferredTimezone = preferences.timezone || '';
 				preferredUnit = (preferences as any).preferences?.units || 'metric';
 				notificationsEnabled = preferences.notifications_enabled ?? false;
-				valhallaEnabled = (preferences as any).preferences?.use_valhalla_transport === true;
+				valhallaEnabled = (preferences as any).preferences?.use_valhalla_transport !== false;
 				const savedDisabled = (preferences as any).preferences?.transport_detection?.disabled_modes;
 				disabledTransportModes = Array.isArray(savedDisabled)
 					? savedDisabled.filter((m: string) => (TRANSPORT_MODES as readonly string[]).includes(m))

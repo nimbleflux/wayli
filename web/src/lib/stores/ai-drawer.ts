@@ -71,6 +71,24 @@ export type PlanSuggestion = {
 	end_date?: string;
 	description?: string;
 	primary_city?: string;
+	/**
+	 * Itinerary saved together with a trip-create chip: accepting creates the
+	 * trip AND applies these day-by-day items via apply-trip-plan-changes,
+	 * then opens the plan page. Same fields as a plan_item suggestion, minus
+	 * the chip wrapper.
+	 */
+	plan_items?: Array<{
+		day: number;
+		title: string;
+		type?: string;
+		time?: string | null;
+		end_time?: string | null;
+		address?: string | null;
+		end_address?: string | null;
+		description?: string | null;
+		cost?: number | null;
+		currency?: string | null;
+	}>;
 	// Update/Delete fields
 	item_id?: string;
 	changes?: Partial<{

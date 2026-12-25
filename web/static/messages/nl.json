@@ -2061,6 +2061,7 @@
     "trip": "Reis",
     "tripApproved": "Reis goedgekeurd",
     "tripCreated": "Reis gemaakt",
+    "tripCreatedWithPlan": "Reis aangemaakt met {count} itinerary-items",
     "tripDeleted": "Reis verwijderd",
     "tripTitlePlaceholder": "Titel van de reis",
     "tripUpdated": "Reis bijgewerkt",

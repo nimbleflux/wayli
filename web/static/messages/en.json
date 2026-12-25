@@ -1953,6 +1953,7 @@
     "tripsApproved": "{count} trips approved",
     "tripUpdated": "Trip updated",
     "tripCreated": "Trip created",
+    "tripCreatedWithPlan": "Trip created with {count} itinerary items",
     "saveTripFailed": "Failed to save trip",
     "saveEntryFailed": "Failed to save entry",
     "confirmDeleteEntry": "Delete this entry?",

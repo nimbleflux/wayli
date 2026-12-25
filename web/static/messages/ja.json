@@ -2061,6 +2061,7 @@
     "trip": "旅行",
     "tripApproved": "旅行が承認されました",
     "tripCreated": "旅行が作成されました",
+    "tripCreatedWithPlan": "旅行と {count} 件の行程項目を作成しました",
     "tripDeleted": "旅行が削除されました",
     "tripTitlePlaceholder": "旅行タイトル",
     "tripUpdated": "旅行を更新しました",

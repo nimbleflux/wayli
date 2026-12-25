@@ -2061,6 +2061,7 @@
     "trip": "Путешествие",
     "tripApproved": "Поездка одобрена",
     "tripCreated": "Поездка создана",
+    "tripCreatedWithPlan": "Поездка создана с {count} пунктами маршрута",
     "tripDeleted": "Поездка удалена",
     "tripTitlePlaceholder": "Название поездки",
     "tripUpdated": "Поездка обновлена",

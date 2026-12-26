@@ -84,6 +84,7 @@
 	import { toast } from 'svelte-sonner';
 	import { translate } from '$lib/i18n';
 	import { getFriends, type UserConnection } from '$lib/services/friend.service';
+	import { formatEntryDates } from '$lib/utils/entry-date';
 	import {
 		getTripShares,
 		shareTrip,
@@ -2057,12 +2058,7 @@
 															</span>
 														</div>
 														<span class="text-muted-foreground text-xs">
-															{new Date(entry.entry_date).toLocaleDateString(undefined, {
-																weekday: 'long',
-																year: 'numeric',
-																month: 'long',
-																day: 'numeric'
-															})}
+															{formatEntryDates(entry)}
 														</span>
 														<div class="flex-1"></div>
 														<button
@@ -2093,7 +2089,7 @@
 														</h3>
 													{/if}
 													{#if immichEnabled}
-														<ImmichPhotoStrip date={entry.entry_date} />
+														<ImmichPhotoStrip date={entry.entry_date} endDate={entry.end_date} />
 													{/if}
 													{#if mediaForEntry(trip.id, entry.id).length > 0 || entry.body}
 														{@const entryMedia = mediaForEntry(trip.id, entry.id)}

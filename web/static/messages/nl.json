@@ -2083,6 +2083,7 @@
     "uploadFailed": "Kan afbeelding niet uploaden",
     "saveBeforePexels": "Sla eerst de reis op en haal vervolgens een omslagafbeelding op.",
     "immichPhotosTakenOn": "Foto's gemaakt op {date}",
+    "immichPhotosTakenBetween": "Foto's genomen tussen {start} en {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Waar ik ben geweest",

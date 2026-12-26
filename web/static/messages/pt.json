@@ -2083,6 +2083,7 @@
     "uploadFailed": "Falha ao carregar a imagem",
     "saveBeforePexels": "Salve a viagem primeiro e depois busque uma imagem de capa.",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "Fotos tiradas entre {start} e {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Onde estive",

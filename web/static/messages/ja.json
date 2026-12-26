@@ -2083,6 +2083,7 @@
     "uploadFailed": "画像のアップロードに失敗しました",
     "saveBeforePexels": "まず旅行を保存してから、カバー画像を取得します。",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "{start} から {end} までに撮影した写真",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "訪れた場所",

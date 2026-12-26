@@ -2083,6 +2083,7 @@
     "uploadFailed": "Bild konnte nicht hochgeladen werden",
     "saveBeforePexels": "Speichern Sie zuerst die Reise und rufen Sie dann ein Titelbild ab.",
     "immichPhotosTakenOn": "Fotos aufgenommen am {date}",
+    "immichPhotosTakenBetween": "Fotos aufgenommen zwischen {start} und {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Wo ich war",

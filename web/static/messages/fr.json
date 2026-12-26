@@ -2083,6 +2083,7 @@
     "uploadFailed": "Échec du téléchargement de l'image",
     "saveBeforePexels": "Enregistrez d’abord le voyage, puis récupérez une image de couverture.",
     "immichPhotosTakenOn": "Photos prises le {date}",
+    "immichPhotosTakenBetween": "Photos prises entre le {start} et le {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Où je suis allé",

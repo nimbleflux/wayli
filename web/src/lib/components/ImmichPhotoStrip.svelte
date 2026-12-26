@@ -1,7 +1,8 @@
 <script lang="ts">
-	// Horizontal strip of Immich photos taken on a single day, shown under the
-	// journal day headers. Display-only; thumbnails stream through the
-	// immich-thumb proxy (object URLs, cached by the service).
+	// Horizontal strip of Immich photos taken on a day — or over all the days
+	// of an entry that spans several — shown under the journal day headers.
+	// Display-only; thumbnails stream through the immich-thumb proxy (object
+	// URLs, cached by the service).
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { X } from 'lucide-svelte';
@@ -9,13 +10,16 @@
 	import { immichSettings } from '$lib/stores/immich.svelte';
 	import { getSetting, loadPublicSettings } from '$lib/stores/settings.svelte';
 
-	let { date }: { date: string | number | Date } = $props();
+	let { date, endDate }: { date: string | number | Date; endDate?: string | number | Date | null } =
+		$props();
 
 	let photos = $state<ThumbRow[]>([]);
 	let loaded = $state(false);
 	let preview = $state<ThumbRow | null>(null);
 	let previewUrl = $state('');
 	let displayDay = $state('');
+	// Set when the entry covers more than one day.
+	let displayEnd = $state('');
 
 	/** Normalize any date-ish value to "YYYY-MM-DD" (same as the picker). */
 	function normalizeToDay(value: unknown): string {
@@ -37,14 +41,17 @@
 	onMount(async () => {
 		// Guard: a missing or malformed date must not crash the page.
 		const day = normalizeToDay(date);
+		const lastDay = normalizeToDay(endDate) || day;
 		displayDay = day;
+		displayEnd = lastDay > day ? lastDay : '';
 		const start = new Date(`${day}T00:00:00.000Z`);
 		if (!day || Number.isNaN(start.getTime())) {
 			loaded = true;
 			return;
 		}
 		try {
-			const end = new Date(start);
+			// Through the end of the last day.
+			const end = new Date(`${displayEnd || day}T00:00:00.000Z`);
 			end.setUTCDate(end.getUTCDate() + 1);
 			photos = (await loadPhotosForRange(start.toISOString(), end.toISOString())) as ThumbRow[];
 		} catch {
@@ -79,7 +86,11 @@
 	     so grid/flex ancestors without their own width cap don't blow out. -->
 	<div class="mb-3 min-w-0">
 		<p class="text-muted-foreground mb-1.5 text-xs font-medium">
-			{t('travel.immichPhotosTakenOn', { date: displayDay })}
+			{#if displayEnd}
+				{t('travel.immichPhotosTakenBetween', { start: displayDay, end: displayEnd })}
+			{:else}
+				{t('travel.immichPhotosTakenOn', { date: displayDay })}
+			{/if}
 		</p>
 		<div class="flex gap-2 overflow-x-auto pb-1">
 			{#each photos as photo (photo.asset_id)}

@@ -77,10 +77,13 @@ configure_nginx() {
 }
 
 # Run one Fluxbase CLI sync command. Fails when the command exits non-zero OR
-# when it reports per-resource errors: `rpc sync` and `chatbots sync` exit 0
-# after printing "Errors: N" for resources the server rejected, so an exit
-# code alone lets a procedure that failed validation ship unregistered while
-# the sync ends with "completed successfully" (points-in-bounds, v2.11.0-rc.2).
+# when it reports per-resource errors: rpc, chatbots, functions, jobs and
+# migrations sync all exit 0 after reporting resources the server rejected, so
+# an exit code alone lets a procedure that failed validation ship unregistered
+# while the sync ends with "completed successfully" (points-in-bounds,
+# v2.11.0-rc.2). The report has a different shape per command (see below); the
+# guard matched only rpc and chatbots' until v2.12.0-rc.4, so a functions or
+# jobs sync that rejected resources still passed.
 # Written for POSIX sh because charts/wayli/templates/_helpers.tpl carries the
 # same function for its init container; keep the two identical
 # (tests/unit/startup-sync-guard.test.ts runs both).
@@ -92,8 +95,15 @@ run_sync() {
         return 1
     fi
     printf '%s\n' "$sync_output"
-    if printf '%s\n' "$sync_output" | grep -qE '^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'; then
-        echo "Error: ${sync_label} sync rejected one or more resources (see Errors above)"
+    # The CLI exits 0 after rejecting resources and reports it in one of
+    # three shapes: "Errors: N" (rpc sync, chatbots sync), "Warning: N errors
+    # occurred during sync." (functions, jobs and migrations sync), and the
+    # "N created, ..., N errors" summary of `fluxbase sync all`.
+    rejected='^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'
+    rejected="${rejected}|^[[:space:]]*Warning: [1-9][0-9]* errors? occurred during sync\.?[[:space:]]*$"
+    rejected="${rejected}|^[[:space:]]*[0-9]+ created, [0-9]+ updated, [0-9]+ deleted, [0-9]+ unchanged, [1-9][0-9]* errors[[:space:]]*$"
+    if printf '%s\n' "$sync_output" | grep -qE "$rejected"; then
+        echo "Error: ${sync_label} sync rejected one or more resources (see the output above)"
         return 1
     fi
     return 0

@@ -308,8 +308,15 @@ Init container for syncing Fluxbase resources using CLI
               return 1
           fi
           printf '%s\n' "$sync_output"
-          if printf '%s\n' "$sync_output" | grep -qE '^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'; then
-              echo "Error: ${sync_label} sync rejected one or more resources (see Errors above)"
+          # The CLI exits 0 after rejecting resources and reports it in one of
+          # three shapes: "Errors: N" (rpc sync, chatbots sync), "Warning: N errors
+          # occurred during sync." (functions, jobs and migrations sync), and the
+          # "N created, ..., N errors" summary of `fluxbase sync all`.
+          rejected='^[[:space:]]*Errors:[[:space:]]*[1-9][0-9]*[[:space:]]*$'
+          rejected="${rejected}|^[[:space:]]*Warning: [1-9][0-9]* errors? occurred during sync\.?[[:space:]]*$"
+          rejected="${rejected}|^[[:space:]]*[0-9]+ created, [0-9]+ updated, [0-9]+ deleted, [0-9]+ unchanged, [1-9][0-9]* errors[[:space:]]*$"
+          if printf '%s\n' "$sync_output" | grep -qE "$rejected"; then
+              echo "Error: ${sync_label} sync rejected one or more resources (see the output above)"
               return 1
           fi
           return 0

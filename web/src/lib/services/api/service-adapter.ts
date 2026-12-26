@@ -1731,7 +1731,6 @@ export class ServiceAdapter {
 				api_key?: string;
 				model?: string;
 				api_endpoint?: string;
-				max_tokens?: number;
 				temperature?: number;
 			};
 		};
@@ -1762,12 +1761,15 @@ export class ServiceAdapter {
 			const existing = existingProviders?.find((p: any) => p.name === params.provider!.name);
 
 			if (existing) {
-				// Update existing provider
+				// Update existing provider. The response limit is the assistant's
+				// to set (its definition says 8192), so a max_tokens value an
+				// earlier Wayli version stored here is removed: an empty value
+				// unsets a key.
 				await fluxbase.admin.ai.updateProvider(existing.id, {
 					display_name: params.provider.display_name,
 					provider_type: params.provider.provider_type,
 					is_default: params.provider.is_default ?? false,
-					config: params.provider.config
+					config: { ...params.provider.config, max_tokens: '' }
 				} as any);
 			} else {
 				// Create new provider

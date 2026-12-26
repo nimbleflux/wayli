@@ -52,8 +52,10 @@
  * items (Fluxbase >= 2026.12.7; older servers ignore this line).
  * @fluxbase:confirmation-timeout 10m
  * @fluxbase:rate-limit 20/min
- * @fluxbase:daily-limit 200
- * @fluxbase:token-budget 100000/day
+ * No daily-limit or token-budget here on purpose. A limit in the definition
+ * is re-applied at every sync, and usage limits are the admin's to set in
+ * Wayli's server settings; Fluxbase keeps the stored value when the
+ * definition leaves a limit out (>= 2026.12.8).
  * @fluxbase:mcp-tools execute_sql,invoke_rpc,invoke_function,vector_search
  * @fluxbase:use-mcp-schema
  *

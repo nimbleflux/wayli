@@ -570,11 +570,15 @@ fluxbase:
   #     sync_allowed_ip_ranges: []
 
   #   ## AI/Chatbot configuration
-  #   ## Web search (the assistant's web agent) needs a Tavily key for the whole
-  #   ## instance: set ai.tavily_api_key here, or name the key of
+  #   ## Web search (the assistant's web agent) is easiest to configure in Wayli's
+  #   ## server admin settings (Tavily or SearXNG). Set it under ai here to
+  #   ## configure the whole instance instead: that takes precedence over what
+  #   ## is saved in the admin settings, which Wayli then shows as read-only.
+  #   ## Tavily needs a key: set ai.tavily_api_key, or name the key of
   #   ## fluxbase.existingSecret in fluxbase.existingSecretKeyRef.tavilyApiKey
-  #   ## (default key name: tavily-api-key). A key saved in the admin UI belongs
-  #   ## to the tenant it was saved in and serves that tenant's sessions only.
+  #   ## (default key name: tavily-api-key). SearXNG needs ai.searxng_url, the
+  #   ## URL of an instance that allows the JSON format. With both configured,
+  #   ## ai.web_search_provider picks one ("tavily" by default, or "searxng").
   #   ai:
   #     enabled: true
   #     chatbots_dir: "/app/chatbots"
@@ -604,6 +608,9 @@ fluxbase:
   #     tavily_api_key: ""
   #     tavily_default_depth: ""
   #     tavily_base_url: ""
+  #     searxng_url: ""
+  #     searxng_language: ""
+  #     web_search_provider: ""
   #     embedding_enabled: false
   #     embedding_provider: ""
   #     embedding_model: ""

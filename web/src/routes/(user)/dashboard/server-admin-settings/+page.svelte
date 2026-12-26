@@ -36,6 +36,20 @@
 	import UserAvatar from '$lib/components/ui/UserAvatar.svelte';
 	import UserEditModal from '$lib/components/UserEditModal.svelte';
 	import { ensureStorageBuckets } from '$lib/services/bucket-ensure.service';
+	import {
+		buildWebSearchConfig,
+		findWebSearchIntegration,
+		isWebSearchProvider,
+		resolveActiveWebSearch,
+		WEB_SEARCH_PROVIDERS,
+		type WebSearchIntegration,
+		type WebSearchProvider
+	} from '$lib/services/web-search.service';
+	import {
+		chatbotUsageLimits,
+		recordedUsageLimits,
+		type UsageLimits
+	} from '$lib/services/ai-usage-limits.service';
 	import { translate } from '$lib/i18n';
 	import { customValue } from '$lib/utils/custom-settings';
 	import { ServiceAdapter } from '$lib/services/api/service-adapter';
@@ -70,15 +84,37 @@
 	let immichEndpoint = $state('');
 	let isGeneratingTripRoutes = $state(false);
 
-	// Tavily web-search integration (Fluxbase ai.tool_integrations)
-	let tavilyIntegration = $state<any | null>(null);
+	// Web search (Fluxbase ai.tool_integrations of type web_search). The
+	// assistant searches with whichever provider's integration is the default,
+	// so saving a provider here also makes it the active one.
+	let webSearchProvider = $state<WebSearchProvider>('tavily');
+	let webSearchIntegrations = $state<WebSearchIntegration[]>([]);
+	// Set when the server's environment configures web search: it always wins
+	// over what is stored here, so the form has nothing to say.
+	let webSearchReadOnly = $state(false);
+	let webSearchSaving = $state(false);
+	let webSearchTesting = $state(false);
+	let webSearchTestResult = $state<{ ok: boolean; message: string } | null>(null);
 	let tavilyApiKey = $state('');
 	let tavilyBaseURL = $state('https://api.tavily.com');
 	let tavilyDepth = $state<'basic' | 'advanced'>('basic');
-	let tavilySaving = $state(false);
-	let tavilyTesting = $state(false);
-	let tavilyTestResult = $state<{ ok: boolean; message: string } | null>(null);
 	let tavilyClearing = $state(false);
+	let searxngUrl = $state('');
+	let searxngLanguage = $state('');
+
+	const tavilyIntegration = $derived(findWebSearchIntegration(webSearchIntegrations, 'tavily'));
+	const searxngIntegration = $derived(findWebSearchIntegration(webSearchIntegrations, 'searxng'));
+	const activeWebSearch = $derived(resolveActiveWebSearch(webSearchIntegrations));
+	const selectedIntegration = $derived(
+		webSearchProvider === 'tavily' ? tavilyIntegration : searxngIntegration
+	);
+	function providerNameOf(providerId: string | undefined): string {
+		return (
+			WEB_SEARCH_PROVIDERS.find((provider) => provider.id === providerId)?.name ?? providerId ?? ''
+		);
+	}
+	const selectedProviderName = $derived(providerNameOf(webSearchProvider));
+	const activeProviderName = $derived(providerNameOf(activeWebSearch?.provider));
 	let showAddUserModal = $state(false);
 	let isModalOpen = $state(false);
 	let selectedUser = $state<UserProfile | null>(null);
@@ -196,7 +232,6 @@
 	let providerApiKey = $state('');
 	let providerApiKeyConfigured = $state(false);
 	let providerApiEndpoint = $state('');
-	let providerMaxTokens = $state(4096);
 	let providerTemperature = $state(0.7);
 	let providerIsDefault = $state(true);
 	let providerReadOnly = $state(false);
@@ -441,137 +476,139 @@
 		}
 	}
 
-	// ponytail: Tavily config stored in Fluxbase's ai.tool_integrations table
-	// (not app.settings secret) because the supervisor's web agent reads the
+	// Web search config is stored in Fluxbase's ai.tool_integrations table
+	// (not app.settings secrets) because the supervisor's web agent reads the
 	// key from there — app.settings secrets aren't visible to the supervisor.
 
-	// Resolve the existing Tavily web_search integration, if any. Throws on
-	// transport/server errors so callers can surface them.
-	async function findTavilyIntegration(): Promise<any | null> {
+	async function listWebSearchIntegrations(): Promise<WebSearchIntegration[]> {
 		const { data: integrations, error } = await fluxbase.admin.ai.listIntegrations({
 			integration_type: 'web_search' as any
 		});
 		if (error) throw error;
-		return (integrations ?? []).find((i: any) => i.provider === 'tavily') ?? null;
+		return (integrations ?? []) as WebSearchIntegration[];
 	}
 
-	function isDuplicateIntegrationError(error: any): boolean {
-		const msg = String(error?.message ?? error ?? '');
-		return (
-			msg.includes('23505') ||
-			msg.includes('duplicate key') ||
-			msg.includes('tool_integrations_name_key')
-		);
-	}
+	// Fill the form from the stored integrations. Throws on transport/server
+	// errors so callers can surface them.
+	async function loadWebSearch(): Promise<void> {
+		webSearchIntegrations = await listWebSearchIntegrations();
 
-	async function updateTavilyIntegration(id: string, config: Record<string, string>) {
-		const { data, error } = await fluxbase.admin.ai.updateIntegration(id, { config });
-		if (error) throw error;
-		if (data) tavilyIntegration = data;
-	}
+		if (tavilyIntegration) {
+			tavilyBaseURL = tavilyIntegration.config?.base_url || 'https://api.tavily.com';
+			tavilyDepth = tavilyIntegration.config?.default_depth === 'advanced' ? 'advanced' : 'basic';
+		}
+		if (searxngIntegration) {
+			searxngUrl = searxngIntegration.config?.base_url || '';
+			searxngLanguage = searxngIntegration.config?.language || '';
+		}
 
-	async function saveTavily(): Promise<boolean> {
-		tavilySaving = true;
-		tavilyTestResult = null;
-		try {
-			const config: Record<string, string> = {
-				base_url: tavilyBaseURL.trim() || 'https://api.tavily.com',
-				default_depth: tavilyDepth
-			};
-			// Only send api_key when the user typed a new one. Sending the
-			// masked placeholder back would overwrite the encrypted value.
-			if (tavilyApiKey.trim()) {
-				config.api_key = tavilyApiKey.trim();
-			}
-
-			// The page load may not have finished (or its lookup failed) when
-			// the user saves. Resolve the integration fresh so an existing row
-			// is updated instead of re-created — create would hit the global
-			// unique-name constraint on ai.tool_integrations.
-			if (!tavilyIntegration?.id) {
-				try {
-					tavilyIntegration = await findTavilyIntegration();
-				} catch (e) {
-					console.warn('Failed to look up existing Tavily integration before save:', e);
-				}
-			}
-
-			if (tavilyIntegration?.id) {
-				await updateTavilyIntegration(tavilyIntegration.id, config);
-			} else {
-				if (!config.api_key) {
-					throw new Error('API key is required when creating the integration');
-				}
-				// ponytail workaround: Fluxbase rc.6 handler doesn't populate
-				// created_by from auth context (fixed in source, awaiting image
-				// rebuild). The server still accepts it via the request body, but
-				// the SDK type doesn't expose the field — cast to any.
-				const { data: userData } = await fluxbase.auth.getUser();
-				const userId = userData?.user?.id;
-				try {
-					const { data, error } = await fluxbase.admin.ai.createIntegration({
-						name: 'Tavily',
-						integration_type: 'web_search' as any,
-						provider: 'tavily' as any,
-						config,
-						enabled: true,
-						is_default: true,
-						...(userId ? { created_by: userId } : {})
-					} as any);
-					if (error) throw error;
-					if (data) tavilyIntegration = data;
-				} catch (createError: any) {
-					// The row exists but wasn't visible to the earlier lookup
-					// (e.g. it was created moments ago). Resolve and update it
-					// instead of failing the save.
-					if (isDuplicateIntegrationError(createError)) {
-						const existing = await findTavilyIntegration();
-						if (existing?.id) {
-							await updateTavilyIntegration(existing.id, config);
-							tavilyApiKey = '';
-							toast.success(t('serverAdmin.tavilySaved'));
-							return true;
-						}
-					}
-					throw createError;
-				}
-			}
-			tavilyApiKey = '';
-			toast.success(t('serverAdmin.tavilySaved'));
-			return true;
-		} catch (error: any) {
-			console.error('Failed to save Tavily config:', error);
-			toast.error(t('serverAdmin.tavilySaveFailed'), { description: error?.message });
-			return false;
-		} finally {
-			tavilySaving = false;
+		const active = activeWebSearch;
+		webSearchReadOnly = active?.read_only === true;
+		if (active && isWebSearchProvider(active.provider)) {
+			webSearchProvider = active.provider;
 		}
 	}
 
-	async function testTavily() {
-		if (!tavilyIntegration?.id) {
-			tavilyTestResult = {
+	// Store a provider's config and make it the integration the assistant
+	// uses. A key that is not sent keeps its stored value.
+	async function saveWebSearchProvider(
+		provider: WebSearchProvider,
+		config: Record<string, string>
+	): Promise<void> {
+		let existing = findWebSearchIntegration(webSearchIntegrations, provider);
+		if (!existing) {
+			// The page load may not have finished, or its lookup failed. Ask
+			// again before creating: the row name is unique, so creating a
+			// second "Tavily" would be rejected.
+			try {
+				webSearchIntegrations = await listWebSearchIntegrations();
+				existing = findWebSearchIntegration(webSearchIntegrations, provider);
+			} catch (e) {
+				console.warn('Failed to look up existing web search integrations before save:', e);
+			}
+		}
+
+		if (existing) {
+			const { error } = await fluxbase.admin.ai.updateIntegration(existing.id, {
+				config,
+				enabled: true,
+				is_default: true
+			});
+			if (error) throw error;
+		} else {
+			const { error } = await fluxbase.admin.ai.createIntegration({
+				name: WEB_SEARCH_PROVIDERS.find((entry) => entry.id === provider)?.name ?? provider,
+				integration_type: 'web_search' as any,
+				provider: provider as any,
+				config,
+				enabled: true,
+				is_default: true
+			} as any);
+			if (error) throw error;
+		}
+		webSearchIntegrations = await listWebSearchIntegrations();
+	}
+
+	async function saveWebSearch(): Promise<boolean> {
+		const provider = webSearchProvider;
+		const built = buildWebSearchConfig(provider, {
+			tavily: {
+				apiKey: tavilyApiKey,
+				baseUrl: tavilyBaseURL,
+				depth: tavilyDepth,
+				hasStoredKey: Boolean(tavilyIntegration?.config?.api_key)
+			},
+			searxng: { url: searxngUrl, language: searxngLanguage }
+		});
+		if (built.messageKey) {
+			toast.error(t(built.messageKey));
+			return false;
+		}
+
+		webSearchSaving = true;
+		webSearchTestResult = null;
+		try {
+			await saveWebSearchProvider(provider, built.config);
+			tavilyApiKey = '';
+			toast.success(t('serverAdmin.webSearchSaved'));
+			return true;
+		} catch (error: any) {
+			console.error('Failed to save the web search configuration:', error);
+			toast.error(t('serverAdmin.webSearchSaveFailed'), { description: error?.message });
+			return false;
+		} finally {
+			webSearchSaving = false;
+		}
+	}
+
+	async function testWebSearch() {
+		if (!selectedIntegration) {
+			webSearchTestResult = {
 				ok: false,
-				message: 'Save the integration first before testing.'
+				message: t('serverAdmin.webSearchTestUnsaved')
 			};
 			return;
 		}
-		tavilyTesting = true;
-		tavilyTestResult = null;
+		webSearchTesting = true;
+		webSearchTestResult = null;
 		try {
-			const { data, error } = await fluxbase.admin.ai.testIntegration(tavilyIntegration.id);
+			const { data, error } = await fluxbase.admin.ai.testIntegration(selectedIntegration.id);
 			if (error) throw error;
 			const ok = data?.status === 'ok';
-			tavilyTestResult = {
+			webSearchTestResult = {
 				ok,
-				message: ok ? t('serverAdmin.tavilyTestOk') : data?.error || t('serverAdmin.tavilyTestFail')
+				message: ok
+					? t('serverAdmin.webSearchTestOk', { provider: selectedProviderName })
+					: data?.error || t('serverAdmin.webSearchTestFail', { provider: selectedProviderName })
 			};
-			toast[ok ? 'success' : 'error'](tavilyTestResult.message);
+			toast[ok ? 'success' : 'error'](webSearchTestResult.message);
 		} catch (error: any) {
-			tavilyTestResult = { ok: false, message: error?.message || String(error) };
-			toast.error(t('serverAdmin.tavilyTestFail'), { description: tavilyTestResult.message });
+			webSearchTestResult = { ok: false, message: error?.message || String(error) };
+			toast.error(t('serverAdmin.webSearchTestFail', { provider: selectedProviderName }), {
+				description: webSearchTestResult.message
+			});
 		} finally {
-			tavilyTesting = false;
+			webSearchTesting = false;
 		}
 	}
 
@@ -579,14 +616,14 @@
 		if (!tavilyIntegration?.id) return;
 		tavilyClearing = true;
 		try {
-			// ponytail: overwrite api_key with empty string; server preserves
-			// the rest of the config. Marks the integration as not usable until
-			// a new key is provided.
+			// Send api_key as an empty string: the server keeps the rest of the
+			// config and stores the key as empty, which leaves the integration
+			// without a usable key until a new one is provided.
 			const { data, error } = await fluxbase.admin.ai.updateIntegration(tavilyIntegration.id, {
 				config: { ...(tavilyIntegration.config ?? {}), api_key: '' }
 			});
 			if (error) throw error;
-			if (data) tavilyIntegration = data;
+			webSearchIntegrations = await listWebSearchIntegrations();
 			tavilyApiKey = '';
 			toast.success(t('serverAdmin.tavilyKeyCleared'));
 		} catch (error: any) {
@@ -964,39 +1001,31 @@
 								api_key: providerApiKey || undefined,
 								model: providerModel,
 								api_endpoint: providerApiEndpoint || undefined,
-								max_tokens: providerMaxTokens,
 								temperature: providerTemperature
 							}
 						}
 					: undefined
 			});
 
-			// Push usage limits to the wayli-assistant chatbot (0 = unlimited).
-			// Fluxbase enforces these server-side on the next message via the
-			// field-level partial update (PUT /api/v1/admin/ai/chatbots/:id).
-			const dailyRequestLimit = aiQuestionLimitEnabled ? aiQuestionLimit : 0;
-			const dailyTokenBudget = aiTokenBudgetEnabled ? aiTokenBudget : 0;
+			const limits: UsageLimits = {
+				requests: aiQuestionLimitEnabled ? aiQuestionLimit : 0,
+				tokens: aiTokenBudgetEnabled ? aiTokenBudget : 0
+			};
 			try {
-				const { data: chatbots } = await fluxbase.admin.ai.listChatbots('wayli');
-				const chatbot = (chatbots ?? []).find((c: any) => c.name === 'wayli-assistant');
-				if (chatbot) {
-					await fluxbase.admin.ai.updateChatbot(chatbot.id, {
-						daily_request_limit: dailyRequestLimit,
-						daily_token_budget: dailyTokenBudget
-					});
-				}
+				await pushUsageLimits(limits);
 			} catch (e) {
 				console.error('Failed to update chatbot limits:', e);
 			}
-			// Also persist to wayli.* settings (for record-keeping / reload).
+			// Record the choice: it is what the form shows again, and what the
+			// chatbot record is put back in step with.
 			await serviceAdapter.updateCustomSetting(
 				'wayli.ai.daily_request_limit',
-				dailyRequestLimit,
+				limits.requests,
 				'AI daily question limit (0 = unlimited)'
 			);
 			await serviceAdapter.updateCustomSetting(
 				'wayli.ai.daily_token_budget',
-				dailyTokenBudget,
+				limits.tokens,
 				'AI daily token budget (0 = unlimited)'
 			);
 
@@ -1013,6 +1042,22 @@
 				description: error?.message
 			});
 		}
+	}
+
+	// Make the assistant enforce these usage limits, if it does not already.
+	// Fluxbase checks them on the chatbot record, through a field-level partial
+	// update (PUT /api/v1/admin/ai/chatbots/:id). 0 means unlimited.
+	async function pushUsageLimits(limits: UsageLimits): Promise<void> {
+		const { data: chatbots } = await fluxbase.admin.ai.listChatbots('wayli');
+		const chatbot = (chatbots ?? []).find((c: any) => c.name === 'wayli-assistant');
+		if (!chatbot) return;
+		const live = chatbotUsageLimits(chatbot);
+		if (live.requests === limits.requests && live.tokens === limits.tokens) return;
+		const { error } = await fluxbase.admin.ai.updateChatbot(chatbot.id, {
+			daily_request_limit: limits.requests,
+			daily_token_budget: limits.tokens
+		});
+		if (error) throw error;
 	}
 
 	async function refreshPlaceVisits() {
@@ -1491,7 +1536,6 @@
 				providerType = defaultProvider.provider_type ?? 'openai';
 				providerModel = defaultProvider.config?.model ?? 'gpt-4.1-mini-2025-04-14';
 				providerApiEndpoint = defaultProvider.config?.api_endpoint ?? '';
-				providerMaxTokens = defaultProvider.config?.max_tokens ?? 4096;
 				providerTemperature = defaultProvider.config?.temperature ?? 0.7;
 				providerIsDefault = defaultProvider.is_default ?? true;
 				providerReadOnly = defaultProvider.read_only ?? false;
@@ -1500,25 +1544,23 @@
 				providerApiKeyConfigured = defaultProvider.config?.api_key === '***masked***';
 			}
 
-			// Load chatbot usage limits from the live wayli-assistant record.
-			// These are enforced by Fluxbase server-side; 0 = unlimited.
+			// Usage limits are what the admin last saved in this form; never
+			// saved means Wayli's default, unlimited. Fluxbase enforces them on
+			// the chatbot record, and a sync of the chatbot definition used to
+			// reset that record, so it is put back in step with the choice.
+			const limits = recordedUsageLimits({
+				requests: customValue(custom, 'wayli.ai.daily_request_limit'),
+				tokens: customValue(custom, 'wayli.ai.daily_token_budget')
+			});
 			try {
-				const { data: chatbots } = await fluxbase.admin.ai.listChatbots('wayli');
-				// The SDK's AIChatbotSummary type doesn't (yet) include the usage
-				// limit fields the API returns; widen the found record with them.
-				const chatbot = (chatbots ?? []).find((c: any) => c.name === 'wayli-assistant') as
-					{ daily_request_limit?: number | null; daily_token_budget?: number | null } | undefined;
-				if (chatbot) {
-					const q = chatbot.daily_request_limit ?? 0;
-					aiQuestionLimitEnabled = q > 0;
-					aiQuestionLimit = q > 0 ? q : 100;
-					const tk = chatbot.daily_token_budget ?? 0;
-					aiTokenBudgetEnabled = tk > 0;
-					aiTokenBudget = tk > 0 ? tk : 200000;
-				}
+				await pushUsageLimits(limits);
 			} catch (e) {
-				console.error('Failed to load chatbot limits:', e);
+				console.error('Failed to reconcile chatbot limits:', e);
 			}
+			aiQuestionLimitEnabled = limits.requests > 0;
+			aiQuestionLimit = limits.requests > 0 ? limits.requests : 100;
+			aiTokenBudgetEnabled = limits.tokens > 0;
+			aiTokenBudget = limits.tokens > 0 ? limits.tokens : 200000;
 		}
 
 		// Custom Wayli settings — `custom` is a raw key → value map (see
@@ -1562,19 +1604,14 @@
 			pexelsApiKeyUpdatedAt = null;
 		}
 
-		// Load Tavily integration (Fluxbase ai.tool_integrations)
+		// Load web search integrations (Fluxbase ai.tool_integrations)
 		try {
-			const existing = await findTavilyIntegration();
-			tavilyIntegration = existing;
-			if (existing) {
-				tavilyBaseURL = existing.config?.base_url || 'https://api.tavily.com';
-				tavilyDepth = (existing.config?.default_depth as 'basic' | 'advanced') || 'basic';
-			}
+			await loadWebSearch();
 		} catch (err: any) {
 			// Surface this: a silently failed lookup makes saving fall back to
 			// "create", which then fails on the unique-name constraint.
-			console.warn('Failed to load Tavily integration:', err);
-			toast.warning(t('serverAdmin.tavilyLoadFailed'), { description: err?.message });
+			console.warn('Failed to load web search integrations:', err);
+			toast.warning(t('serverAdmin.webSearchLoadFailed'), { description: err?.message });
 		}
 
 		console.log('✅ Settings loaded successfully');
@@ -1711,7 +1748,7 @@
 			}
 		};
 		await run(saveWayliSettings, 0);
-		await run(saveTavily, 1);
+		await run(saveWebSearch, 1);
 		await run(saveAuthSettings, 2);
 		await run(saveEmailSettings, 3);
 		await run(saveAISettings, 4);
@@ -3412,43 +3449,23 @@
 									</div>
 								{/if}
 
-								<div class="grid grid-cols-2 gap-4">
-									<div>
-										<label
-											for="providerMaxTokens"
-											class="text-muted-foreground block text-sm font-medium"
-										>
-											{t('serverAdmin.aiMaxTokens')}
-										</label>
-										<Input
-											id="providerMaxTokens"
-											type="number"
-											bind:value={providerMaxTokens}
-											disabled={providerReadOnly}
-											min="256"
-											max="128000"
-											class="w-full"
-										/>
-									</div>
-
-									<div>
-										<label
-											for="providerTemperature"
-											class="text-muted-foreground block text-sm font-medium"
-										>
-											{t('serverAdmin.aiTemperature')}
-										</label>
-										<Input
-											id="providerTemperature"
-											type="number"
-											bind:value={providerTemperature}
-											disabled={providerReadOnly}
-											min="0"
-											max="2"
-											step="0.1"
-											class="w-full"
-										/>
-									</div>
+								<div>
+									<label
+										for="providerTemperature"
+										class="text-muted-foreground block text-sm font-medium"
+									>
+										{t('serverAdmin.aiTemperature')}
+									</label>
+									<Input
+										id="providerTemperature"
+										type="number"
+										bind:value={providerTemperature}
+										disabled={providerReadOnly}
+										min="0"
+										max="2"
+										step="0.1"
+										class="w-full"
+									/>
 								</div>
 							</div>
 
@@ -3521,134 +3538,220 @@
 					</div>
 				</div>
 
-				<!-- Web Search (Tavily) -->
+				<!-- Web search: the assistant searches with the provider selected and saved here -->
 				<div class="border-border dark:border-border dark:bg-card rounded-xl border bg-white p-6">
 					<div class="mb-4 flex items-center gap-3">
 						<Globe class="h-6 w-6 text-sky-500" />
 						<div class="flex-1">
 							<h2 class="text-foreground text-xl font-semibold">
-								{t('serverAdmin.tavilyTitle')}
+								{t('serverAdmin.webSearchTitle')}
 							</h2>
 							<p class="text-muted-foreground mt-1 text-sm">
-								{t('serverAdmin.tavilyDescription')}
-								<a
-									href="https://tavily.com"
-									target="_blank"
-									rel="noopener"
-									class="text-primary ml-1 text-xs underline"
-								>
-									{t('serverAdmin.tavilyGetKey')}
-								</a>
+								{t('serverAdmin.webSearchDescription')}
 							</p>
 						</div>
-						{#if tavilyIntegration?.id}
+						{#if activeWebSearch}
 							<span
 								class="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
 							>
-								{t('serverAdmin.tavilyConfigured')}
+								{t('serverAdmin.webSearchActive', { provider: activeProviderName })}
 							</span>
 						{/if}
 					</div>
 
-					<div class="space-y-4">
-						<!-- API Key -->
-						<div>
-							<label class="text-foreground mb-1 block text-sm font-medium" for="tavily-api-key">
-								{t('serverAdmin.tavilyKey')}
-							</label>
-							<input
-								id="tavily-api-key"
-								type="password"
-								bind:value={tavilyApiKey}
-								placeholder={t('serverAdmin.tavilyKeyPlaceholder')}
-								class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-								autocomplete="off"
-							/>
-							{#if tavilyIntegration?.config?.api_key}
+					{#if webSearchReadOnly}
+						<p
+							class="text-muted-foreground rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10"
+						>
+							{t('serverAdmin.webSearchEnvConfigured', { provider: activeProviderName })}
+						</p>
+					{:else}
+						<div class="space-y-4">
+							<!-- Provider -->
+							<div>
+								<label
+									class="text-foreground mb-1 block text-sm font-medium"
+									for="web-search-provider"
+								>
+									{t('serverAdmin.webSearchProvider')}
+								</label>
+								<select
+									id="web-search-provider"
+									bind:value={webSearchProvider}
+									class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+								>
+									{#each WEB_SEARCH_PROVIDERS as provider (provider.id)}
+										<option value={provider.id}>{provider.name}</option>
+									{/each}
+								</select>
 								<p class="text-muted-foreground mt-1 text-xs">
-									{t('serverAdmin.tavilyKeyMasked')}
-									{#if tavilyIntegration.updated_at}
-										· {new Date(tavilyIntegration.updated_at).toLocaleDateString()}
-									{/if}
+									{webSearchProvider === 'tavily'
+										? t('serverAdmin.webSearchTavilyHint')
+										: t('serverAdmin.webSearchSearxngHint')}
 								</p>
-								<button
-									type="button"
-									onclick={clearTavilyKey}
-									disabled={tavilyClearing}
-									class="text-destructive hover:text-destructive mt-1 text-xs underline disabled:opacity-50"
-								>
-									{tavilyClearing
-										? t('serverAdmin.tavilyClearing')
-										: t('serverAdmin.tavilyClearKey')}
-								</button>
-							{/if}
-						</div>
-
-						<!-- Base URL -->
-						<div>
-							<label class="text-foreground mb-1 block text-sm font-medium" for="tavily-base-url">
-								{t('serverAdmin.tavilyBaseURL')}
-							</label>
-							<input
-								id="tavily-base-url"
-								type="url"
-								bind:value={tavilyBaseURL}
-								placeholder="https://api.tavily.com"
-								class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-							/>
-						</div>
-
-						<!-- Default Depth -->
-						<div>
-							<label class="text-foreground mb-1 block text-sm font-medium" for="tavily-depth">
-								{t('serverAdmin.tavilyDepth')}
-							</label>
-							<select
-								id="tavily-depth"
-								bind:value={tavilyDepth}
-								class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
-							>
-								<option value="basic">{t('serverAdmin.tavilyDepthBasic')}</option>
-								<option value="advanced">{t('serverAdmin.tavilyDepthAdvanced')}</option>
-							</select>
-							<p class="text-muted-foreground mt-1 text-xs">
-								{t('serverAdmin.tavilyDepthHint')}
-							</p>
-						</div>
-
-						<!-- Test result -->
-						{#if tavilyTestResult}
-							<div
-								class="rounded-md border p-2 text-xs {tavilyTestResult.ok
-									? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
-									: 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400'}"
-							>
-								{tavilyTestResult.message}
+								{#if activeWebSearch && activeWebSearch.provider !== webSearchProvider}
+									<p class="text-muted-foreground mt-1 text-xs">
+										{t('serverAdmin.webSearchSwitchHint', { provider: activeProviderName })}
+									</p>
+								{/if}
 							</div>
-						{/if}
 
-						<!-- Action buttons -->
-						<div class="flex items-center justify-end gap-2 pt-2">
-							{#if tavilyIntegration?.id}
+							{#if webSearchProvider === 'tavily'}
+								<!-- API Key -->
+								<div>
+									<label
+										class="text-foreground mb-1 block text-sm font-medium"
+										for="tavily-api-key"
+									>
+										{t('serverAdmin.tavilyKey')}
+										<a
+											href="https://tavily.com"
+											target="_blank"
+											rel="noopener"
+											class="text-primary ml-2 text-xs underline"
+										>
+											{t('serverAdmin.tavilyGetKey')}
+										</a>
+									</label>
+									<input
+										id="tavily-api-key"
+										type="password"
+										bind:value={tavilyApiKey}
+										placeholder={t('serverAdmin.tavilyKeyPlaceholder')}
+										class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+										autocomplete="off"
+									/>
+									{#if tavilyIntegration?.config?.api_key}
+										<p class="text-muted-foreground mt-1 text-xs">
+											{t('serverAdmin.tavilyKeyMasked')}
+											{#if tavilyIntegration.updated_at}
+												· {new Date(tavilyIntegration.updated_at).toLocaleDateString()}
+											{/if}
+										</p>
+										<button
+											type="button"
+											onclick={clearTavilyKey}
+											disabled={tavilyClearing}
+											class="text-destructive hover:text-destructive mt-1 text-xs underline disabled:opacity-50"
+										>
+											{tavilyClearing
+												? t('serverAdmin.tavilyClearing')
+												: t('serverAdmin.tavilyClearKey')}
+										</button>
+									{/if}
+								</div>
+
+								<!-- Base URL -->
+								<div>
+									<label
+										class="text-foreground mb-1 block text-sm font-medium"
+										for="tavily-base-url"
+									>
+										{t('serverAdmin.tavilyBaseURL')}
+									</label>
+									<input
+										id="tavily-base-url"
+										type="url"
+										bind:value={tavilyBaseURL}
+										placeholder="https://api.tavily.com"
+										class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+									/>
+								</div>
+
+								<!-- Default Depth -->
+								<div>
+									<label class="text-foreground mb-1 block text-sm font-medium" for="tavily-depth">
+										{t('serverAdmin.tavilyDepth')}
+									</label>
+									<select
+										id="tavily-depth"
+										bind:value={tavilyDepth}
+										class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+									>
+										<option value="basic">{t('serverAdmin.tavilyDepthBasic')}</option>
+										<option value="advanced">{t('serverAdmin.tavilyDepthAdvanced')}</option>
+									</select>
+									<p class="text-muted-foreground mt-1 text-xs">
+										{t('serverAdmin.tavilyDepthHint')}
+									</p>
+								</div>
+							{:else}
+								<!-- Instance URL -->
+								<div>
+									<label class="text-foreground mb-1 block text-sm font-medium" for="searxng-url">
+										{t('serverAdmin.searxngUrl')}
+									</label>
+									<input
+										id="searxng-url"
+										type="url"
+										bind:value={searxngUrl}
+										placeholder={t('serverAdmin.searxngUrlPlaceholder')}
+										class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+									/>
+									<p class="text-muted-foreground mt-1 text-xs">
+										{t('serverAdmin.searxngUrlHint')}
+									</p>
+								</div>
+
+								<!-- Result language -->
+								<div>
+									<label
+										class="text-foreground mb-1 block text-sm font-medium"
+										for="searxng-language"
+									>
+										{t('serverAdmin.searxngLanguage')}
+									</label>
+									<input
+										id="searxng-language"
+										type="text"
+										bind:value={searxngLanguage}
+										placeholder="en-US"
+										class="border-border bg-background text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:ring-2 focus:outline-none"
+									/>
+									<p class="text-muted-foreground mt-1 text-xs">
+										{t('serverAdmin.searxngLanguageHint')}
+									</p>
+								</div>
+							{/if}
+
+							<!-- Test result -->
+							{#if webSearchTestResult}
+								<div
+									class="rounded-md border p-2 text-xs {webSearchTestResult.ok
+										? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400'
+										: 'border-red-300 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400'}"
+								>
+									{webSearchTestResult.message}
+								</div>
+							{/if}
+
+							<!-- Action buttons -->
+							<div class="flex items-center justify-end gap-2 pt-2">
+								{#if selectedIntegration}
+									<button
+										type="button"
+										onclick={testWebSearch}
+										disabled={webSearchTesting || webSearchSaving}
+										class="border-border text-foreground hover:bg-muted inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+									>
+										{webSearchTesting
+											? t('serverAdmin.webSearchTesting')
+											: t('serverAdmin.webSearchTest')}
+									</button>
+								{/if}
 								<button
 									type="button"
-									onclick={testTavily}
-									disabled={tavilyTesting || tavilySaving}
-									class="border-border text-foreground hover:bg-muted inline-flex items-center gap-2 rounded-md border px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
+									onclick={saveWebSearch}
+									disabled={webSearchSaving || webSearchTesting}
+									class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
 								>
-									{tavilyTesting ? t('serverAdmin.tavilyTesting') : t('serverAdmin.tavilyTest')}
+									{webSearchSaving
+										? t('serverAdmin.webSearchSaving')
+										: t('serverAdmin.saveSettings')}
 								</button>
-							{/if}
-							<button
-								type="button"
-								onclick={saveTavily}
-								disabled={tavilySaving || tavilyTesting}
-								class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50"
-							>
-								{tavilySaving ? t('serverAdmin.tavilySaving') : t('serverAdmin.saveSettings')}
-							</button>
+							</div>
 						</div>
-					</div>
+					{/if}
 				</div>
 
 				<div class="border-border dark:border-border dark:bg-card rounded-xl border bg-white p-6">

@@ -141,11 +141,15 @@ services:
       FLUXBASE_ADMIN_ENABLED: ${FLUXBASE_ADMIN_ENABLED-false}
       FLUXBASE_CORS_ALLOWED_ORIGINS: ${SITE_URL:?SITE_URL is required (e.g. http://localhost:4000)}
 
-      # Tavily web search (env-config path — bypasses DB integration storage
-      # to avoid tenant-context propagation issues in supervisor mode).
-      # The DB-stored integration in the admin UI is still available for
-      # per-tenant overrides; this env var is the instance-level default.
+      # Web search for the assistant. Setting it here makes it take precedence
+      # over the provider saved in Wayli's admin settings, which then shows the
+      # search settings as read-only. Leave these unset to configure web search
+      # there (Tavily or SearXNG).
       FLUXBASE_AI_TAVILY_API_KEY: ${FLUXBASE_AI_TAVILY_API_KEY:-}
+      FLUXBASE_AI_SEARXNG_URL: ${FLUXBASE_AI_SEARXNG_URL:-}
+      FLUXBASE_AI_SEARXNG_LANGUAGE: ${FLUXBASE_AI_SEARXNG_LANGUAGE:-}
+      # Which of the two to use when both are configured: tavily (default) or searxng
+      FLUXBASE_AI_WEB_SEARCH_PROVIDER: ${FLUXBASE_AI_WEB_SEARCH_PROVIDER:-}
 
     volumes:
       - storage_data:/app/storage

@@ -33,7 +33,8 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | d
     && apt-get install -y gh \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
-    # Install Deno (required for edge functions bundling)
+    # Install Deno, to run the Fluxbase resource tests (deno test). Bundling no
+    # longer needs it: the CLI bundles on its own since 2026.12.8.
 RUN ARCH=$(dpkg --print-architecture) \
     && if [ "$ARCH" = "amd64" ]; then DENO_ARCH="x86_64-unknown-linux-gnu"; \
     elif [ "$ARCH" = "arm64" ]; then DENO_ARCH="aarch64-unknown-linux-gnu"; \
@@ -60,7 +61,7 @@ RUN curl -fsSL https://bun.sh/install | BUN_INSTALL=/home/$USERNAME/.bun bash \
 ENV PATH=/home/$USERNAME/.bun/bin:$PATH
 
 # Install Fluxbase CLI for resource synchronization
-ARG FLUXBASE_CLI_VERSION=v2026.12.7
+ARG FLUXBASE_CLI_VERSION=v2026.12.8
 RUN curl -fsSL https://raw.githubusercontent.com/nimbleflux/fluxbase/main/install-cli.sh | bash -s -- ${FLUXBASE_CLI_VERSION:-latest}
 
 # Configure git to trust the workspace directory

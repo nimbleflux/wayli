@@ -105,7 +105,7 @@ concurrency:
 # web image, in one place. The image used to fall back to the Dockerfile's
 # own default, which stayed behind on every Fluxbase upgrade.
 env:
-  FLUXBASE_CLI_VERSION: v2026.12.7
+  FLUXBASE_CLI_VERSION: v2026.12.8
 
 jobs:
   get-version:

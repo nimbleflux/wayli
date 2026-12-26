@@ -14,10 +14,8 @@
 #     every cleanup goes in the RUN that installed the files, and ownership
 #     is set with COPY --chown.
 #   - Only what the container runs is kept. `fluxbase functions/jobs sync`
-#     bundles with deno (110 MB) at startup, so deno stays; apt and curl have
-#     no caller after the build and go.
-
-FROM denoland/deno:bin-2.6.4 AS deno-bin
+#     bundles in-process, and the server finishes whatever still needs deno,
+#     so nothing here does after the build: neither deno, apt, nor curl.
 
 #############################################
 # Stage 1: Builder
@@ -51,8 +49,6 @@ RUN bun run prepare && bun run build
 #############################################
 FROM debian:bookworm-slim AS production
 
-COPY --from=deno-bin /deno /usr/local/bin/deno
-
 # System packages, the nginx build, and their cleanup, all in one layer.
 # curl is installed only for the downloads in this RUN: the startup script
 # and the health check use wget, which stays.
@@ -70,9 +66,9 @@ COPY --from=deno-bin /deno /usr/local/bin/deno
 #   - documentation, except the packages' copyright files.
 #   - nginx-debug: the image runs `nginx`.
 # apt takes every library only it needed, so the last lines run each binary
-# the container depends on: if a later base image or deno release makes one
-# of them need something apt took along, the build fails here instead of the
-# container failing at its first sync.
+# the container depends on: if a later base image makes one of them need
+# something apt took along, the build fails here instead of the container
+# failing at its first sync.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates curl wget && \
     curl -fsSLo /tmp/nginx_signing.key https://nginx.org/keys/nginx_signing.key && \
@@ -93,7 +89,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     find /usr/share/doc -depth -type f ! -name copyright -delete && \
     find /usr/share/doc -depth -type d -empty -delete && \
     mkdir -p /run/nginx && \
-    DENO_DIR=/tmp/deno-check deno --version && \
     wget --version | head -1 && \
     nginx -v
 
@@ -103,7 +98,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # the default below is what a local `docker build` gets; keep it equal to
 # the workflow's.
 # Set FLUXBASE_CLI_VERSION to 'local' to use a pre-built CLI from ./bin/fluxbase
-ARG FLUXBASE_CLI_VERSION=v2026.12.7
+ARG FLUXBASE_CLI_VERSION=v2026.12.8
 RUN if [ "${FLUXBASE_CLI_VERSION}" = "local" ]; then \
         cp bin/fluxbase /usr/local/bin/fluxbase; \
     else \

@@ -7,7 +7,7 @@ This devcontainer provides a complete development environment for Wayli with Pos
 - **Node.js 25** (bookworm image) with **Bun**: for running the SvelteKit web application
 - **PostgreSQL 18**: Database server (`ghcr.io/nimbleflux/fluxbase-postgres:18`)
 - **Fluxbase**: Backend API service (port 8080)
-- **Development Tools**: Git, GitHub CLI, PostgreSQL client, Deno (for edge functions), Claude Code
+- **Development Tools**: Git, GitHub CLI, PostgreSQL client, Deno (for the Fluxbase resource tests), Claude Code
 
 ## Getting Started
 

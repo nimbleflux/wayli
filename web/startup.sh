@@ -129,12 +129,19 @@ sync_all() {
     # shared_modules, …) — syncing against that half-initialized state fails
     # with "relation ... does not exist". A short settle delay after /health
     # plus the container-level restart make the race self-healing.
+    # wget is the one HTTP client in the image (it also runs the health
+    # check); curl is installed for the build only. Each attempt is bounded
+    # (--timeout, --tries, as in the Helm chart's wait). The error output is
+    # kept and printed on timeout: discarding it made a missing binary, a
+    # refused connection and a 503 look the same.
     echo "Waiting for the Fluxbase server to become ready..."
-    local waits=0
-    until curl -fsS "${FLUXBASE_SERVER%/}/health" > /dev/null 2>&1; do
+    local waits=0 attempt_error=""
+    until attempt_error=$(wget -O /dev/null --timeout=5 --tries=1 "${FLUXBASE_SERVER%/}/health" 2>&1 >/dev/null); do
         waits=$((waits + 1))
         if [ "$waits" -ge 60 ]; then
             echo "Error: Fluxbase server not ready after 120s"
+            echo "Last attempt:"
+            printf '%s\n' "$attempt_error" | grep -v '^$' | tail -n 2
             exit 1
         fi
         sleep 2

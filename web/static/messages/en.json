@@ -1991,6 +1991,7 @@
     "trip": "Trip",
     "saveBeforePexels": "Save the trip first, then fetch a cover image.",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "Photos taken between {start} and {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Where I've Been",

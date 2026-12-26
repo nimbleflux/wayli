@@ -16,7 +16,15 @@
 // @ts-types="npm:@types/jszip"
 import JSZip from 'npm:jszip@3.10.1';
 
-import { safeGetEnv } from '_shared/utils/env';
+import { safeGetEnv } from './_shared/utils/env.ts';
+import {
+  dateFromUnix,
+  EntryMatcher,
+  entryPatch,
+  POLARSTEPS,
+  stepSpans,
+  type ImportedEntry
+} from './_shared/services/polarsteps-entries.ts';
 import type { FluxbaseClient, JobUtils } from './types';
 
 interface PolarstepsLocation {
@@ -119,10 +127,6 @@ function unixToISO(ts: number): string {
   return new Date(ts * 1000).toISOString();
 }
 
-function dateFromUnix(ts: number): string {
-  return new Date(ts * 1000).toISOString().slice(0, 10);
-}
-
 export async function handler(
   _req: Request,
   fluxbase: FluxbaseClient,
@@ -204,6 +208,7 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
   let tripsImported = 0;
   let tripsMerged = 0;
   let entriesCreated = 0;
+  let entriesUpdated = 0;
   let gpsPointsImported = 0;
   let photosUploaded = 0;
   let photosSkipped = 0;
@@ -233,14 +238,7 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
     const startDate = dateFromUnix(tripJson.start_date);
     const endDate = dateFromUnix(tripJson.end_date);
 
-    // Check for existing trip (merge by title + date overlap)
-    const existingTrip = await findExistingTrip(
-      fluxbase,
-      userId,
-      tripJson.name,
-      startDate,
-      endDate
-    );
+    const existingTrip = await findExistingTrip(fluxbase, userId, tripJson, startDate, endDate);
     let tripId: string;
     let isNewTrip = false;
     let tripImageUrl: string | null = null;
@@ -378,35 +376,54 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
     }
 
     let firstPhotoUrl: string | null = null;
-    // Set when this step created the entry (vs. attaching to an existing
-    // one) — only then is it safe to write blocks wholesale.
-    let createdEntryHere = false;
 
-    for (const step of steps) {
-      const entryDate = dateFromUnix(step.start_time);
+    // One entry per day the trip has steps on, covering the stretch since the
+    // previous one. A re-import finds the entries that are already there — by
+    // the step they came from, or by their day for an earlier import — and
+    // brings their days in line, instead of adding them again.
+    const existingEntries: ImportedEntry[] = [];
+    if (!isNewTrip) {
+      const { data } = await fluxbase
+        .from('trip_entries')
+        .select('id, entry_date, end_date, source, source_id')
+        .eq('trip_id', tripId)
+        .order('entry_date', { ascending: true });
+      existingEntries.push(...((data as unknown as ImportedEntry[]) ?? []));
+    }
+    const matcher = new EntryMatcher(existingEntries, steps);
 
-      // Find or create entry
+    for (const { step, span } of stepSpans(steps, startDate)) {
+      // Find or create the entry
       let entryId: string | null = null;
+      // Set when this step created the entry (vs. attaching to an existing
+      // one) — only then is it safe to write blocks wholesale.
+      let createdEntryHere = false;
 
-      if (!isNewTrip) {
-        const { data: existing } = await fluxbase
-          .from('trip_entries')
-          .select('id, cover_media_id')
-          .eq('trip_id', tripId)
-          .eq('entry_date', entryDate)
-          .limit(1);
-        if (existing && existing.length > 0) {
-          entryId = (existing[0] as any).id;
+      const match = matcher.match(step, span);
+      if (match.kind === 'update') {
+        entryId = match.entry.id;
+        const patch = entryPatch(match.entry, step, span);
+        if (Object.keys(patch).length > 0) {
+          const { error } = await fluxbase.from('trip_entries').update(patch).eq('id', entryId);
+          if (error) {
+            console.warn(`[polarsteps] Could not re-date entry ${entryId}:`, error.message);
+          } else {
+            Object.assign(match.entry, patch);
+            entriesUpdated++;
+          }
         }
-      }
-
-      if (!entryId) {
+      } else if (match.kind === 'share') {
+        entryId = match.entry.id;
+      } else {
         const entryPayload = {
           trip_id: tripId,
           user_id: userId,
           title: step.name || '',
           body: step.description || '',
-          entry_date: entryDate
+          entry_date: span.start,
+          end_date: span.end,
+          source: POLARSTEPS,
+          source_id: String(step.id)
         };
 
         const { data: entryData, error: entryError } = await fluxbase
@@ -422,9 +439,17 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
           );
           continue;
         }
-        entryId = (entryData as any).id;
+        const createdId: string = (entryData as any).id;
+        entryId = createdId;
         createdEntryHere = true;
         entriesCreated++;
+        matcher.add({
+          id: createdId,
+          entry_date: span.start,
+          end_date: span.end,
+          source: POLARSTEPS,
+          source_id: String(step.id)
+        });
       }
 
       // Upload photos for this step
@@ -622,7 +647,7 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
   }
 
   console.log(
-    `[polarsteps] Import complete: ${tripsImported} new, ${tripsMerged} merged, ${entriesCreated} entries, ${photosUploaded} photos uploaded, ${photosSkipped} photos skipped, ${gpsPointsImported} GPS points`
+    `[polarsteps] Import complete: ${tripsImported} new, ${tripsMerged} merged, ${entriesCreated} new entries, ${entriesUpdated} entries re-dated, ${photosUploaded} photos uploaded, ${photosSkipped} photos skipped, ${gpsPointsImported} GPS points`
   );
 
   safeReportProgress(job, 100, 'Import complete!');
@@ -632,6 +657,7 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
     tripsImported,
     tripsMerged,
     entriesCreated,
+    entriesUpdated,
     gpsPointsImported,
     photosUploaded,
     photosSkipped
@@ -643,15 +669,28 @@ async function doImport(fluxbase: FluxbaseClient, fluxbaseService: FluxbaseClien
 async function findExistingTrip(
   fluxbase: FluxbaseClient,
   userId: string,
-  title: string,
+  trip: PolarstepsTrip,
   startDate: string,
   endDate: string
 ): Promise<string | null> {
+  // The export's own id is the sure link: it survives a trip being renamed or
+  // redated in Wayli. The title-and-dates match below is for trips imported
+  // before the id was stored.
+  if (trip.uuid) {
+    const { data: byId } = await fluxbase
+      .from('trips')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('metadata->>polarstepsUuid', trip.uuid)
+      .limit(1);
+    if (byId && byId.length > 0) return (byId[0] as any).id;
+  }
+
   const { data } = await fluxbase
     .from('trips')
     .select('id, title, start_date, end_date')
     .eq('user_id', userId)
-    .ilike('title', title);
+    .ilike('title', trip.name);
 
   if (!data || data.length === 0) return null;
 

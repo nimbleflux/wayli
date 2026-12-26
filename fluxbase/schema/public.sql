@@ -1929,15 +1929,21 @@ CREATE TABLE IF NOT EXISTS trip_entries (
     cover_focal_y real DEFAULT 0.5,
     status text DEFAULT 'published'::text,
     blocks jsonb,
+    source text,
+    source_id text,
     CONSTRAINT trip_entries_pkey PRIMARY KEY (id),
     CONSTRAINT trip_entries_trip_id_fkey FOREIGN KEY (trip_id) REFERENCES trips (id) ON DELETE CASCADE,
     CONSTRAINT trip_entries_status_check CHECK (status IN ('published'::text, 'draft'::text))
 );
 
 
-COMMENT ON TABLE trip_entries IS 'Dated markdown journal entries within a trip (Polarsteps-style).';
+COMMENT ON TABLE trip_entries IS 'Dated markdown journal entries within a trip (Polarsteps-style). entry_date is the first day of the entry and end_date the last (NULL = entry_date only): a day, or the stretch since the previous entry.';
 
 COMMENT ON COLUMN trip_entries.blocks IS 'Ordered content blocks: {"v":1,"blocks":[{"t":"text","md":"…"},{"t":"photos","ids":["<trip_media.id>",…]}]}. Source of truth for entry content; body is the flat markdown projection (inline wayli-media: tokens at photo-block positions) kept for legacy clients, search, and excerpts. NULL = not yet migrated, derive from body + trip_media.';
+
+COMMENT ON COLUMN trip_entries.source IS 'The import that created the entry, e.g. ''polarsteps''. NULL = written by the user. Entries with a source are brought in line with it again when that import is re-run.';
+
+COMMENT ON COLUMN trip_entries.source_id IS 'The import''s own id of the item behind the entry. With source, this is what a re-import matches an entry on, whatever the user renamed or redated it to. NULL when source is NULL.';
 
 
 COMMENT ON COLUMN trip_entries.highlight_start IS 'Optional start of the map highlight window. NULL = use entry_date 00:00.';
@@ -1950,6 +1956,14 @@ COMMENT ON COLUMN trip_entries.highlight_end IS 'Optional end of the map highlig
 --
 
 CREATE INDEX IF NOT EXISTS idx_trip_entries_entry_date ON trip_entries (entry_date);
+
+--
+-- Name: trip_entries_source_key; Type: INDEX; Schema: -; Owner: -
+--
+
+-- One entry per imported item within a trip, so a re-import can never add a
+-- second entry for the same item.
+CREATE UNIQUE INDEX IF NOT EXISTS trip_entries_source_key ON trip_entries (trip_id, source, source_id) WHERE (source_id IS NOT NULL);
 
 --
 -- Name: idx_trip_entries_trip_id; Type: INDEX; Schema: -; Owner: -

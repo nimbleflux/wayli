@@ -2083,6 +2083,7 @@
     "uploadFailed": "이미지를 업로드하지 못했습니다.",
     "saveBeforePexels": "먼저 여행을 저장한 다음 표지 이미지를 가져오세요.",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "{start}부터 {end}까지 촬영한 사진",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "내가 방문한 곳",

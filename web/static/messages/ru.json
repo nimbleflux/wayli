@@ -2083,6 +2083,7 @@
     "uploadFailed": "Не удалось загрузить изображение",
     "saveBeforePexels": "Сначала сохраните поездку, а затем скачайте обложку.",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "Фото сделаны в период с {start} по {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Где я был",

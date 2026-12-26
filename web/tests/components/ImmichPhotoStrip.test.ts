@@ -89,4 +89,43 @@ describe('ImmichPhotoStrip', () => {
 			'2026-09-06T00:00:00.000Z'
 		);
 	});
+
+	it('queries every day of an entry that spans several [start, end+1day)', async () => {
+		photosByCall.push([]);
+		render(ImmichPhotoStrip, { props: { date: '2026-09-03', endDate: '2026-09-05' } });
+		await waitFor(() => expect(loadPhotosForRange).toHaveBeenCalled());
+		expect(loadPhotosForRange).toHaveBeenCalledWith(
+			'2026-09-03T00:00:00.000Z',
+			'2026-09-06T00:00:00.000Z'
+		);
+	});
+
+	it('names both days of an entry that spans several', async () => {
+		photosByCall.push([
+			{
+				asset_id: 'a1',
+				taken_at: '2026-09-04T10:00:00Z',
+				city: 'Kyoto',
+				state: null,
+				country: null
+			}
+		]);
+		const { container } = render(ImmichPhotoStrip, {
+			props: { date: '2026-09-03', endDate: '2026-09-05' }
+		});
+		await waitFor(() => {
+			expect(container.textContent).toContain('travel.immichPhotosTakenBetween');
+		});
+		expect(container.textContent).not.toContain('travel.immichPhotosTakenOn');
+	});
+
+	it('an end date on or before the day leaves it a single day', async () => {
+		photosByCall.push([]);
+		render(ImmichPhotoStrip, { props: { date: '2026-09-05', endDate: '2026-09-05' } });
+		await waitFor(() => expect(loadPhotosForRange).toHaveBeenCalled());
+		expect(loadPhotosForRange).toHaveBeenCalledWith(
+			'2026-09-05T00:00:00.000Z',
+			'2026-09-06T00:00:00.000Z'
+		);
+	});
 });

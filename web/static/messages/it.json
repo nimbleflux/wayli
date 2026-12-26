@@ -2083,6 +2083,7 @@
     "uploadFailed": "Impossibile caricare l'immagine",
     "saveBeforePexels": "Salva prima il viaggio, quindi recupera un'immagine di copertina.",
     "immichPhotosTakenOn": "Photos taken on {date}",
+    "immichPhotosTakenBetween": "Foto scattate tra il {start} e il {end}",
     "immichTripHint": "{count} photo(s) from your Immich library were taken during this trip but are not attached yet.",
     "immichTripHintAdd": "Add photos",
     "whereIveBeen": "Dove sono stato",

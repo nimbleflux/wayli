@@ -692,6 +692,16 @@ jobs:
             exit 1
           fi
 
+      # This job has failed on the hosted runner without printing a cause
+      # (v2.12.0-rc.3: packageGplayRelease, and signGplayReleaseBundle on the
+      # rerun), while the same command succeeds elsewhere. Record what the
+      # build had to work with so such a failure can be attributed.
+      - name: Report runner capacity
+        run: |
+          df -h / "$RUNNER_TEMP"
+          free -m
+          echo "cores: $(nproc)"
+
       - name: Build release APKs + Play AAB
         env:
           GITHUB_ACTOR: ${{ github.actor }}
@@ -702,9 +712,24 @@ jobs:
           WAYLI_KEY_PASSWORD: ${{ secrets.WAYLI_KEY_PASSWORD }}
         run: |
           cd android
+          # --stacktrace: AGP reports a failure inside a packaging or signing
+          # worker as "A failure occurred while executing …" and nothing else
+          # unless the cause is printed.
           ./gradlew :app:assembleGplayRelease :app:assembleFossRelease :app:bundleGplayRelease \
             -PversionName=${{ env.VERSION }} \
-            -PversionCode=${{ steps.version.outputs.versionCode }}
+            -PversionCode=${{ steps.version.outputs.versionCode }} \
+            --stacktrace
+
+      - name: Upload build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: android-release-build-diagnostics
+          path: |
+            android/build/reports/problems/
+            android/app/build/outputs/logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Rename artifacts
         env:

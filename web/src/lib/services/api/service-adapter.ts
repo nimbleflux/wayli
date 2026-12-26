@@ -3,6 +3,7 @@
 
 import type { AuthSession } from '@nimbleflux/fluxbase-sdk';
 import type { PublicServerSettings, AdminSettingsResponse } from '$lib/types/settings.types';
+import { mapIdBatches } from '$lib/utils/id-batches';
 
 export interface ServiceAdapterConfig {
 	session: AuthSession;
@@ -711,17 +712,17 @@ export class ServiceAdapter {
 		}
 
 		// Fetch trips to approve
-		const { data: trips, error: fetchError } = await fluxbase
-			.from<Record<string, any>>('trips')
-			.select('*')
-			.eq('user_id', userData.user.id)
-			.in('id', tripIds);
-
-		if (fetchError) {
-			throw new Error(fetchError.message || 'Failed to fetch trips');
-		}
-
-		const tripsArray = (trips as unknown as Record<string, any>[]) ?? [];
+		const tripsArray = await mapIdBatches(tripIds, async (batch) => {
+			const { data, error: fetchError } = await fluxbase
+				.from<Record<string, any>>('trips')
+				.select('*')
+				.eq('user_id', userData.user.id)
+				.in('id', batch);
+			if (fetchError) {
+				throw new Error(fetchError.message || 'Failed to fetch trips');
+			}
+			return (data as unknown as Record<string, any>[]) ?? [];
+		});
 		if (tripsArray.length === 0) {
 			throw new Error('No trips found to approve');
 		}
@@ -891,22 +892,26 @@ export class ServiceAdapter {
 			throw new Error('User not authenticated');
 		}
 
-		// Update trips status to 'rejected'
-		const { data: rejectedTrips, error } = await fluxbase
-			.from<Record<string, any>>('trips')
-			.update({
-				status: 'rejected',
-				updated_at: new Date().toISOString()
-			})
-			.eq('user_id', userData.user.id)
-			.in('id', tripIds)
-			.select();
+		// Update trips status to 'rejected'. One request per batch of ids: a
+		// list this long does not fit in a query string (see mapIdBatches).
+		const rejectedTrips = await mapIdBatches(tripIds, async (batch) => {
+			const { data, error } = await fluxbase
+				.from<Record<string, any>>('trips')
+				.update({
+					status: 'rejected',
+					updated_at: new Date().toISOString()
+				})
+				.eq('user_id', userData.user.id)
+				.in('id', batch)
+				.select();
 
-		if (error) {
-			throw new Error(error.message || 'Failed to reject trips');
-		}
+			if (error) {
+				throw new Error(error.message || 'Failed to reject trips');
+			}
+			return (data as unknown as Record<string, any>[] | null) ?? [];
+		});
 
-		return { rejected: rejectedTrips || [] };
+		return { rejected: rejectedTrips };
 	}
 
 	async createTripFromSuggestion(suggestedTripId: string) {

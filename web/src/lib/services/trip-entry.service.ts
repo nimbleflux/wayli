@@ -4,6 +4,7 @@
  */
 
 import { fluxbase } from '$lib/fluxbase';
+import { mapIdBatches } from '$lib/utils/id-batches';
 import { storageRefToUrl } from '$lib/utils/inline-media';
 import type {
 	TripEntry,
@@ -53,25 +54,33 @@ export async function listAllEntries(): Promise<
 
 	// Batch-fetch trip data for all entries' trip_ids
 	const tripIds = [...new Set(entries.map((e) => e.trip_id))];
-	const { data: tripData } = await fluxbase
-		.from<Record<string, any>>('trips')
-		.select('id, title, start_date, end_date, image_url')
-		.in('id', tripIds);
+	const tripData = await mapIdBatches(tripIds, async (batch) => {
+		const { data } = await fluxbase
+			.from<Record<string, any>>('trips')
+			.select('id, title, start_date, end_date, image_url')
+			.in('id', batch);
+		return (data as any[]) ?? [];
+	});
 
 	const tripMap = new Map<string, any>();
-	for (const t of (tripData as any[]) ?? []) {
+	for (const t of tripData) {
 		tripMap.set(t.id, t);
 	}
 
-	// Batch-fetch media for all entries to resolve cover photos
-	const { data: mediaData } = await fluxbase
-		.from<Record<string, any>>('trip_media')
-		.select('id, entry_id, storage_path, thumbnail_path')
-		.in('entry_id', entries.map((e) => e.id).filter(Boolean))
-		.order('sort_order', { ascending: true });
+	// Batch-fetch media for all entries to resolve cover photos. Ordered
+	// within an entry, which is what the cover needs: a batch holds whole
+	// entries, so the order survives being asked for in batches.
+	const mediaData = await mapIdBatches(entries.map((e) => e.id).filter(Boolean), async (batch) => {
+		const { data } = await fluxbase
+			.from<Record<string, any>>('trip_media')
+			.select('id, entry_id, storage_path, thumbnail_path')
+			.in('entry_id', batch)
+			.order('sort_order', { ascending: true });
+		return (data as any[]) ?? [];
+	});
 
 	const mediaByEntry = new Map<string, any[]>();
-	for (const m of (mediaData as any[]) ?? []) {
+	for (const m of mediaData) {
 		const list = mediaByEntry.get(m.entry_id) ?? [];
 		list.push(m);
 		mediaByEntry.set(m.entry_id, list);

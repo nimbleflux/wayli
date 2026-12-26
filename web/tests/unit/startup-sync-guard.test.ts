@@ -4,10 +4,12 @@ import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// `fluxbase rpc sync` exits 0 after printing "Errors: N" for procedures the
-// server rejected. The resource sync only checked exit codes, so an RPC that
-// failed validation (points-in-bounds, v2.11.0-rc.2) shipped unregistered
-// while the sync reported success. run_sync closes that gap. It exists twice,
+// The `fluxbase … sync` commands exit 0 after reporting resources the server
+// rejected: `rpc sync` and `chatbots sync` print "Errors: N", `functions sync`
+// and `jobs sync` print "Warning: N errors occurred during sync.". The resource
+// sync only checked exit codes, so an RPC that failed validation
+// (points-in-bounds, v2.11.0-rc.2) shipped unregistered while the sync
+// reported success. run_sync closes that gap. It exists twice,
 // for the two ways the sync runs: in the image's startup script (compose, bash)
 // and in the chart's sync init container (Kubernetes, /bin/sh). Both run here
 // so neither can break, or drift from the other, unnoticed.
@@ -80,6 +82,36 @@ describe.each(Object.entries(sources))('run_sync in %s', (_name, source) => {
 
 	it('does not mistake other output for the summary line', () => {
 		const result = run(source, 'Bundling report-errors: Errors: 2 found\n  Unchanged: 31');
+		expect(result.status).toBe(0);
+	});
+
+	it('fails a sync that reports errors the way functions and jobs sync do', () => {
+		// `functions sync` and `jobs sync` print a warning where rpc sync
+		// prints "Errors: N". Until v2.12.0-rc.4 the guard knew only the
+		// latter, so a functions sync whose bundling failed on the server
+		// passed with five functions missing.
+		const result = run(
+			source,
+			[
+				"Synced functions to namespace 'wayli': 6 created, 0 updated, 0 deleted.",
+				'Warning: 5 errors occurred during sync.',
+				'  - immich-search: bundle error: bundle failed: error: Module not found'
+			].join('\n')
+		);
+		expect(result.status).toBe(1);
+		expect(result.stdout).toContain('Error: RPC procedure sync rejected one or more resources');
+	});
+
+	it('fails a `sync all` summary that counts errors', () => {
+		const result = run(source, '  11 created, 0 updated, 0 deleted, 0 unchanged, 5 errors');
+		expect(result.status).toBe(1);
+	});
+
+	it('is not tripped by a zero', () => {
+		const result = run(
+			source,
+			"Synced jobs to namespace 'wayli': 24 created, 0 updated, 0 deleted.\nWarning: 0 errors occurred during sync.\n  24 created, 0 updated, 0 deleted, 0 unchanged, 0 errors"
+		);
 		expect(result.status).toBe(0);
 	});
 

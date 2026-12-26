@@ -101,6 +101,12 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+# The Fluxbase CLI the release installs on the runner and builds into the
+# web image, in one place. The image used to fall back to the Dockerfile's
+# own default, which stayed behind on every Fluxbase upgrade.
+env:
+  FLUXBASE_CLI_VERSION: v2026.12.7
+
 jobs:
   get-version:
     runs-on: ubuntu-latest
@@ -491,8 +497,6 @@ jobs:
       - name: Install Fluxbase CLI
         # Pinned, checksum-verified download (replaces curl|bash from the
         # mutable main branch — same approach as the Dockerfile).
-        env:
-          FLUXBASE_CLI_VERSION: v2026.12.7
         run: |
           curl -fsSLo /tmp/fluxbase.tar.gz "https://github.com/nimbleflux/fluxbase/releases/download/${FLUXBASE_CLI_VERSION}/fluxbase-linux-amd64.tar.gz"
           curl -fsSLo /tmp/fluxbase.tar.gz.sha256 "https://github.com/nimbleflux/fluxbase/releases/download/${FLUXBASE_CLI_VERSION}/fluxbase-linux-amd64.tar.gz.sha256"
@@ -795,6 +799,8 @@ jobs:
           context: .
           push: true
           platforms: linux/amd64
+          build-args: |
+            FLUXBASE_CLI_VERSION=${{ env.FLUXBASE_CLI_VERSION }}
           tags: ghcr.io/nimbleflux/wayli:v${{ env.VERSION }}-amd64
           cache-from: type=gha,scope=amd64
           cache-to: type=gha,mode=max,scope=amd64
@@ -837,6 +843,8 @@ jobs:
           context: .
           push: true
           platforms: linux/arm64
+          build-args: |
+            FLUXBASE_CLI_VERSION=${{ env.FLUXBASE_CLI_VERSION }}
           tags: ghcr.io/nimbleflux/wayli:v${{ env.VERSION }}-arm64
           cache-from: type=gha,scope=arm64
           cache-to: type=gha,mode=max,scope=arm64

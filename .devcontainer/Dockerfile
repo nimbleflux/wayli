@@ -50,8 +50,13 @@ ARG USERNAME=node
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-# Install Bun
-RUN curl -fsSL https://bun.sh/install | bash
+# Install Bun. The installer puts it in $BUN_INSTALL (default: $HOME/.bun) and
+# this RUN executes as root, so point it at the dev user's home, where PATH
+# and post-create.sh look for it. Installed to /root it is unreachable for the
+# node user, and post-create.sh downloads it again on every container create.
+# The variable goes on the installer (bash), not on curl.
+RUN curl -fsSL https://bun.sh/install | BUN_INSTALL=/home/$USERNAME/.bun bash \
+    && chown -R $USERNAME:$USERNAME /home/$USERNAME/.bun
 ENV PATH=/home/$USERNAME/.bun/bin:$PATH
 
 # Install Fluxbase CLI for resource synchronization

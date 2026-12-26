@@ -340,14 +340,15 @@ static serving — there is no worker stage.
 
 The root `Dockerfile` uses a multi-stage build approach:
 
-- **`deno-bin` stage**: provides the Deno binary for Fluxbase edge functions
 - **`builder` stage**: Bun installs dependencies and builds the SvelteKit app
 - **`production` stage**: debian-slim with nginx serving the static build (port configurable via `PORT`, default 80)
 
 At startup, `startup.sh` templates runtime environment variables into the built
 HTML and syncs Fluxbase resources (RPC, functions, jobs, chatbots, schema) via
-the Fluxbase CLI. There is no `APP_MODE` switch — every container serves the web
-app; background processing runs as Fluxbase jobs on the platform.
+the Fluxbase CLI, which bundles functions and jobs itself; the server finishes
+the few that need deno, so the image carries neither deno nor a Node runtime.
+There is no `APP_MODE` switch — every container serves the web app; background
+processing runs as Fluxbase jobs on the platform.
 
 ### Runtime Environment Variables
 

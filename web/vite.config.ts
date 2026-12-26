@@ -67,9 +67,11 @@ export default defineConfig(({ mode }) => {
 			}
 		},
 		build: {
-			// Enable source maps for debugging (always on so production errors
-			// have readable stack traces; the .map files are not served unless
-			// explicitly configured, so this doesn't expose source to users).
+			// Source maps for debugging: always on so production errors have
+			// readable stack traces. The .map files ship with the other static
+			// files and nginx serves them (a browser fetches one whenever
+			// DevTools is open), so they do expose source — which is fine for a
+			// public repo. They are about two thirds of the build output's size.
 			sourcemap: true,
 
 			// ponytail: SvelteKit owns rollupOptions.output.{entry,chunk,asset}FileNames

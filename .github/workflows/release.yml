@@ -453,7 +453,12 @@ jobs:
 
             printf '\n**%s commits** by **%s contributors**\n\n' "$COMMIT_COUNT" "$CONTRIBUTOR_COUNT"
             printf '**Full Changelog**: https://github.com/${{ github.repository }}/compare/%s...v%s\n' "$PREV_TAG" "${{ needs.get-version.outputs.version }}"
-          } > /tmp/changelog.md
+          # Commit subjects quote Fluxbase's chatbot annotations
+          # ("chore(rpc): declare the SELECT-only RPCs @fluxbase:readonly"). In
+          # release notes GitHub autolinks "@fluxbase" to an unrelated account
+          # of that name and lists it as a contributor, so put each annotation
+          # in a code span, where mentions are not linked.
+          } | sed -E 's/`?@fluxbase(:[A-Za-z0-9_-]+|:)?`?/`@fluxbase\1`/' > /tmp/changelog.md
 
           echo "--- Generated changelog ---"
           cat /tmp/changelog.md

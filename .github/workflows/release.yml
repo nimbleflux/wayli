@@ -764,6 +764,12 @@ jobs:
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3
         with:
           tag_name: v${{ env.VERSION }}
+          # Must repeat the create step's draft decision: this step updates
+          # the existing release, and the action's draft default (false)
+          # would publish an rc draft as a side effect of attaching files
+          # (rc.8 shipped that way before this line existed).
+          draft: ${{ env.IS_RC == 'true' }}
+          prerelease: ${{ env.IS_RC == 'true' }}
           files: |
             android/app/build/outputs/apk/gplay/release/wayli-${{ env.VERSION }}${{ steps.keystore.outputs.asset_suffix }}-gplay.apk
             android/app/build/outputs/apk/foss/release/wayli-${{ env.VERSION }}${{ steps.keystore.outputs.asset_suffix }}-foss.apk

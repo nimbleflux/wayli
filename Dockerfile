@@ -98,7 +98,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # the default below is what a local `docker build` gets; keep it equal to
 # the workflow's.
 # Set FLUXBASE_CLI_VERSION to 'local' to use a pre-built CLI from ./bin/fluxbase
-ARG FLUXBASE_CLI_VERSION=v2026.12.8
+ARG FLUXBASE_CLI_VERSION=v2026.12.9
 RUN if [ "${FLUXBASE_CLI_VERSION}" = "local" ]; then \
         cp bin/fluxbase /usr/local/bin/fluxbase; \
     else \

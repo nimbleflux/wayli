@@ -12,14 +12,20 @@ import type { PlanSuggestion } from '$lib/stores/ai-drawer';
 export type ParsedSuggestion = PlanSuggestion;
 
 /**
- * Tolerantly parse a JSON array string into suggestions. Handles common LLM
- * output quirks: trailing commas before `}`/`]`, and single-quoted strings.
- * Returns null when parsing fails or the result isn't a non-empty array.
+ * Tolerantly parse a JSON array string into suggestions. A single JSON object
+ * — the trip-create chip's contract — parses as a one-element array. Handles
+ * common LLM output quirks: trailing commas before `}`/`]`, and single-quoted
+ * strings. Returns null when parsing fails or nothing usable remains.
  */
 export function safeJsonArrayParse(raw: string): ParsedSuggestion[] | null {
+	const fromParsed = (parsed: unknown): ParsedSuggestion[] | null => {
+		if (Array.isArray(parsed)) return parsed.length > 0 ? parsed : null;
+		// A proposal can be one object: the trip-create chip.
+		if (parsed && typeof parsed === 'object') return [parsed as ParsedSuggestion];
+		return null;
+	};
 	try {
-		const parsed = JSON.parse(raw);
-		return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+		return fromParsed(JSON.parse(raw));
 	} catch {
 		// Fall through to tolerant fixups.
 	}
@@ -29,8 +35,7 @@ export function safeJsonArrayParse(raw: string): ParsedSuggestion[] | null {
 			.replace(/'([^']*)'(\s*:)/g, '"$1"$2') // 'key':
 			.replace(/:\s*'([^']*)'/g, ': "$1"') // : 'value'
 			.replace(/'([^']*)'/g, '"$1"'); // remaining 'str'
-		const parsed = JSON.parse(fixed);
-		return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+		return fromParsed(JSON.parse(fixed));
 	} catch {
 		return null;
 	}

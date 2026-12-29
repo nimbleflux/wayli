@@ -285,6 +285,7 @@
 				]);
 				items = planItems;
 				collaborators = collabs;
+				void fillStopLocations();
 			}
 		} catch (err) {
 			console.error('Failed to load trip plan:', err);
@@ -292,6 +293,41 @@
 			isLoading = false;
 		}
 	});
+
+	// Stops with an address but no coordinates (itineraries from the
+	// assistant's chip) are geocoded in the background and persisted, so the
+	// maps fill in without anyone re-entering the stops. Best-effort and
+	// once per stop per session; a manual fix through the edit panel stays.
+	async function fillStopLocations() {
+		const { attemptedGeocodesFor } = await import('$lib/services/plan-geocode-attempts.svelte');
+		const attempted = attemptedGeocodesFor(tripId);
+		const { stopsNeedingGeocode, fillMissingLocations } =
+			await import('$lib/services/plan-geocode-fill.service');
+		if (stopsNeedingGeocode(items, attempted).length === 0) return;
+		const { getPeliasEndpoint } = await import('$lib/services/external/pelias.service');
+		const endpoint = await getPeliasEndpoint();
+		const fills = await fillMissingLocations(items, attempted, {
+			geocode: async (address) => {
+				const res = await fetch(
+					`${endpoint}/v1/search?text=${encodeURIComponent(address)}&size=1`,
+					{ headers: { Accept: 'application/json' } }
+				);
+				const data = await res.json();
+				const feat = data.features?.[0];
+				if (!feat?.geometry?.coordinates) return null;
+				const [lng, lat] = feat.geometry.coordinates;
+				return { lat, lng };
+			},
+			updateItem: (id, location) => updatePlanItem(id, { location }),
+			delayMs: 300,
+			max: 12
+		});
+		if (fills.length > 0) {
+			const byId = new Map(fills.map((f) => [f.id, f.location]));
+			items = items.map((i) => (byId.has(i.id) ? { ...i, location: byId.get(i.id)! } : i));
+			toast.success(t('plan.stopsGeocoded', { count: fills.length }));
+		}
+	}
 
 	// ponytail: register a page-context effect + accept-suggestion handler with
 	// the global AI drawer. Runs whenever trip/items change. Drawer arriving on

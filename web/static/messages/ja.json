@@ -1967,6 +1967,7 @@
     "stopLocation": "停車場所",
     "stops": "{count} 回止まります",
     "stopsAcrossDays": "{days} 日間で {stops} 回の停車",
+    "stopsGeocoded": "地図に {count} 件の停止地点を配置しました",
     "titlePlaceholder": "タイトル",
     "tripNotFound": "旅行が見つかりません。",
     "type": {

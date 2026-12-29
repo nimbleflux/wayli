@@ -1967,6 +1967,7 @@
     "stopLocation": "停靠地点",
     "stops": "{count} 站",
     "stopsAcrossDays": "{stops} 停在 {days} 天",
+    "stopsGeocoded": "已在地图上标注 {count} 个停留点",
     "titlePlaceholder": "标题",
     "tripNotFound": "未找到行程。",
     "type": {

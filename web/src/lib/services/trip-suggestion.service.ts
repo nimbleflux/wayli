@@ -62,6 +62,9 @@ export async function createTripFromSuggestion(item: PlanSuggestion): Promise<Cr
 	}
 
 	// The RPC's change shape: snake_case, the chip's camelCase left behind.
+	// lat/lng ride along when the model knows them — apply-trip-plan-changes
+	// validates and stores them, and a stop with coordinates is a stop the
+	// map can draw.
 	const changes = planItems.map((pi) => ({
 		op: 'add',
 		title: pi.title,
@@ -71,6 +74,8 @@ export async function createTripFromSuggestion(item: PlanSuggestion): Promise<Cr
 		end_time: pi.end_time ?? null,
 		address: pi.address ?? null,
 		end_address: pi.end_address ?? null,
+		lat: pi.lat ?? null,
+		lng: pi.lng ?? null,
 		description: pi.description ?? null,
 		cost_estimate: pi.cost ?? null,
 		currency: pi.currency ?? null

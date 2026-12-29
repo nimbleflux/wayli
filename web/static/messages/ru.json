@@ -1967,6 +1967,7 @@
     "stopLocation": "Место остановки",
     "stops": "{count} остановок",
     "stopsAcrossDays": "{stops} остановок через {days} дней",
+    "stopsGeocoded": "{count} остановок нанесено на карту",
     "titlePlaceholder": "Заголовок",
     "tripNotFound": "Поездка не найдена.",
     "type": {

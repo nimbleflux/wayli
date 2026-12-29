@@ -1967,6 +1967,7 @@
     "stopLocation": "Locatie stoppen",
     "stops": "{count} stops",
     "stopsAcrossDays": "{stops} stops verspreid over {days} dagen",
+    "stopsGeocoded": "{count} stops op de kaart gezet",
     "titlePlaceholder": "Titel",
     "tripNotFound": "Reis niet gevonden.",
     "type": {

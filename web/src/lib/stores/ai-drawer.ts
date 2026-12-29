@@ -85,6 +85,9 @@ export type PlanSuggestion = {
 		end_time?: string | null;
 		address?: string | null;
 		end_address?: string | null;
+		/** Coordinates when the model knows them (discover-places, web sources). */
+		lat?: number | null;
+		lng?: number | null;
 		description?: string | null;
 		cost?: number | null;
 		currency?: string | null;

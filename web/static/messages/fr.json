@@ -1967,6 +1967,7 @@
     "stopLocation": "Emplacement de l'arrêt",
     "stops": "{count} arrêts",
     "stopsAcrossDays": "{stops} arrêts sur {days} jours",
+    "stopsGeocoded": "{count} arrêts placés sur la carte",
     "titlePlaceholder": "Titre",
     "tripNotFound": "Voyage introuvable.",
     "type": {

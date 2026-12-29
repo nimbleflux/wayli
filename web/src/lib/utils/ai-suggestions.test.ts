@@ -34,9 +34,24 @@ describe('safeJsonArrayParse', () => {
 		expect(safeJsonArrayParse('[]')).toBeNull();
 	});
 
-	it('returns null for a non-array', () => {
-		expect(safeJsonArrayParse('{"a":1}')).toBeNull();
+	it('parses a single JSON object as a one-element array (the trip-create chip)', () => {
+		const chip =
+			'{"target":"trip","action":"create","day":0,"title":"Paris Summer Weekend","type":"trip","start_date":"2027-06-11","end_date":"2027-06-13","plan_items":[{"day":1,"title":"Explore Le Marais","time":"16:00"}]}';
+		const out = safeJsonArrayParse(chip);
+		expect(out).toHaveLength(1);
+		expect(out![0].target).toBe('trip');
+		expect(out![0].title).toBe('Paris Summer Weekend');
+	});
+
+	it('parses a single-quoted single object through the tolerant path', () => {
+		const out = safeJsonArrayParse("{'target':'trip','action':'create','title':'Rome'}");
+		expect(out).toHaveLength(1);
+		expect(out![0].title).toBe('Rome');
+	});
+
+	it('returns null for a scalar', () => {
 		expect(safeJsonArrayParse('"text"')).toBeNull();
+		expect(safeJsonArrayParse('42')).toBeNull();
 	});
 
 	it('tolerates trailing commas before } and ]', () => {
@@ -94,6 +109,22 @@ describe('extractSuggestions', () => {
 		const out = extractSuggestions(content);
 		expect(out).toHaveLength(1);
 		expect(out[0].title).toBe('A');
+	});
+
+	it('extracts the trip-create chip from a fenced single object', () => {
+		const content = [
+			'## Paris weekend',
+			'',
+			'Nothing has been saved yet.',
+			'',
+			'```json',
+			'{"target":"trip","action":"create","day":0,"title":"Paris Summer Weekend","type":"trip","start_date":"2027-06-11","end_date":"2027-06-13","plan_items":[{"day":1,"title":"Explore Le Marais","time":"16:00"}]}',
+			'```'
+		].join('\n');
+		const out = extractSuggestions(content);
+		expect(out).toHaveLength(1);
+		expect(out[0].target).toBe('trip');
+		expect(out[0].start_date).toBe('2027-06-11');
 	});
 
 	it('extracts from a fence without the json tag', () => {

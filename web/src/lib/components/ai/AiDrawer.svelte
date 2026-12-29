@@ -631,7 +631,9 @@
 			}
 			lines.push(``);
 		}
-		if (dailyQuota) {
+		// Same rule as the drawer's quota row: shown only when something is
+		// actually limited (0 = unlimited).
+		if (dailyQuota && (dailyQuota.requests.limit > 0 || dailyQuota.tokens.limit > 0)) {
 			lines.push(`## Daily quota snapshot`);
 			lines.push(``);
 			lines.push('```json');

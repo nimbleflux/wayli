@@ -13,7 +13,8 @@ import {
 	looksLikeUnparsedProposal,
 	repairTruncatedArray,
 	serializeCurrentPlan,
-	isSuggestionAlreadyInPlan
+	isSuggestionAlreadyInPlan,
+	stripProposalBlocks
 } from './ai-suggestions';
 
 // Module-level fallback for the bullet-parser test path. Declared here (not in
@@ -188,12 +189,44 @@ describe('extractSuggestions', () => {
 	});
 
 	// The plan contract puts the block at the end of the answer.
-	it('takes the LAST fenced block', () => {
+	it('plan-item arrays: a later block is the revision and wins', () => {
 		const content =
 			'```json\n[{"day":1,"title":"First draft"}]\n```\n\nRevised:\n\n```json\n[{"day":2,"title":"Revised"}]\n```';
 		const out = extractSuggestions(content);
 		expect(out).toHaveLength(1);
 		expect(out[0].title).toBe('Revised');
+	});
+
+	it('two trip options become two chips, in the order the reply presents them', () => {
+		const option = (title: string, startDate: string) =>
+			`{"target":"trip","action":"create","day":0,"title":"${title}","start_date":"${startDate}"}`;
+		const content = [
+			'Here are two summer weekend options for Paris. You can accept the card for the one you prefer.',
+			'',
+			'## Option 1: Paris Summer Weekend',
+			'',
+			'```json',
+			option('Paris Summer Weekend', '2027-06-11'),
+			'```',
+			'',
+			'## Option 2: Vegan Weekend in Paris',
+			'',
+			'```json',
+			option('Vegan Weekend in Paris', '2027-06-25'),
+			'```'
+		].join('\n');
+		const out = extractSuggestions(content);
+		expect(out).toHaveLength(2);
+		expect(out[0].title).toBe('Paris Summer Weekend');
+		expect(out[1].title).toBe('Vegan Weekend in Paris');
+	});
+
+	it('a chip block and a plan-item array keep their own rules', () => {
+		const content =
+			'```json\n[{"day":1,"title":"Plain items"}]\n```\n\n```json\n{"target":"trip","action":"create","title":"Trip"}\n```';
+		const out = extractSuggestions(content);
+		expect(out).toHaveLength(1);
+		expect(out[0].target).toBe('trip');
 	});
 
 	// The model ran out of tokens while writing the block.
@@ -364,5 +397,31 @@ describe('isSuggestionAlreadyInPlan', () => {
 
 	it('returns false when the plan is empty', () => {
 		expect(isSuggestionAlreadyInPlan({ day: 1, title: 'Museum' }, [])).toBe(false);
+	});
+});
+
+describe('stripProposalBlocks', () => {
+	const tripChip =
+		'{"target":"trip","action":"create","day":0,"title":"Paris","start_date":"2027-06-11"}';
+
+	it('strips the chip the message carries as an object', () => {
+		const content = `Two options below.\n\n\`\`\`json\n${tripChip}\n\`\`\`\n\nPick one.`;
+		const out = stripProposalBlocks(content);
+		expect(out).toBe('Two options below.\n\nPick one.');
+	});
+
+	it('strips plan-item arrays that parse as proposals', () => {
+		const content = 'Plan:\n\n```json\n[{"day":1,"title":"Louvre"}]\n```';
+		expect(stripProposalBlocks(content)).toBe('Plan:');
+	});
+
+	it('keeps code blocks that are not proposals', () => {
+		const content = 'Example:\n\n```json\n{"query":"SELECT 1"}\n```\n\nDone.';
+		expect(stripProposalBlocks(content)).toBe(content);
+	});
+
+	it('hides the partial JSON of a proposal still streaming', () => {
+		const content = 'Here is my plan.\n\n```json\n{"target":"trip","acti';
+		expect(stripProposalBlocks(content)).toBe('Here is my plan.');
 	});
 });

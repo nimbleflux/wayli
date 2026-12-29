@@ -336,6 +336,15 @@ Init container for syncing Fluxbase resources using CLI
       run_sync "Job" fluxbase jobs sync --dir /app/fluxbase/jobs --namespace wayli
       echo "Syncing chatbots..."
       run_sync "Chatbot" fluxbase chatbots sync --dir /app/fluxbase/chatbots --namespace wayli
+      echo "Reconciling the assistant's usage limits..."
+      # The limits live on the chatbot record; the admin's choice lives in the
+      # app settings. An older definition wrote 200/100000 there and a
+      # >= 2026.12.8 sync keeps the record as it is — align it on every boot.
+      # Non-fatal: the settings page reconciles on its next load as a fallback.
+      if ! fluxbase functions invoke assistant-limits-reconcile --data '{}' >/tmp/limits-reconcile.log 2>&1; then
+        echo "warning: the usage-limits reconcile failed (non-fatal); the server said:"
+        sed 's/^/    /' /tmp/limits-reconcile.log || true
+      fi
       echo "Ensuring knowledge base exists..."
       # Match the name field with optional whitespace around the colon so the
       # check is robust to both compact and pretty-printed JSON, and only create

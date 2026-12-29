@@ -45,7 +45,8 @@
 		extractTurnSuggestions as aiExtractTurnSuggestions,
 		looksLikeUnparsedProposal as aiLooksLikeUnparsedProposal,
 		serializeCurrentPlan as aiSerializeCurrentPlan,
-		isSuggestionAlreadyInPlan as aiIsSuggestionAlreadyInPlan
+		isSuggestionAlreadyInPlan as aiIsSuggestionAlreadyInPlan,
+		stripProposalBlocks as aiStripProposalBlocks
 	} from '$lib/utils/ai-suggestions';
 	import { translate, currentLocale } from '$lib/i18n';
 	import { get } from 'svelte/store';
@@ -837,13 +838,9 @@
 	}
 
 	function stripJsonBlocks(content: string): string {
-		return (
-			content
-				.replace(/```json\s*\n?\[[\s\S]*?\]\s*\n?```/g, '')
-				// A block cut off before its closing fence must not show either.
-				.replace(/```json\s*\n?\[[\s\S]*$/, '')
-				.trim()
-		);
+		// The chips below the message already represent the proposals; what
+		// they parse out of the reply must not also show as raw JSON.
+		return aiStripProposalBlocks(content);
 	}
 
 	// Phase 1.2: serialize the current plan items into a compact context block

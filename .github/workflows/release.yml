@@ -35,13 +35,17 @@ name: Release
 #
 # RC Release behavior:
 #   - Version format: vMAJOR.MINOR.PATCH-rc.N (e.g., v2.2.0-rc.1)
-#   - Marked as GitHub pre-release
-#   - Docker images tagged with version and 'rc' (NOT 'latest')
+#   - The GitHub release is a DRAFT: no feed entry, no watcher notification,
+#     invisible to anyone but maintainers until it is published by hand. The
+#     git tag and the Docker image (version + 'rc' tags on GHCR) are still
+#     public, so `docker pull ghcr.io/nimbleflux/wayli:v2.2.0-rc.1` works and
+#     the rc series keeps progressing; the APKs ride on the draft. This keeps
+#     release candidates out of other people's GitHub feeds.
 #   - Helm charts published with prerelease annotation
 #
 # Stable Release behavior:
 #   - Version format: vMAJOR.MINOR.PATCH (e.g., v2.2.1)
-#   - Marked as GitHub release (not pre-release)
+#   - Marked as GitHub release (not pre-release), published normally
 #   - Docker images tagged with version and 'latest'
 #   - Helm charts published normally
 
@@ -599,6 +603,11 @@ jobs:
           tag_name: v${{ env.VERSION }}
           name: v${{ env.VERSION }}
           prerelease: ${{ env.IS_RC == 'true' }}
+          # RCs stay drafts: a published release — even a pre-release — fires
+          # the feed event and watcher notifications this repo's followers
+          # did not ask for on every candidate. Publish an rc by hand when it
+          # needs to be visible; stable releases publish as usual.
+          draft: ${{ env.IS_RC == 'true' }}
           body: ${{ needs.generate-changelog.outputs.body }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

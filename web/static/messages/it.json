@@ -1967,6 +1967,7 @@
     "stopLocation": "Interrompi la posizione",
     "stops": "{count} si ferma",
     "stopsAcrossDays": "{stops} fermate in {days} giorni",
+    "stopsGeocoded": "{count} tappe posizionate sulla mappa",
     "titlePlaceholder": "Titolo",
     "tripNotFound": "Viaggio non trovato.",
     "type": {

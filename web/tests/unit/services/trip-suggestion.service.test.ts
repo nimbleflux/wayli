@@ -92,6 +92,8 @@ describe('createTripFromSuggestion', () => {
 				end_time: null,
 				address: 'Rue Montorgueil, Paris',
 				end_address: null,
+				lat: null,
+				lng: null,
 				description: null,
 				cost_estimate: 20,
 				currency: 'EUR'
@@ -105,6 +107,8 @@ describe('createTripFromSuggestion', () => {
 				end_time: null,
 				address: null,
 				end_address: null,
+				lat: null,
+				lng: null,
 				description: null,
 				cost_estimate: null,
 				currency: null
@@ -168,6 +172,30 @@ describe('createTripFromSuggestion', () => {
 		await expect(createTripFromSuggestion(chip)).rejects.toEqual({ message: 'forbidden' });
 		expect(invokeMock).toHaveBeenCalledTimes(1);
 	});
+});
+
+it('coordinates the model knows ride along to the RPC', async () => {
+	invokeMock
+		.mockResolvedValueOnce(ok({ id: 'trip-2' }))
+		.mockResolvedValueOnce(ok([{ op: 'add', status: 'added' }]));
+
+	await createTripFromSuggestion({
+		...chip,
+		plan_items: [
+			{
+				day: 1,
+				title: 'Louvre',
+				address: 'Musée du Louvre, 75001 Paris',
+				lat: 48.8606,
+				lng: 2.3376
+			},
+			{ day: 2, title: 'Seine walk', address: 'Pont Neuf' }
+		]
+	});
+
+	const changes = JSON.parse(invokeMock.mock.calls[1][1].changes);
+	expect(changes[0]).toMatchObject({ title: 'Louvre', lat: 48.8606, lng: 2.3376 });
+	expect(changes[1]).toMatchObject({ title: 'Seine walk', lat: null, lng: null });
 });
 
 describe('createdTripOutcome', () => {

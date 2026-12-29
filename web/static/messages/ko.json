@@ -1967,6 +1967,7 @@
     "stopLocation": "정류장 위치",
     "stops": "{count} 정거장",
     "stopsAcrossDays": "{days}일 동안 {stops}정거장",
+    "stopsGeocoded": "지도에 {count}개 정류장이 배치되었습니다",
     "titlePlaceholder": "제목",
     "tripNotFound": "여행을 찾을 수 없습니다.",
     "type": {

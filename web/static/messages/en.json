@@ -2054,6 +2054,7 @@
     "dayCost": "Day {day}: {cost}",
     "entireRoute": "Entire route",
     "stopsAcrossDays": "{stops} stops across {days} days",
+    "stopsGeocoded": "{count} stops placed on the map",
     "addLocationsHint": "Add locations to stops",
     "searchPlacesHint": "Search for places when adding stops to see the route on the map.",
     "addStop": "Add stop",

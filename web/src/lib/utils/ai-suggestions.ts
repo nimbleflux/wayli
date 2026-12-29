@@ -138,10 +138,9 @@ function parseItemBlock(raw: string): ParsedSuggestion[] | null {
 }
 
 /**
- * The fenced blocks of an answer, last first. The contract puts the plan
- * block at the end, so a later block wins over an earlier one. A block that
- * was never closed comes first: it is the one the model was writing when it
- * ran out of tokens.
+ * The fenced blocks of an answer, last first. A block that was never closed
+ * comes first: it is the one the model was writing when it ran out of
+ * tokens.
  */
 function fencedBlocks(content: string): string[] {
 	const closed = /```(?:json)?\s*\n?([\s\S]*?)```/gi;
@@ -154,6 +153,38 @@ function fencedBlocks(content: string): string[] {
 	const blocks: string[] = [];
 	for (const m of content.matchAll(closed)) blocks.unshift(m[1]);
 	return unclosed !== null ? [unclosed, ...blocks] : blocks;
+}
+
+/**
+ * The fenced blocks of an answer in document order, an unclosed one last
+ * (it is the one being written). The order the reply presents is the order
+ * the chips should appear in.
+ */
+function fencedBlocksInOrder(content: string): string[] {
+	return fencedBlocks(content).reverse();
+}
+
+/**
+ * Strip the proposal blocks from a reply for display. What the chips below
+ * the message already represent should not also sit in the bubble as raw
+ * JSON: every fenced block that parses as a proposal comes out, whatever
+ * its shape (the trip chip is an object, plan items are an array). Code
+ * blocks that are not proposals stay.
+ *
+ * A proposal still streaming has an opening fence with no close yet; its
+ * partial JSON is hidden too, and reappears as prose-free chips once the
+ * block closes.
+ */
+export function stripProposalBlocks(content: string): string {
+	let out = content.replace(/```(?:json)?[ \t]*\n([\s\S]*?)```/g, (block, body: string) =>
+		parseItemBlock(body) ? '' : block
+	);
+	// A proposal still streaming: an opening fence with no close yet. Odd
+	// total fence count means the last one is unclosed; hide its tail.
+	if ((out.match(/```/g) ?? []).length % 2 === 1) {
+		out = out.slice(0, out.lastIndexOf('```'));
+	}
+	return out.replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /**
@@ -181,11 +212,15 @@ export function extractNavLinks(content: string): ParsedSuggestion[] {
 }
 
 /**
- * Extract the structured suggestions from an assistant message: the ones the
- * model marked as such. Tries, in order:
- *  1. Fenced code blocks (```, with or without a `json` tag), the last first.
- *  2. The raw JSON arrays of the content, the last first.
- *  3. Typed entity-link chips ([trip:…|…]).
+ * Extract the structured suggestions from an assistant message.
+ *
+ * Fenced blocks that hold chips — a `target` that names what the chip acts
+ * on, like `trip` — all contribute, in the order the reply presents them:
+ * a reply can offer two weekends, one block each, and both belong on
+ * screen. Plan-item arrays are not chips; there the older rule holds, a
+ * later block is the revision of an earlier one and wins. When no fence
+ * yields anything: the raw JSON arrays of the content, last first, then
+ * typed entity-link chips ([trip:…|…]).
  *
  * A block that was cut off before its end yields the items it does hold.
  *
@@ -196,6 +231,28 @@ export function extractSuggestions(
 	content: string,
 	fallback?: (content: string) => ParsedSuggestion[]
 ): ParsedSuggestion[] {
+	const chipBlocks = fencedBlocksInOrder(content)
+		.map((block) => parseItemBlock(block))
+		.filter(
+			(parsed): parsed is ParsedSuggestion[] =>
+				!!parsed &&
+				parsed.some(
+					(s) => s.target !== undefined && s.target !== 'navigate' && s.target !== 'plan_item'
+				)
+		);
+	if (chipBlocks.length > 0) {
+		const collected: ParsedSuggestion[] = [];
+		const seen = new Set<string>();
+		for (const parsed of chipBlocks) {
+			for (const suggestion of parsed) {
+				const key = suggestionKey(suggestion);
+				if (seen.has(key)) continue;
+				seen.add(key);
+				collected.push(suggestion);
+			}
+		}
+		return collected;
+	}
 	for (const block of fencedBlocks(content)) {
 		const parsed = parseItemBlock(block);
 		if (parsed) return parsed;

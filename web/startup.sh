@@ -187,6 +187,18 @@ sync_all() {
     fi
 
     echo "All sync operations completed successfully"
+
+    # The usage limits live on the chatbot record; the admin's choice lives
+    # in the app settings. An older chatbot definition wrote 200 requests /
+    # 100000 tokens a day there, and a >= 2026.12.8 sync keeps whatever the
+    # record holds — so align the record with the recorded choice on every
+    # boot. Non-fatal: the settings page reconciles on load as a fallback.
+    echo "Reconciling the assistant's usage limits..."
+    if ! fluxbase functions invoke assistant-limits-reconcile --data '{}' >/tmp/limits-reconcile.log 2>&1; then
+        echo "warning: the usage-limits reconcile failed (non-fatal); the server said:"
+        sed 's/^/    /' /tmp/limits-reconcile.log
+        echo "    the settings page will reconcile on its next load"
+    fi
 }
 
 # Ensure knowledge base exists for POI semantic search

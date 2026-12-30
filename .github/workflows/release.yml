@@ -624,6 +624,10 @@ jobs:
     if: inputs.dry_run == false && inputs.publish_android
     env:
       VERSION: ${{ needs.get-version.outputs.version }}
+      # The attach step repeats the create step's draft/prerelease decision;
+      # without IS_RC here the expressions resolve empty (false) and the APK
+      # upload published an rc draft (rc.9).
+      IS_RC: ${{ needs.get-version.outputs.is_rc }}
     permissions:
       contents: write
       packages: read
